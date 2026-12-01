@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>[hidden] { display: none !important; }</style>
+<title>Python Drill Log</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky progress strip on top, then one syntax card per topic, newest at the top of "done". */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2330; --muted:#5b6678; --line:#dde2ea;
+  --accent:#1f6feb; --code-bg:#0f1722; --code-fg:#dbe6f5; --done:#1a7f4b; --todo:#8a6d00; --done-bg:#e3f4ea; --todo-bg:#fbf3d6;
+  --sans:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1219; --panel:#151c26; --fg:#e6ebf2; --muted:#9aa6b8; --line:#26313f;
+  --accent:#5aa2ff; --code-bg:#0a0f16; --code-fg:#dbe6f5; --done:#5fd196; --todo:#e5c35a; --done-bg:#16301f; --todo-bg:#34300f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1219; --panel:#151c26; --fg:#e6ebf2; --muted:#9aa6b8; --line:#26313f;
+  --accent:#5aa2ff; --code-bg:#0a0f16; --code-fg:#dbe6f5; --done:#5fd196; --todo:#e5c35a; --done-bg:#16301f; --todo-bg:#34300f; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.55;
+  padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:1.6rem;margin:0;text-wrap:balance}
+h2{font-size:1.1rem;margin:0}
+p{margin:0}
+.sub{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px}
+.pill.done{background:var(--done-bg);color:var(--done)}
+.pill.todo{background:var(--todo-bg);color:var(--todo)}
+pre{margin:0;background:var(--code-bg);color:var(--code-fg);font-family:var(--mono);font-size:.84rem;line-height:1.6;padding:12px 14px;border-radius:6px;overflow-x:auto}
+code{font-family:var(--mono);font-size:.88em}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+.tw{overflow-x:auto}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+td:first-child{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.todo-item{border:1px dashed var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+.todo-item b{display:block;font-size:.9rem}
+.todo-item span{color:var(--muted);font-size:.82rem;font-family:var(--mono)}
+.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted);font-size:.9rem}
+
+/* ---- layout v2: sidebar + reading column ---- */
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;font-size:15.5px;line-height:1.6}
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px}
+@media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr);gap:8px}}
+.side{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow-y:auto;font-size:.88rem;padding-right:4px}
+.side-title{font-weight:600;font-size:1rem;margin-bottom:8px}
+.side ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.side .nav-group{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px;padding-left:8px}
+.side .nav-group:first-child{margin-top:4px}
+.side a{display:block;padding:4px 8px;border-radius:6px;color:var(--fg);text-decoration:none;border-left:2px solid transparent}
+.side a:hover{background:var(--panel)}
+.side a[aria-current]{border-left-color:var(--accent);background:var(--panel);color:var(--accent);font-weight:600}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:900px;margin:0;width:100%;gap:16px}
+header{padding-bottom:4px}
+h1{font-size:1.9rem;letter-spacing:-.01em}
+h2{font-size:1.15rem}
+h2.group{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:24px 0 -4px;padding-top:8px;border-top:1px solid var(--line)}
+.card{padding:18px 20px;gap:12px;scroll-margin-top:16px}
+.card > .sub{margin-top:-4px}
+/* tables: let text wrap; give the first column a fair share */
+td:first-child{white-space:normal}
+table{font-size:.92rem}
+th{background:var(--bg);border-bottom:1px solid var(--line);padding-top:8px;padding-bottom:8px}
+th,td{padding-left:12px;padding-right:12px}
+tr:last-child td{border-bottom:none}
+.tw{border:1px solid var(--line);border-radius:6px}
+table.c2 td:first-child,table.c2 th:first-child{width:42%}
+table.c3 td:first-child,table.c3 th:first-child{width:40%}
+table.c3 td:last-child,table.c3 th:last-child{width:84px;white-space:nowrap}
+td code{overflow-wrap:anywhere}
+pre{font-size:.86rem}
+.note{font-size:.92rem}
+/* progress */
+.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.prog-item{border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:10px 12px;min-width:0;display:grid;gap:4px}
+.prog-item.done{border-left-color:var(--done)}
+.prog-item.part{border-left-color:var(--todo)}
+.prog-item.todo,.prog-item.skip{border-left-color:var(--line)}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.prog-top b{font-size:.93rem}
+.prog-note{color:var(--muted);font-size:.84rem}
+.chip{font-size:.68rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.chip.done{background:var(--done-bg);color:var(--done)}
+.chip.part{background:var(--todo-bg);color:var(--todo)}
+.chip.todo,.chip.skip{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+/* ---- narrow screens and iPhone: the sidebar becomes a sticky bar of swipeable topic chips ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:980px){
+  html{scroll-padding-top:64px}
+  body{padding-top:0}
+  .side{position:sticky;top:0;z-index:20;max-height:none;overflow:visible;background:var(--bg);margin:0 -16px;
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+  .side-title{display:none}
+  .side ol{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .side ol::-webkit-scrollbar{display:none}
+  .side li{flex:none}
+  .side .nav-group{margin:0 2px 0 8px;padding:0;align-self:center}
+  .side .nav-group:first-child{margin-left:0}
+  .side a{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--panel);font-size:.85rem}
+  .side a[aria-current]{border-color:var(--accent)}
+  .card{scroll-margin-top:64px}
+  header{padding-top:16px}
+}
+@media (max-width:700px){
+  body{font-size:16px}
+  h1{font-size:1.6rem}
+  .card{padding:14px}
+  table{font-size:.84rem}
+  th,td{padding:7px 8px}
+  table.c3 td:last-child,table.c3 th:last-child{width:auto}
+  pre{font-size:.78rem;padding:11px 12px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
+<div class="layout">
+  <nav class="side" aria-label="Topics">
+    <div class="side-title">Drill Log</div>
+    <ol>
+      <li class="nav-group">Start here</li>
+      <li><a href="#progress">Progress</a></li>
+      <li><a href="#how-to-think-about-a-problem">How to think about a problem</a></li>
+      <li><a href="#which-tool-for-which-wording">Which tool for which wording</a></li>
+      <li><a href="#rules-to-remember">Rules to remember</a></li>
+      <li class="nav-group">Patterns</li>
+      <li><a href="#stack">Stack</a></li>
+      <li><a href="#queue-and-deque">Queue and deque</a></li>
+      <li><a href="#bfs-on-a-grid">BFS on a grid</a></li>
+      <li><a href="#flood-fill-733-your-solution">Flood Fill (733)</a></li>
+      <li><a href="#heap-heapq">Heap (heapq)</a></li>
+      <li><a href="#binary-search">Binary search</a></li>
+      <li><a href="#two-pointers">Two pointers</a></li>
+      <li><a href="#binary-tree">Binary tree</a></li>
+      <li class="nav-group">Python syntax</li>
+      <li><a href="#counter-and-defaultdict">Counter and defaultdict</a></li>
+      <li><a href="#dict-and-set">Dict and set</a></li>
+      <li><a href="#strings">Strings</a></li>
+      <li><a href="#lists-2d-grid-and-comprehensions">Lists: 2D grid and comprehensions</a></li>
+      <li><a href="#sorting-and-lambda">Sorting and lambda</a></li>
+      <li><a href="#built-ins">Built-ins</a></li>
+      <li class="nav-group">Code review (Q3)</li>
+      <li><a href="#bugs-to-check-first">Bugs to check first</a></li>
+      <li><a href="#code-review-checklist">Code review checklist</a></li>
+      <li class="nav-group">Quick reference</li>
+      <li><a href="#lists-common-calls">Lists</a></li>
+      <li><a href="#strings-common-calls">Strings</a></li>
+      <li><a href="#dicts-common-calls">Dicts</a></li>
+      <li><a href="#sets-common-calls">Sets</a></li>
+      <li><a href="#libraries-imports-and-calls">Libraries</a></li>
+    </ol>
+  </nav>
+<main>
+  <header>
+    <h1>Python Drill Log</h1>
+    <p class="sub">Only syntax and what to call. Updated after each lesson. Last updated: 1 Dec 2026.</p>
+  </header>
+
+  <h2 class="group" id="g-start-here">Start here</h2>
+
+  <section class="card" id="progress">
+    <div class="head"><h2>Progress</h2></div>
+    <div class="grid">
+      <div class="prog-item done"><div class="prog-top"><b>Stack (list)</b><span class="chip done">Done</span></div><span class="prog-note">done</span></div>
+      <div class="prog-item done"><div class="prog-top"><b>Queue / deque, BFS</b><span class="chip done">Done</span></div><span class="prog-note">Flood Fill solved</span></div>
+      <div class="prog-item done"><div class="prog-top"><b>Heap</b><span class="chip done">Done</span></div><span class="prog-note">Last Stone Weight solved</span></div>
+      <div class="prog-item part"><div class="prog-top"><b>Binary tree</b><span class="chip part">In progress</span></div><span class="prog-note">TreeNode, recursion, depth done. Level order in progress</span></div>
+      <div class="prog-item done"><div class="prog-top"><b>Hash maps and sets</b><span class="chip done">Done</span></div><span class="prog-note">Two Sum solved</span></div>
+      <div class="prog-item part"><div class="prog-top"><b>Two pointers / sliding window</b><span class="chip part">In progress</span></div><span class="prog-note">two pointers done. Sliding window not done</span></div>
+      <div class="prog-item done"><div class="prog-top"><b>Binary search</b><span class="chip done">Done</span></div><span class="prog-note">lo, hi, mid loop</span></div>
+      <div class="prog-item todo"><div class="prog-top"><b>Recursion / backtracking</b><span class="chip todo">Not started</span></div><span class="prog-note">lru_cache</span></div>
+      <div class="prog-item skip"><div class="prog-top"><b>Input and printing</b><span class="chip skip">Skipped</span></div><span class="prog-note">skipped, not needed for function-style questions</span></div>
+      <div class="prog-item part"><div class="prog-top"><b>Lists, strings, built-ins</b><span class="chip part">In progress</span></div><span class="prog-note">sort, lambda, slicing, strings, min/max done. Input and printing left</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="how-to-think-about-a-problem">
+    <div class="head"><h2>How to think about a problem</h2></div>
+    <p class="sub">Five steps, in order. Say them to yourself before typing any code.</p>
+    <div class="tw"><table class="c2">
+      <tr><th>Step</th><th>Ask yourself</th></tr>
+      <tr><td>1. Constraints</td><td>How big is n? n up to 1,000 allows O(n²). n up to 100,000 needs O(n log n) or better. n up to a million needs O(n).</td></tr>
+      <tr><td>2. Brute force</td><td>What is the slow, obvious way? Write it in your head first.</td></tr>
+      <tr><td>3. Remove the slow part</td><td>What work is repeated? Which structure removes it? See the table below.</td></tr>
+      <tr><td>4. Edge cases</td><td>Empty input, one item, duplicates, negatives, a missing child (None).</td></tr>
+      <tr><td>5. Cost</td><td>State the time and space cost in one line.</td></tr>
+    </table></div>
+  </section>
+
+  <section class="card" id="which-tool-for-which-wording">
+    <div class="head"><h2>Which tool for which wording</h2></div>
+    <div class="tw"><table class="c2">
+      <tr><th>If the problem says</th><th>Reach for</th></tr>
+      <tr><td>"have I seen this?", "duplicate", "does it exist"</td><td><code>set</code> (O(1) lookup)</td></tr>
+      <tr><td>"find a pair", "what goes with this", "look up by"</td><td><code>dict</code></td></tr>
+      <tr><td>"how many of each", "most frequent"</td><td><code>Counter</code> or <code>defaultdict(int)</code></td></tr>
+      <tr><td>"group by"</td><td><code>defaultdict(list)</code></td></tr>
+      <tr><td>"most recent unmatched thing", brackets, undo, nesting</td><td>stack (list with <code>append</code> and <code>pop</code>)</td></tr>
+      <tr><td>"shortest path", "fewest steps", "level by level", spreading out</td><td>BFS with a <code>deque</code></td></tr>
+      <tr><td>"smallest", "largest", "top k", "take the best one again and again"</td><td>heap (<code>heapq</code>)</td></tr>
+      <tr><td>"sorted", "neighbours", "closest", "order by"</td><td>sort first, then compare <code>nums[i]</code> with <code>nums[i - 1]</code></td></tr>
+      <tr><td>tree</td><td>recursion: <code>None</code> check first, then combine left and right</td></tr>
+    </table></div>
+  </section>
+
+  <section class="card" id="rules-to-remember">
+    <div class="head"><h2>Rules to remember</h2></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Rule</th><th>Why</th></tr>
+      <tr><td><b>Dict: what you search by goes in the key.</b> The answer you want back goes in the value.</td><td>Two Sum searches by number, so it is <code>{number: index}</code>. Count letters searches by letter, so it is <code>{letter: count}</code>. <code>enumerate</code> gives (index, value), the dict stores (value, index), and that is fine.</td></tr>
+      <tr><td><b>BFS: mark seen when you ADD to the queue, not when you pop.</b></td><td>Otherwise a cell can be queued twice, because two neighbours can reach it before it is popped.</td></tr>
+      <tr><td><b>BFS: the queue holds found-but-not-yet-expanded cells. <code>seen</code> holds everything ever found.</b></td><td>Queue is a part of <code>seen</code>. Popping does not mark anything, it only says "look at this one's neighbours now".</td></tr>
+      <tr><td><b>BFS: check all 4 directions every time.</b></td><td>The code does not remember where it came from. The <code>seen</code> check skips the parent, and also any cell another neighbour already found.</td></tr>
+      <tr><td><b>Flood Fill: painting the cell IS the seen mark.</b> Return early if the new colour equals the old.</td><td>A painted cell no longer equals the old colour, so it cannot be added twice. Without the early return the loop never ends.</td></tr>
+      <tr><td><b>BFS takes from the front (<code>popleft</code>). DFS takes from the back (<code>pop</code>).</b></td><td>Front means oldest first, ring by ring. Back means newest first, diving deep.</td></tr>
+      <tr><td><b>Heap: only <code>h[0]</code> and <code>heappop</code> are in order.</b> For the largest, push negatives and flip the sign on the way out.</td><td>Never read the other positions of the list. The minus sign goes in two places.</td></tr>
+      <tr><td><b>Guards go first, before you change anything.</b> Use <code>&lt; 2</code> for "too short".</td><td><code>== 1</code> misses the empty list, and a check after <code>pop()</code> describes a half-modified list.</td></tr>
+      <tr><td><b>Tree recursion: <code>if node is None</code> first.</b></td><td>It handles the empty tree and every missing child in one line.</td></tr>
+      <tr><td><b>In a class, recursion is <code>self.method(...)</code>.</b></td><td>Plain <code>method(...)</code> gives a NameError.</td></tr>
+      <tr><td><b>Check <code>root.left</code> before <code>root.left.left</code>.</b></td><td>Reading <code>.left</code> of <code>None</code> crashes. Use <code>and</code> to stop early.</td></tr>
+      <tr><td><b>Default to plain loops.</b> Read comprehensions, write loops. Learn only the grid line by heart.</td><td>A loop that works beats a one-liner that is wrong.</td></tr>
+      <tr><td><b>Empty set is <code>set()</code>.</b> <code>{}</code> is a dict.</td><td>Colons inside curly brackets mean dict, plain items mean set.</td></tr>
+    </table></div>
+  </section>
+
+  <h2 class="group" id="g-patterns">Patterns</h2>
+
+  <section class="card" id="stack">
+    <div class="head"><h2>Stack</h2><span class="pill done">Learned</span></div>
+    <p class="sub">Use for the most recent unmatched thing: brackets, undo, nesting. A plain list is the stack.</p>
+    <div class="tw"><table class="c3">
+      <tr><th>Call</th><th>Does</th><th>Cost</th></tr>
+      <tr><td><code>s = []</code></td><td>new empty stack</td><td></td></tr>
+      <tr><td><code>s.append(x)</code></td><td>push</td><td>O(1)</td></tr>
+      <tr><td><code>s.pop()</code></td><td>remove and return top</td><td>O(1)</td></tr>
+      <tr><td><code>s[-1]</code></td><td>peek top, no removal</td><td>O(1)</td></tr>
+      <tr><td><code>if not s:</code></td><td>test for empty</td><td></td></tr>
+      <tr><td><code>len(s)</code></td><td>size</td><td></td></tr>
+    </table></div>
+<pre>def isValid(self, s):
+    stack = []
+    d = {")": "(", "]": "[", "}": "{"}
+    for ch in s:
+        if ch in d:                                  # closing bracket
+            if not stack or stack.pop() != d[ch]:    # nothing to match, or wrong match
+                return False
+        else:                                        # opening bracket
+            stack.append(ch)
+    return not stack                                 # leftovers = unclosed</pre>
+    <p class="note">Return early on a mismatch. <code>return not stack</code> replaces the if/return True/return False ending.</p>
+  </section>
+
+  <section class="card" id="queue-and-deque">
+    <div class="head"><h2>Queue and deque</h2><span class="pill done">Learned</span></div>
+    <p class="sub">Never use <code>list.pop(0)</code> as a queue, it is O(n). Use deque.</p>
+    <div class="tw"><table class="c3">
+      <tr><th>Call</th><th>Does</th><th>Cost</th></tr>
+      <tr><td><code>from collections import deque</code></td><td>import</td><td></td></tr>
+      <tr><td><code>q = deque([start])</code></td><td>new queue from a list</td><td></td></tr>
+      <tr><td><code>q.append(x)</code></td><td>add at back</td><td>O(1)</td></tr>
+      <tr><td><code>q.popleft()</code></td><td>remove from front</td><td>O(1)</td></tr>
+      <tr><td><code>q.appendleft(x)</code></td><td>add at front</td><td>O(1)</td></tr>
+      <tr><td><code>q.pop()</code></td><td>remove from back (stack behaviour, DFS)</td><td>O(1)</td></tr>
+      <tr><td><code>q[0]</code>, <code>q[-1]</code></td><td>peek front or back</td><td>O(1)</td></tr>
+      <tr><td><code>len(q)</code></td><td>size</td><td></td></tr>
+      <tr><td><code>while q:</code></td><td>loop until empty</td><td></td></tr>
+      <tr><td><code>list(q)</code></td><td>convert back to a list</td><td>O(n)</td></tr>
+    </table></div>
+    <p class="note">deque is its own type, not a list. It has no slicing and no sort. <code>lst.pop(0)</code> gives the same result as <code>popleft()</code> but is O(n). Start with a value using a list: <code>deque([(0, 0)])</code>. Writing <code>deque((0, 0))</code> makes two items, 0 and 0.</p>
+<pre>from collections import deque
+
+def bfs(graph, start):
+    seen = {start}
+    order = []
+    q = deque([start])
+    while q:
+        node = q.popleft()
+        order.append(node)
+        for nxt in graph[node]:
+            if nxt not in seen:
+                seen.add(nxt)        # mark when you enqueue, not when you pop
+                q.append(nxt)
+    return order</pre>
+    <p class="note">Reference version of BFS on a dict graph. The same pattern solved Flood Fill (733).</p>
+  </section>
+
+  <section class="card" id="bfs-on-a-grid">
+    <div class="head"><h2>BFS on a grid</h2><span class="pill done">Learned</span></div>
+    <p class="sub">Use for shortest path in an unweighted grid or graph, and for spreading out from a cell (flood fill, islands).</p>
+    <div class="tw"><table class="c2">
+      <tr><th>State of a cell</th><th>Where it lives</th></tr>
+      <tr><td>not found yet</td><td>not in <code>seen</code></td></tr>
+      <tr><td>found, not expanded</td><td>in <code>seen</code> and in the queue</td></tr>
+      <tr><td>expanded (popped)</td><td>in <code>seen</code>, not in the queue</td></tr>
+    </table></div>
+<pre>from collections import deque
+
+rows, cols = len(grid), len(grid[0])
+q = deque([(r, c)])                         # list holding one tuple
+seen = {(r, c)}                             # set of tuples
+while q:
+    r, c = q.popleft()                      # unpack the tuple
+    for dr, dc in [(1,0), (-1,0), (0,1), (0,-1)]:
+        nr, nc = r + dr, c + dc
+        if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols and (nr, nc) not in seen:
+            seen.add((nr, nc))              # mark when you ADD, not when you pop
+            q.append((nr, nc))</pre>
+    <div class="tw"><table class="c2">
+      <tr><th>Piece</th><th>Why</th></tr>
+      <tr><td><code>for dr, dc in [...]</code></td><td>the 4 neighbours: down, up, right, left. All 4 are checked every time.</td></tr>
+      <tr><td><code>0 &lt;= nr &lt; rows</code></td><td>chained comparison, the bounds check</td></tr>
+      <tr><td><code>(nr, nc) not in seen</code></td><td>skips the parent and any cell another neighbour already found</td></tr>
+      <tr><td>tuple <code>(r, c)</code></td><td>can go in a set. A list cannot.</td></tr>
+      <tr><td>level by level</td><td><code>for _ in range(len(q)):</code> inside the while loop</td></tr>
+    </table></div>
+    <p class="note">Flood Fill (733): the cell must have the original colour, and overwriting it with the new colour replaces <code>seen</code>. Return early if the new colour equals the old one, or the loop never ends.</p>
+  </section>
+
+  <section class="card" id="flood-fill-733-your-solution">
+    <div class="head"><h2>Flood Fill (733), your solution</h2><span class="pill done">Solved</span></div>
+<pre>from collections import deque
+
+def floodFill(self, image, sr, sc, color):
+    original = image[sr][sc]
+    if original == color:              # new colour same as old: nothing to do, avoids an endless loop
+        return image
+    rows = len(image)
+    cols = len(image[0])
+    q = deque()
+    q.append((sr, sc))
+    image[sr][sc] = color              # painting = marking as seen
+    while q:
+        r, c = q.popleft()
+        for dr, dc in [(1,0), (-1,0), (0,1), (0,-1)]:
+            nr, nc = r + dr, c + dc
+            if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols:
+                if image[nr][nc] == original:
+                    image[nr][nc] = color
+                    q.append((nr, nc))
+    return image                       # same indent as "while", not inside it</pre>
+    <p class="note">Your slips this time: <code>r + dc</code> instead of <code>c + dc</code>, and <code>return</code> indented inside the loop. Check these first when debugging.</p>
+  </section>
+
+  <section class="card" id="heap-heapq">
+    <div class="head"><h2>Heap (heapq)</h2><span class="pill done">Learned</span></div>
+    <p class="sub">Use when you repeatedly need the smallest or largest item while new items keep arriving. The heap is a plain list, <code>h = []</code>.</p>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Does</th></tr>
+      <tr><td><code>import heapq</code></td><td>import</td></tr>
+      <tr><td><code>heapq.heappush(h, x)</code></td><td>add x</td></tr>
+      <tr><td><code>heapq.heappop(h)</code></td><td>remove and return the smallest</td></tr>
+      <tr><td><code>h[0]</code></td><td>peek at the smallest</td></tr>
+      <tr><td><code>heapq.heappush(h, -x)</code></td><td>max-heap: push negatives</td></tr>
+      <tr><td><code>-heapq.heappop(h)</code></td><td>max-heap: flip the sign back when you pop</td></tr>
+      <tr><td><code>heapq.nlargest(k, nums)</code></td><td>list of the k largest, biggest first</td></tr>
+      <tr><td><code>heapq.nsmallest(k, nums)</code></td><td>list of the k smallest, smallest first</td></tr>
+    </table></div>
+<pre>import heapq
+
+def lastStoneWeight(self, stones):
+    h = []
+    for s in stones:
+        heapq.heappush(h, -s)
+    while len(h) &gt; 1:
+        first = -heapq.heappop(h)
+        second = -heapq.heappop(h)
+        heapq.heappush(h, second - first)    # -(first - second)
+    return -heapq.heappop(h)</pre>
+    <p class="note">Only <code>h[0]</code> and <code>heappop</code> are in order. Never read the other positions of <code>h</code>. For the kth largest: <code>heapq.nlargest(k, nums)[-1]</code>.</p>
+  </section>
+
+  <section class="card" id="binary-search">
+    <div class="head"><h2>Binary search</h2><span class="pill done">Learned</span></div>
+    <p class="sub">Only on a sorted list. Check the middle, throw away half each time. O(log n).</p>
+<pre>def search(nums, target):
+    lo, hi = 0, len(nums) - 1          # the part still in play
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2           # middle index
+        if nums[mid] == target:
+            return mid
+        elif nums[mid] &lt; target:
+            lo = mid + 1               # target is to the right
+        else:
+            hi = mid - 1               # target is to the left
+    return -1                          # after the loop: not found</pre>
+    <p class="note">Keep the <code>+ 1</code> and <code>- 1</code>, or the loop can get stuck on <code>mid</code> forever. Short version with the library: <code>bisect_left(nums, x)</code> gives the index where x is, or where it would go.</p>
+  </section>
+
+  <section class="card" id="two-pointers">
+    <div class="head"><h2>Two pointers</h2><span class="pill done">Learned</span></div>
+    <p class="sub">Sorted list, or a string checked from both ends. One pointer at each end, move them inward. O(n).</p>
+<pre>def twoSum(self, numbers, target):          # sorted list, 1-based answer
+    l, r = 0, len(numbers) - 1
+    while l &lt; r:
+        total = numbers[l] + numbers[r]
+        if total == target:
+            return [l + 1, r + 1]
+        elif total &lt; target:
+            l += 1                           # need a bigger sum
+        else:
+            r -= 1                           # need a smaller sum</pre>
+    <p class="note">For a palindrome check: compare <code>s[l]</code> with <code>s[r]</code>, then <code>l += 1</code> and <code>r -= 1</code>. A dict version of Two Sum also works and is fine on the test.</p>
+  </section>
+
+  <section class="card" id="binary-tree">
+    <div class="head"><h2>Binary tree</h2><span class="pill todo">In progress</span></div>
+    <p class="sub">On LeetCode the TreeNode class is already written. You only use <code>.val</code>, <code>.left</code>, <code>.right</code> and check for <code>None</code>.</p>
+<pre>root = TreeNode(5, TreeNode(3), TreeNode(8))
+root.val                  # 5
+root.left.val             # 3
+root.right.val            # 8
+root.left.left            # None, no child there
+root.left.left.val        # CRASH: None has no .val
+
+if root.left is not None and root.left.left is not None:   # check step by step</pre>
+    <p class="sub">Recursion has two parts: the <code>None</code> check first, then combine this node with the answers from left and right.</p>
+<pre>class Solution(object):
+    def maxDepth(self, root):
+        if root is None:
+            return 0
+        return 1 + max(self.maxDepth(root.left), self.maxDepth(root.right))</pre>
+    <p class="note">Inside a class, call the method as <code>self.maxDepth(...)</code>. Plain <code>maxDepth(...)</code> gives a NameError. A plain function outside a class is called without <code>self</code>.</p>
+<pre>from collections import deque
+
+def level_order(root):
+    if root is None:
+        return []
+    result = []
+    q = deque([root])                    # the queue holds NODES
+    while q:
+        level = []
+        for _ in range(len(q)):          # exactly this level's nodes
+            node = q.popleft()
+            level.append(node.val)
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+        result.append(level)
+    return result</pre>
+    <p class="note">Tree BFS needs no <code>seen</code> set, each node is reached once. Level order (102) is still to be solved by you.</p>
+  </section>
+
+  <h2 class="group" id="g-python-syntax">Python syntax</h2>
+
+  <section class="card" id="counter-and-defaultdict">
+    <div class="head"><h2>Counter and defaultdict</h2><span class="pill done">Learned</span></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Gives</th></tr>
+      <tr><td><code>from collections import Counter, defaultdict</code></td><td>import both</td></tr>
+      <tr><td><code>c = Counter(s)</code></td><td>count of each item in s</td></tr>
+      <tr><td><code>c["a"]</code></td><td>count of "a", or 0 if missing</td></tr>
+      <tr><td><code>c.most_common(1)</code></td><td><code>[('a', 3)]</code>, top 1 as (item, count) pairs</td></tr>
+      <tr><td><code>c.most_common(1)[0][0]</code></td><td>just the item: <code>'a'</code></td></tr>
+      <tr><td><code>d = defaultdict(list)</code></td><td>missing key starts as <code>[]</code></td></tr>
+      <tr><td><code>d = defaultdict(int)</code></td><td>missing key starts as <code>0</code>, so <code>d[k] += 1</code> works</td></tr>
+    </table></div>
+<pre>def most_common_letter(s):
+    c = Counter(s)
+    return c.most_common(1)[0][0]</pre>
+    <p class="note">Use the same variable name everywhere (<code>c</code>, not <code>d</code> then <code>c</code>). <code>most_common()</code> with no number returns all pairs.</p>
+  </section>
+
+  <section class="card" id="dict-and-set">
+    <div class="head"><h2>Dict and set</h2><span class="pill done">Learned</span></div>
+    <p class="sub">The dict key is what you search by. Put the answer you want back on the value side.</p>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Does</th></tr>
+      <tr><td><code>d = {}</code></td><td>empty dict. <code>{}</code> is a dict, never a set.</td></tr>
+      <tr><td><code>d[k] = v</code></td><td>add or change an entry</td></tr>
+      <tr><td><code>k in d</code></td><td>is the key there? O(1)</td></tr>
+      <tr><td><code>d.get(k, 0)</code></td><td>value, or 0 if the key is missing. <code>d[k]</code> on a missing key crashes.</td></tr>
+      <tr><td><code>for k, v in d.items():</code></td><td>loop over key and value</td></tr>
+      <tr><td><code>s = set()</code></td><td>empty set</td></tr>
+      <tr><td><code>s.add(x)</code></td><td>add ONE item</td></tr>
+      <tr><td><code>s.update([x, y])</code></td><td>add several</td></tr>
+      <tr><td><code>x in s</code></td><td>O(1). <code>x in a_list</code> is O(n).</td></tr>
+      <tr><td><code>len(set(nums)) &lt; len(nums)</code></td><td>true if there is a duplicate</td></tr>
+    </table></div>
+<pre>def twoSum(self, nums, target):
+    seen = {}                              # value -> index
+    for i, x in enumerate(nums):           # enumerate gives (index, value)
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i</pre>
+    <p class="note">Set items and dict keys must be unchangeable: numbers, strings and tuples are fine, lists are not. That is why grid BFS stores <code>(r, c)</code> tuples.</p>
+  </section>
+
+  <section class="card" id="strings">
+    <div class="head"><h2>Strings</h2><span class="pill done">Learned</span></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Gives</th></tr>
+      <tr><td><code>s.strip()</code></td><td>spaces cut from both ends</td></tr>
+      <tr><td><code>s.lower()</code></td><td>lowercase copy</td></tr>
+      <tr><td><code>s.split(",")</code></td><td>list of pieces</td></tr>
+      <tr><td><code>"-".join(["a","b"])</code></td><td><code>'a-b'</code></td></tr>
+      <tr><td><code>c.isalnum()</code>, <code>isdigit()</code>, <code>isalpha()</code></td><td>True or False for one character</td></tr>
+      <tr><td><code>ord("a")</code>, <code>chr(97)</code></td><td>97, 'a'</td></tr>
+      <tr><td><code>s.count("a")</code></td><td>how many times</td></tr>
+      <tr><td><code>s.find("n")</code></td><td>first index, or -1</td></tr>
+      <tr><td><code>s[-1]</code>, <code>s[::-1]</code>, <code>s[1:4]</code></td><td>last char, reversed, slice (stop is not included)</td></tr>
+    </table></div>
+<pre>def isPalindrome(self, s):
+    word = []
+    for c in s:
+        if c.isalnum():                # keep letters and digits only
+            word.append(c.lower())
+    newWord = "".join(word)
+    return newWord == newWord[::-1]</pre>
+    <p class="note">Strings cannot be changed: <code>s[0] = "x"</code> crashes. Build a new string, or use <code>list(s)</code> and join it back.</p>
+  </section>
+
+  <section class="card" id="lists-2d-grid-and-comprehensions">
+    <div class="head"><h2>Lists: 2D grid and comprehensions</h2><span class="pill done">Learned</span></div>
+    <p class="sub">Write plain loops by default. Learn only the grid line by heart. Read comprehensions in other people's code.</p>
+<pre>grid = [[0] * 4 for _ in range(3)]    # 3 rows, 4 columns. Correct.
+# grid = [[0] * 4] * 3                # WRONG: 3 copies of the same row
+
+[n * n for n in nums]                 # keep this    for each    in this
+[n for n in nums if n &gt; 10]           # the if filters, it goes at the end
+sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
+    <p class="note">Square brackets make a list. Round brackets make a generator, which you cannot print or index.</p>
+  </section>
+
+  <section class="card" id="sorting-and-lambda">
+    <div class="head"><h2>Sorting and lambda</h2><span class="pill done">Learned</span></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Does</th></tr>
+      <tr><td><code>sorted(x)</code></td><td>new sorted list, x unchanged</td></tr>
+      <tr><td><code>x.sort()</code></td><td>sorts in place, returns None. <code>y = x.sort()</code> is a bug.</td></tr>
+      <tr><td><code>sorted(x, reverse=True)</code></td><td>biggest first</td></tr>
+      <tr><td><code>sorted(x, key=len)</code></td><td>sort by an existing function</td></tr>
+      <tr><td><code>sorted(x, key=lambda w: w[-1])</code></td><td>sort by a recipe you write</td></tr>
+    </table></div>
+<pre>sorted(pairs, key=lambda p: p[1])     # sort (1,"b"), (2,"a") by the second item</pre>
+    <p class="note"><code>lambda w: w[-1]</code> means a function taking <code>w</code> and returning <code>w[-1]</code>. One expression only, and no <code>return</code> word.</p>
+  </section>
+
+  <section class="card" id="built-ins">
+    <div class="head"><h2>Built-ins</h2><span class="pill done">Learned</span></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Gives</th></tr>
+      <tr><td><code>max(nums)</code>, <code>min(nums, default=0)</code></td><td>default stops the crash on an empty list</td></tr>
+      <tr><td><code>max(words, key=len)</code></td><td>biggest by a recipe</td></tr>
+      <tr><td><code>sum(nums)</code></td><td>total</td></tr>
+      <tr><td><code>any(n &gt; 8 for n in nums)</code></td><td>at least one passes</td></tr>
+      <tr><td><code>all(n &gt; 1 for n in nums)</code></td><td>every one passes</td></tr>
+      <tr><td><code>divmod(17, 5)</code></td><td><code>(3, 2)</code></td></tr>
+      <tr><td><code>-17 // 5</code>, <code>-17 % 5</code></td><td><code>-4</code> and <code>3</code>. Floor divide rounds down.</td></tr>
+      <tr><td><code>float("inf")</code></td><td>start value for a "smallest so far"</td></tr>
+    </table></div>
+<pre>def smallest_gap(self, nums):
+    if len(nums) &lt; 2:                  # guard FIRST, before changing anything
+        return 0
+    nums = sorted(nums)                # new list, caller's list untouched
+    best = float("inf")
+    for i in range(1, len(nums)):      # start at 1 so nums[i - 1] exists
+        best = min(best, nums[i] - nums[i - 1])
+    return best</pre>
+    <p class="note">"Sorted" or "neighbours" in a problem means sort first, then compare <code>nums[i]</code> with <code>nums[i - 1]</code>.</p>
+  </section>
+
+  <h2 class="group" id="g-code-review-q3">Code review (Q3)</h2>
+
+  <section class="card" id="bugs-to-check-first">
+    <div class="head"><h2>Bugs to check first</h2><span class="pill todo">For code review</span></div>
+    <p class="sub">Slips found in your own code so far. The code-review question has this kind of bug.</p>
+    <div class="tw"><table class="c2">
+      <tr><th>Slip</th><th>Fix</th></tr>
+      <tr><td><code>r + dc</code> (wrong partner variable)</td><td><code>c + dc</code>. Rows pair with <code>dr</code>, columns with <code>dc</code>.</td></tr>
+      <tr><td><code>return</code> indented inside the loop</td><td>line it up with <code>while</code> or <code>for</code>, not under it</td></tr>
+      <tr><td><code>if x = y:</code></td><td><code>==</code> to compare</td></tr>
+      <tr><td><code>c.most_common(2)[0][0]</code> for two items</td><td>indexes pick one item. Loop over the pairs.</td></tr>
+      <tr><td>variable named <code>d</code>, used as <code>c</code></td><td>same name every time</td></tr>
+      <tr><td>guard after <code>pop()</code>, or <code>== 1</code></td><td>guard first, use <code>&lt; 2</code></td></tr>
+      <tr><td>empty tree: <code>root.left</code> on None</td><td><code>if root is None: return ...</code> first</td></tr>
+      <tr><td><code>seen = {}</code> meant as a set</td><td><code>set()</code></td></tr>
+      <tr><td>tabs mixed with spaces</td><td>pick one, 4 spaces</td></tr>
+      <tr><td><code>nums.sort()</code> inside a function</td><td>it changes the caller's list. Use <code>sorted(nums)</code>.</td></tr>
+      <tr><td><code>nums[-2]</code> for "second largest" with duplicates</td><td>check what the problem means. <code>sorted(set(nums))</code> removes duplicates.</td></tr>
+      <tr><td><code>total / len(nums)</code> on an empty list</td><td>ZeroDivisionError. Guard first.</td></tr>
+      <tr><td><code>range(1, len(nums))</code> that skips index 0</td><td><code>range(len(nums))</code> or loop over the items.</td></tr>
+      <tr><td><code>else: return -1</code> inside a loop</td><td>it answers after one item. Return "not found" after the loop, same indent as <code>for</code>.</td></tr>
+      <tr><td><code>-1</code> as "not found" when -1 could be a real answer</td><td>use <code>None</code> or a value that cannot be an answer.</td></tr>
+      <tr><td><code>nums[i + 1]</code> inside <code>range(len(nums))</code></td><td><code>range(len(nums) - 1)</code>. The last i has no next item.</td></tr>
+    </table></div>
+  </section>
+
+  <section class="card" id="code-review-checklist">
+    <div class="head"><h2>Code review checklist</h2><span class="pill todo">For the review question</span></div>
+    <p class="sub">Ask these six for every function. Then run it in your head with an empty list, one item, and two items. That finds most bugs.</p>
+    <div class="tw"><table class="c2">
+      <tr><th>Ask</th><th>Example bug</th></tr>
+      <tr><td>1. Empty or too short input?</td><td><code>total / len(nums)</code> divides by zero. <code>nums[-2]</code> crashes on one item.</td></tr>
+      <tr><td>2. Duplicates?</td><td>second largest of <code>[5, 5, 3]</code></td></tr>
+      <tr><td>3. Does it change the input?</td><td><code>sort()</code> and <code>pop()</code> change the caller's list</td></tr>
+      <tr><td>4. Off by one?</td><td><code>range(1, ...)</code>, <code>nums[i + 1]</code>, <code>&lt;</code> vs <code>&lt;=</code>, <code>-1</code></td></tr>
+      <tr><td>5. Is the return in the right place?</td><td><code>else: return -1</code> inside the loop answers after one item</td></tr>
+      <tr><td>6. Is every variable the right one?</td><td><code>r + dc</code>, <code>d</code> used as <code>c</code></td></tr>
+    </table></div>
+    <div class="tw"><table class="c2">
+      <tr><th>range call</th><th>Items</th></tr>
+      <tr><td><code>range(1, 4)</code></td><td>1, 2, 3 (stop is never included)</td></tr>
+      <tr><td><code>range(1, 1)</code></td><td>nothing. Same for <code>range(1, 0)</code> and <code>range(0)</code>.</td></tr>
+      <tr><td><code>range(len(nums))</code></td><td>0 to the last index</td></tr>
+      <tr><td><code>range(len(nums) - 1)</code></td><td>0 to the second to last index, for when you read <code>nums[i + 1]</code></td></tr>
+    </table></div>
+    <p class="note">A <code>for</code> over an empty range or list does nothing and does not crash. The crash comes from the code after it, like <code>/ len(nums)</code> or <code>nums.pop()</code>.</p>
+  </section>
+
+  <h2 class="group" id="g-quick-reference">Quick reference</h2>
+
+  <section class="card" id="lists-common-calls">
+    <div class="head"><h2>Lists: common calls</h2><span class="pill done">Reference</span></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Does</th></tr>
+      <tr><td><code>[]</code>, <code>[0] * n</code>, <code>list(range(5))</code>, <code>list("abc")</code></td><td>make a list</td></tr>
+      <tr><td><code>x.append(v)</code></td><td>add one to the end. O(1)</td></tr>
+      <tr><td><code>x.extend(y)</code></td><td>add all items of y to the end</td></tr>
+      <tr><td><code>x.insert(i, v)</code></td><td>add v at index i. O(n)</td></tr>
+      <tr><td><code>x.pop()</code></td><td>remove and return the last. O(1)</td></tr>
+      <tr><td><code>x.pop(i)</code></td><td>remove and return index i. O(n). <code>pop(0)</code> is slow, use a deque.</td></tr>
+      <tr><td><code>x.remove(v)</code></td><td>remove the first v. Crashes if missing.</td></tr>
+      <tr><td><code>del x[i]</code></td><td>remove by index</td></tr>
+      <tr><td><code>x.clear()</code></td><td>empty the list</td></tr>
+      <tr><td><code>x.index(v)</code></td><td>index of the first v. Crashes if missing.</td></tr>
+      <tr><td><code>x.count(v)</code></td><td>how many v</td></tr>
+      <tr><td><code>v in x</code></td><td>is it there? O(n)</td></tr>
+      <tr><td><code>x.sort()</code>, <code>x.sort(key=..., reverse=True)</code></td><td>sort in place, returns None</td></tr>
+      <tr><td><code>sorted(x)</code>, <code>sorted(x, key=..., reverse=True)</code></td><td>new sorted list</td></tr>
+      <tr><td><code>x.reverse()</code>, <code>x[::-1]</code>, <code>reversed(x)</code></td><td>in place, new list, iterator</td></tr>
+      <tr><td><code>x.copy()</code>, <code>x[:]</code></td><td>a copy</td></tr>
+      <tr><td><code>len(x)</code>, <code>sum(x)</code>, <code>min(x)</code>, <code>max(x)</code></td><td>size, total, smallest, largest</td></tr>
+      <tr><td><code>x[-1]</code>, <code>x[:k]</code>, <code>x[k:]</code>, <code>x[a:b]</code>, <code>x[::2]</code></td><td>last, first k, from k, a up to b (stop not included), every second</td></tr>
+      <tr><td><code>for i, v in enumerate(x):</code></td><td>index and value. <code>enumerate(x, 1)</code> starts counting at 1.</td></tr>
+      <tr><td><code>for a, b in zip(x, y):</code></td><td>walk two lists together, stops at the shorter</td></tr>
+      <tr><td><code>range(5)</code>, <code>range(2, 5)</code>, <code>range(0, 10, 2)</code>, <code>range(5, 0, -1)</code></td><td>0..4, 2..4, 0 2 4 6 8, 5 4 3 2 1</td></tr>
+      <tr><td><code>a, b = b, a</code></td><td>swap two values</td></tr>
+      <tr><td><code>grid = [[0] * n for _ in range(m)]</code></td><td>m rows, n columns. <code>len(grid)</code> is rows, <code>len(grid[0])</code> is columns.</td></tr>
+      <tr><td><code>any(...)</code>, <code>all(...)</code></td><td>at least one, every one</td></tr>
+    </table></div>
+    <p class="note">Methods that change the list in place: <code>append</code>, <code>extend</code>, <code>insert</code>, <code>pop</code>, <code>remove</code>, <code>sort</code>, <code>reverse</code>, <code>clear</code>. Never add or remove items while looping over the same list. Loop over a copy, or build a new list.</p>
+  </section>
+
+  <section class="card" id="strings-common-calls">
+    <div class="head"><h2>Strings: common calls</h2><span class="pill done">Reference</span></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Gives</th></tr>
+      <tr><td><code>s.split()</code>, <code>s.split(",")</code></td><td>list of pieces. No argument splits on any spaces.</td></tr>
+      <tr><td><code>"-".join(list_of_strings)</code></td><td>one string. Items must already be strings.</td></tr>
+      <tr><td><code>s.strip()</code>, <code>lstrip()</code>, <code>rstrip()</code></td><td>cut spaces from both, left, right</td></tr>
+      <tr><td><code>s.lower()</code>, <code>s.upper()</code></td><td>new string in that case</td></tr>
+      <tr><td><code>s.replace("a", "b")</code></td><td>new string with every a changed</td></tr>
+      <tr><td><code>s.startswith("ab")</code>, <code>s.endswith("ab")</code></td><td>True or False</td></tr>
+      <tr><td><code>s.find("x")</code></td><td>first index, or -1 if missing</td></tr>
+      <tr><td><code>s.index("x")</code></td><td>first index, crashes if missing</td></tr>
+      <tr><td><code>s.count("x")</code></td><td>how many times</td></tr>
+      <tr><td><code>c.isalpha()</code>, <code>isdigit()</code>, <code>isalnum()</code>, <code>isspace()</code>, <code>islower()</code>, <code>isupper()</code></td><td>True or False</td></tr>
+      <tr><td><code>ord("a")</code>, <code>chr(97)</code></td><td>97, 'a'</td></tr>
+      <tr><td><code>ord(c) - ord("a")</code></td><td>letter position 0 to 25</td></tr>
+      <tr><td><code>s[::-1]</code>, <code>s[1:4]</code>, <code>s[-1]</code></td><td>reversed, slice, last character</td></tr>
+      <tr><td><code>list(s)</code>, <code>"".join(chars)</code></td><td>string to list of characters, and back</td></tr>
+      <tr><td><code>"".join(sorted(s))</code></td><td>letters sorted, as a string. Same for anagram keys.</td></tr>
+      <tr><td><code>int("12")</code>, <code>str(12)</code>, <code>float("1.5")</code></td><td>convert</td></tr>
+      <tr><td><code>f"{a} and {b}"</code></td><td>put values inside a string</td></tr>
+      <tr><td><code>s * 3</code>, <code>s1 + s2</code></td><td>repeat, join two</td></tr>
+    </table></div>
+    <p class="note">Strings cannot be changed, so every method returns a new string and the original stays as it was. <code>s[0] = "x"</code> crashes.</p>
+  </section>
+
+  <section class="card" id="dicts-common-calls">
+    <div class="head"><h2>Dicts: common calls</h2><span class="pill done">Reference</span></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Does</th></tr>
+      <tr><td><code>d = {}</code>, <code>{"a": 1}</code></td><td>make one</td></tr>
+      <tr><td><code>d[k]</code></td><td>value. Crashes with KeyError if missing.</td></tr>
+      <tr><td><code>d[k] = v</code></td><td>add or change</td></tr>
+      <tr><td><code>d.get(k)</code>, <code>d.get(k, 0)</code></td><td>value, or None or 0 if missing</td></tr>
+      <tr><td><code>d[k] = d.get(k, 0) + 1</code></td><td>count without Counter</td></tr>
+      <tr><td><code>k in d</code></td><td>is the key there? O(1)</td></tr>
+      <tr><td><code>d.setdefault(k, [])</code></td><td>give the value, and create <code>[]</code> first if the key is missing</td></tr>
+      <tr><td><code>del d[k]</code>, <code>d.pop(k, None)</code></td><td>remove a key. <code>pop</code> with a default does not crash.</td></tr>
+      <tr><td><code>d.keys()</code>, <code>d.values()</code>, <code>d.items()</code></td><td>keys, values, (key, value) pairs</td></tr>
+      <tr><td><code>for k, v in d.items():</code></td><td>loop over both</td></tr>
+      <tr><td><code>len(d)</code></td><td>number of keys</td></tr>
+      <tr><td><code>d.update(other)</code></td><td>add all entries of another dict</td></tr>
+      <tr><td><code>sorted(d.items(), key=lambda kv: kv[1])</code></td><td>pairs sorted by value</td></tr>
+      <tr><td><code>max(d, key=d.get)</code></td><td>the key with the biggest value</td></tr>
+      <tr><td><code>list(d)</code>, <code>list(d.values())</code></td><td>list of keys, list of values</td></tr>
+    </table></div>
+    <p class="note">A key must be unchangeable: number, string or tuple. Not a list. A dict remembers the order items were added.</p>
+  </section>
+
+  <section class="card" id="sets-common-calls">
+    <div class="head"><h2>Sets: common calls</h2><span class="pill done">Reference</span></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Call</th><th>Does</th></tr>
+      <tr><td><code>s = set()</code>, <code>{1, 2}</code>, <code>set(nums)</code></td><td>make one. <code>{}</code> is a dict, not a set.</td></tr>
+      <tr><td><code>s.add(x)</code></td><td>add ONE item</td></tr>
+      <tr><td><code>s.update([x, y])</code></td><td>add several</td></tr>
+      <tr><td><code>s.remove(x)</code></td><td>remove. Crashes if missing.</td></tr>
+      <tr><td><code>s.discard(x)</code></td><td>remove. No crash if missing.</td></tr>
+      <tr><td><code>s.pop()</code></td><td>remove and return some item (you do not choose which)</td></tr>
+      <tr><td><code>x in s</code></td><td>O(1)</td></tr>
+      <tr><td><code>len(s)</code>, <code>s.clear()</code></td><td>size, empty it</td></tr>
+      <tr><td><code>a | b</code></td><td>union, items in either</td></tr>
+      <tr><td><code>a &amp; b</code></td><td>intersection, items in both</td></tr>
+      <tr><td><code>a - b</code></td><td>difference, items in a but not b</td></tr>
+      <tr><td><code>a ^ b</code></td><td>items in one but not both</td></tr>
+      <tr><td><code>a &lt;= b</code></td><td>is a inside b?</td></tr>
+      <tr><td><code>sorted(s)</code>, <code>list(s)</code></td><td>a list. A set has no order and no indexes.</td></tr>
+    </table></div>
+  </section>
+
+  <section class="card" id="libraries-imports-and-calls">
+    <div class="head"><h2>Libraries: imports and calls</h2><span class="pill done">Reference</span></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Import</th><th>What you use</th></tr>
+      <tr><td><code>from collections import Counter, defaultdict, deque</code></td><td><code>Counter(x)</code>, <code>c.most_common(k)</code>, <code>c[key]</code>. <code>defaultdict(list)</code> or <code>defaultdict(int)</code>. <code>deque([...])</code> with <code>append</code>, <code>appendleft</code>, <code>pop</code>, <code>popleft</code>.</td></tr>
+      <tr><td><code>import heapq</code></td><td><code>heappush(h, x)</code>, <code>heappop(h)</code>, <code>h[0]</code>, <code>heapify(list)</code> (turns a list into a heap in place), <code>nlargest(k, x)</code>, <code>nsmallest(k, x)</code>. For the largest, push negatives. For pairs, push tuples like <code>(priority, item)</code>.</td></tr>
+      <tr><td><code>from bisect import bisect_left, bisect_right, insort</code></td><td>on a sorted list: <code>bisect_left(a, x)</code> is the first index with a value of at least x. <code>bisect_right(a, x)</code> is the first index with a value above x. <code>insort(a, x)</code> inserts and keeps it sorted.</td></tr>
+      <tr><td><code>import math</code></td><td><code>math.sqrt(x)</code>, <code>math.isqrt(x)</code> (whole number), <code>math.floor(x)</code>, <code>math.ceil(x)</code>, <code>math.gcd(a, b)</code>, <code>math.inf</code></td></tr>
+      <tr><td><code>from functools import lru_cache</code></td><td>put <code>@lru_cache(maxsize=None)</code> on the line above a recursive function to remember its results (the arguments must be unchangeable: numbers, strings, tuples)</td></tr>
+      <tr><td><code>from itertools import permutations, combinations, product, accumulate</code></td><td><code>list(combinations([1,2,3], 2))</code> is every pair. <code>permutations</code> is every ordering. <code>list(accumulate([1,2,3]))</code> is <code>[1, 3, 6]</code>, running totals.</td></tr>
+      <tr><td><code>import sys</code></td><td><code>sys.setrecursionlimit(10000)</code> if recursion goes deeper than the default 1000</td></tr>
+    </table></div>
+    <div class="tw"><table class="c2">
+      <tr><th>Built-in</th><th>Does</th></tr>
+      <tr><td><code>abs(x)</code>, <code>pow(a, b)</code>, <code>a ** b</code>, <code>round(x)</code></td><td>absolute value, power, rounded</td></tr>
+      <tr><td><code>divmod(a, b)</code>, <code>a // b</code>, <code>a % b</code></td><td>(quotient, remainder), floor divide, remainder</td></tr>
+      <tr><td><code>float("inf")</code>, <code>float("-inf")</code></td><td>bigger than any number, smaller than any number</td></tr>
+      <tr><td><code>isinstance(x, int)</code></td><td>type check</td></tr>
+      <tr><td><code>list(map(int, items))</code>, <code>list(filter(f, items))</code></td><td>convert each item, keep the ones where f is true</td></tr>
+    </table></div>
+    <p class="note">Always add the import line at the top of your code. A missing import is a NameError, and nothing will add it for you in a closed-book test.</p>
+  </section>
+</main>
+</div>
+<script>
+// Highlight the topic in the sidebar that is currently on screen.
+(function () {
+  var links = {};
+  document.querySelectorAll(".side a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var current = null;
+  function set(id) {
+    if (current) current.removeAttribute("aria-current");
+    current = links[id] || null;
+    if (current) {
+      current.setAttribute("aria-current", "true");
+      var ol = current.closest("ol");
+      // On narrow screens the topic list scrolls sideways: keep the current chip in view.
+      if (ol.scrollWidth > ol.clientWidth) ol.scrollTo({ left: current.parentNode.offsetLeft - ol.clientWidth / 2, behavior: "auto" });
+    }
+  }
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) set(e.target.id); });
+  }, { rootMargin: "0px 0px -70% 0px" });
+  document.querySelectorAll("main section[id]").forEach(function (s) { obs.observe(s); });
+})();
+</script>
+
+</html>

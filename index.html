@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Python Prep">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6f8f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1617" media="(prefers-color-scheme: dark)">
+<title>Python Prep</title>
+<style>
+/* Home page: two links, one to each study page. Colours match the study page. */
+:root {
+  --bg: #f6f8f8; --surface: #ffffff; --fg: #172224; --muted: #5a6b6e;
+  --line: #d7e0e1; --accent: #0f6f74; --accent-soft: #e0f0f0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9;
+    --line: #2a3a3c; --accent: #5cc4c9; --accent-soft: #1a3436; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9;
+  --line: #2a3a3c; --accent: #5cc4c9; --accent-soft: #1a3436; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  line-height: 1.5; -webkit-text-size-adjust: 100%;
+  padding: max(40px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+           max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+main { max-width: 640px; margin: 0 auto; }
+h1 { font-size: 1.8rem; margin: 0 0 4px; letter-spacing: -.01em; }
+.sub { color: var(--muted); margin: 0 0 28px; }
+.links { display: grid; gap: 14px; }
+a.card {
+  display: block; padding: 20px 22px; border-radius: 10px; text-decoration: none;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line);
+  border-left: 4px solid var(--accent); transition: background .15s, transform .15s;
+}
+a.card:hover { background: var(--accent-soft); }
+a.card:active { transform: scale(.99); }
+a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.card b { display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem; }
+.card b::after { content: "→"; color: var(--accent); }
+.card span { display: block; color: var(--muted); margin-top: 4px; font-size: .95rem; }
+footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Python Prep</h1>
+  <p class="sub">Notes and practice for the Mettl coding test on Wed 2 Dec 2026.</p>
+  <div class="links">
+    <a class="card" href="python-prep.html">
+      <b>Study page</b>
+      <span>Day-by-day plan, lessons with quizzes, practice problems and the test-day sheet.</span>
+    </a>
+    <a class="card" href="python-drill-log.html">
+      <b>Drill log</b>
+      <span>Patterns, Python syntax, code review checklist and quick reference tables.</span>
+    </a>
+  </div>
+  <footer>Ticks and quiz answers are saved in this browser only, so each device keeps its own progress.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,3098 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>[hidden] { display: none !important; }</style>
+<title>Python Rebuild Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky progress sidebar + one long reading column; code blocks scroll on their own. */
+:root {
+  --bg: #f6f8f8;
+  --surface: #ffffff;
+  --fg: #172224;
+  --muted: #5a6b6e;
+  --line: #d7e0e1;
+  --accent: #0f6f74;
+  --accent-soft: #e0f0f0;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dc;
+  --code-bg: #eef3f3;
+  --comment: #6f8285;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+    --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+    --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+  --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+  --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 80px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+nav { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 14px; }
+@media (max-width: 900px) { nav { position: static; } }
+nav .brand { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+nav .prog { color: var(--muted); font-size: 13px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+nav ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+@media (max-width: 900px) { nav ol { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+nav a { color: var(--fg); text-decoration: none; display: flex; gap: 8px; padding: 4px 8px; border-radius: 6px; }
+nav a:hover, nav a:focus-visible { background: var(--accent-soft); outline: none; }
+nav a .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+nav a.done .t { color: var(--muted); text-decoration: line-through; }
+main { min-width: 0; }
+header.hero { margin-bottom: 40px; max-width: 70ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 26px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 18px; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
+.lede { color: var(--muted); font-size: 17px; }
+section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.sec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.sec-head .why { color: var(--muted); margin: 0; }
+label.check { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); cursor: pointer; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; }
+label.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+pre {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono);
+  font-size: 13.5px; line-height: 1.55; margin: 12px 0; tab-size: 4;
+}
+code { font-family: var(--f-mono); font-size: .9em; }
+p code, li code, td code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.cm { color: var(--comment); font-style: italic; }
+.tbl { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 520px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+td.o { font-family: var(--f-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.slow { color: var(--warn); font-weight: 500; }
+.trap { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 78ch; }
+.trap b { color: var(--warn); }
+.quiz { display: grid; gap: 10px; margin-top: 12px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; }
+details pre { margin: 8px 0; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 500; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.ans { border-top: 1px dashed var(--line); padding: 8px 0 10px; }
+.ans b { color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.grid2 > div { min-width: 0; }
+.signal { font-size: 14px; color: var(--muted); margin: -4px 0 0; }
+.out { color: var(--accent); font-weight: 500; }
+.err { color: var(--warn); font-weight: 500; }
+.how { background: var(--accent-soft); border-radius: 8px; padding: 12px 16px; margin: 16px 0; max-width: 78ch; font-size: 15px; }
+.how code { background: var(--surface); }
+.sub { margin-top: 32px; }
+.sub > p { margin: 4px 0 8px; }
+.iolabel { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 8px 0 -4px; }
+:root { --good: #2f7a3b; --good-soft: #e3f1e5; --bad: #b3402f; --bad-soft: #f8e4e0; --scrim: rgba(12, 22, 24, .55); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --good: #7cc98a; --good-soft: #1c3322; --bad: #f08a78; --bad-soft: #3a211d; --scrim: rgba(0, 0, 0, .65); } }
+:root[data-theme="dark"] { --good: #7cc98a; --good-soft: #1c3322; --bad: #f08a78; --bad-soft: #3a211d; --scrim: rgba(0, 0, 0, .65); }
+.sync { font-size: 12px; color: var(--muted); margin: -8px 0 14px; }
+nav a.rm { margin-top: 6px; border: 1px solid var(--line); }
+nav a.rm .n { color: var(--accent); }
+button { font: inherit; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 500; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* quiz grading */
+.qscore { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 8px 0 4px; font-size: 14px; }
+.qbar { flex: 0 0 140px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.qbar i { display: block; height: 100%; background: var(--accent); }
+.qscore.pass .qbar i { background: var(--good); }
+.qscore.fail .qbar i { background: var(--bad); }
+.qscore.pass .qmsg { color: var(--good); font-weight: 600; }
+.qscore.fail .qmsg { color: var(--bad); }
+.qreset { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; text-decoration: underline; font-size: 14px; }
+.grade { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.grade button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13.5px; }
+.grade button[data-v="y"][aria-pressed="true"] { background: var(--good-soft); border-color: var(--good); color: var(--good); font-weight: 600; }
+.grade button[data-v="n"][aria-pressed="true"] { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); font-weight: 600; }
+details.q-right { border-left: 3px solid var(--good); }
+details.q-wrong { border-left: 3px solid var(--bad); }
+details.q-right > summary::after { content: "  ✓ right"; color: var(--good); font-size: 13px; }
+details.q-wrong > summary::after { content: "  ✗ missed"; color: var(--bad); font-size: 13px; }
+/* roadmap */
+.verdict { background: var(--accent-soft); border-radius: 10px; padding: 14px 18px; margin: 16px 0; max-width: 78ch; }
+.verdict b { font-family: var(--f-display); font-size: 19px; display: block; margin-bottom: 4px; }
+.verdict p { margin: 0; }
+.steps { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; min-width: 0; }
+.step.now { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.step-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.step-n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.step-name { font-weight: 600; }
+.step .bar { margin: 0; }
+.step-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.step.done .bar i { background: var(--good); }
+.chip { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-weight: 600; }
+.chip.done { background: var(--good-soft); color: var(--good); }
+.chip.now { background: var(--accent); color: var(--bg); }
+.chip.next { background: var(--warn-soft); color: var(--warn); }
+.chip.later { background: var(--code-bg); color: var(--muted); }
+.steps.compact { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.steps.compact .step { padding: 10px; }
+.steps.compact .step-name { font-size: 13.5px; }
+.rm-tools { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.phase-block { margin-top: 36px; }
+.phase-block > h3 { font-size: 22px; margin: 0 0 4px; }
+.phase-block > p { margin: 4px 0; }
+.movenext { color: var(--muted); font-size: 15px; }
+.tier { margin-top: 16px; }
+details.tier { padding: 4px 14px 10px; }
+details.tier > summary { font-family: var(--f-display); font-size: 16px; }
+.tier-h { font-family: var(--f-display); font-size: 16px; margin: 0 0 4px; }
+.tcount { font-family: var(--f-mono); font-size: 13px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+.pgroup h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+.plist { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.prob { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 7px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; max-width: none; }
+.prob input { accent-color: var(--good); width: 18px; height: 18px; flex: none; margin: 0; cursor: pointer; }
+.ptitle { color: var(--fg); font-weight: 500; text-decoration: none; flex: 1 1 200px; min-width: 0; }
+.ptitle:hover { color: var(--accent); text-decoration: underline; }
+.ptitle::after { content: " ↗"; color: var(--muted); font-size: 12px; }
+.prob.solved .ptitle { color: var(--muted); text-decoration: line-through; }
+.pmeta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; }
+.diff { padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+.d-E { background: var(--good-soft); color: var(--good); }
+.d-M { background: var(--warn-soft); color: var(--warn); }
+.d-H { background: var(--bad-soft); color: var(--bad); }
+.pstate { color: var(--muted); }
+.pstate.ready { color: var(--accent); font-weight: 600; }
+.redo { border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 999px; padding: 2px 9px; font-size: 12.5px; cursor: pointer; }
+.redo[aria-pressed="true"] { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); font-weight: 600; }
+.tasks { list-style: none; padding: 0; display: grid; gap: 6px; }
+.tasks li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; max-width: none; }
+.tasks input { accent-color: var(--good); width: 18px; height: 18px; margin: 2px 0 0; flex: none; }
+.tasks li.solved label { color: var(--muted); text-decoration: line-through; }
+/* checkpoint dialog */
+.cp-overlay { position: fixed; inset: 0; background: var(--scrim); z-index: 50; display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.cp { position: relative; background: var(--surface); color: var(--fg); border-radius: 14px; width: min(620px, 100%); max-height: 100%; overflow-y: auto; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.cp h2 { margin: 6px 0 4px; font-size: 24px; padding-right: 32px; }
+.cp-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: none; background: none; color: var(--muted); font-size: 24px; cursor: pointer; border-radius: 8px; }
+.cp-x:hover { background: var(--code-bg); }
+.cp .verdict { margin: 12px 0; }
+.cp-sub { font-weight: 600; margin: 14px 0 6px; }
+.cp-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.cp-list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: none; }
+.cp-list a { color: var(--accent); }
+.cp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+body.modal-open { overflow: hidden; }
+/* countdown */
+#countdown { border-top: none; margin-top: 0; padding-top: 0; }
+.cd-big { text-align: right; font-family: var(--f-display); line-height: 1.1; }
+.cd-big b { font-size: 44px; color: var(--accent); display: block; }
+.cd-big span { font-size: 13px; color: var(--muted); }
+.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 16px 0; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.day.oa { background: var(--accent-soft); }
+.day-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.day-date { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.day h3 { margin: 0; font-size: 18px; }
+.day-meta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day .bar { margin: 0; }
+.day.complete .bar i { background: var(--good); }
+.chip.behind { background: var(--bad-soft); color: var(--bad); }
+.ditems { list-style: none; padding: 0; margin: 0; display: grid; gap: 5px; }
+.ditems li { display: flex; align-items: flex-start; gap: 9px; font-size: 14.5px; max-width: none; flex-wrap: wrap; }
+.ditems input { accent-color: var(--good); width: 17px; height: 17px; margin: 2px 0 0; flex: none; cursor: pointer; }
+.ditems a, .ditems label, .ditems .itxt { color: var(--fg); flex: 1 1 160px; min-width: 0; }
+.ditems a:hover { color: var(--accent); }
+.ditems li.done a, .ditems li.done label, .ditems li.done .itxt { color: var(--muted); text-decoration: line-through; }
+.secmark { width: 17px; height: 17px; flex: none; margin-top: 2px; border-radius: 50%; border: 1.5px solid var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; }
+.ditems li.done .secmark { background: var(--good); border-color: var(--good); color: var(--bg); }
+.ditems .diff { font-size: 11.5px; padding: 1px 7px; }
+.ditems .hint { color: var(--muted); font-size: 12.5px; }
+.oa-tips { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+.oa-tips li { max-width: none; }
+.cp-today { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+.spare { margin: 8px 0 16px; }
+.spare h3 { margin-bottom: 2px; }
+.spare .why { margin: 0 0 8px; }
+.spare-list { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+/* sidebar: current section */
+nav a { border-left: 2px solid transparent; }
+nav a[aria-current] { background: var(--accent-soft); border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+nav a[aria-current] .t { color: var(--accent); }
+/* earlier days, folded */
+.earlier { margin: 4px 0 16px; padding: 4px 16px 8px; }
+.earlier > summary { font-family: var(--f-display); font-size: 16px; }
+.earlier .days { margin-top: 8px; }
+.earlier .day { opacity: .85; }
+/* test-day sheet: give code more room than the table */
+#cheatsheet .cs-top { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+@media (max-width: 1100px) { #cheatsheet .cs-top { grid-template-columns: minmax(0, 1fr); } }
+/* ---- phone layout (iPhone and other narrow screens) ---- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.noscript-note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+.noscript-toc { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+@media (max-width: 700px) {
+  html { scroll-padding-top: 108px; }
+  body { padding-block: 0 64px; font-size: 16px; }
+  .wrap { gap: 8px; }
+  /* sidebar becomes a sticky top bar with swipeable section chips */
+  nav { position: sticky; top: 0; z-index: 20; background: var(--bg); margin: 0 -16px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px; border-bottom: 1px solid var(--line); }
+  nav .brand { display: inline; font-size: 16px; }
+  nav .prog { display: inline; margin: 0 0 0 8px; font-size: 12.5px; }
+  nav .bar { height: 4px; margin: 6px 0 10px; }
+  nav .sync { display: none; }
+  nav ol { display: flex; grid-template-columns: none; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  nav ol::-webkit-scrollbar { display: none; }
+  nav li { flex: none; max-width: none; }
+  nav a, nav a.rm { margin: 0 !important; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 13.5px; }
+  nav a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+  section { scroll-margin-top: 108px; padding-top: 28px; margin-top: 28px; }
+  header.hero { margin: 20px 0 28px; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 23px; }
+  .lede { font-size: 16px; }
+  .sec-head { gap: 10px; }
+  .cd-big { text-align: left; display: flex; align-items: baseline; gap: 8px; }
+  .cd-big b { display: inline; font-size: 32px; }
+  /* tables fit the screen instead of scrolling sideways */
+  table { min-width: 0; font-size: 13.5px; }
+  th, td { padding: 7px 6px; }
+  td code { overflow-wrap: anywhere; }
+  td.o { white-space: normal; }
+  pre { font-size: 12.5px; padding: 12px; margin-left: -4px; margin-right: -4px; }
+  .how, .trap { font-size: 15px; }
+  /* bigger touch targets */
+  .ditems { gap: 10px; }
+  .ditems input, .tasks input, label.check input { width: 20px; height: 20px; }
+  .grade button { padding: 8px 14px; min-height: 40px; }
+  summary { padding: 10px 0; }
+  .day { padding: 14px; }
+  .cp { padding: 20px 18px; }
+  .cp-actions .btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <nav aria-label="Sections">
+    <div class="brand">Python Rebuild Kit</div>
+    <div class="prog" id="prog">0 of 12 sections done</div>
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="sync" id="sync"></div>
+    <ol id="toc"></ol>
+    <noscript><ol class="noscript-toc">
+      <li><a href="#countdown"><span class="t">Countdown</span></a></li>
+      <li><a href="#basics"><span class="n">1</span><span class="t">Basics &amp; operators</span></a></li>
+      <li><a href="#strings"><span class="n">2</span><span class="t">Strings</span></a></li>
+      <li><a href="#lists"><span class="n">3</span><span class="t">Lists</span></a></li>
+      <li><a href="#dicts"><span class="n">4</span><span class="t">Dicts, sets, tuples</span></a></li>
+      <li><a href="#flow"><span class="n">5</span><span class="t">Control flow &amp; functions</span></a></li>
+      <li><a href="#stdlib"><span class="n">6</span><span class="t">Standard library toolbox</span></a></li>
+      <li><a href="#io"><span class="n">7</span><span class="t">Input / output &amp; classes</span></a></li>
+      <li><a href="#bigo"><span class="n">8</span><span class="t">Cost of operations</span></a></li>
+      <li><a href="#patterns"><span class="n">9</span><span class="t">Pattern templates</span></a></li>
+      <li><a href="#bugs"><span class="n">10</span><span class="t">Q3 bugs &amp; gotchas</span></a></li>
+      <li><a href="#quiz"><span class="n">11</span><span class="t">Final quiz</span></a></li>
+      <li><a href="#cheatsheet"><span class="t">Test-day sheet</span></a></li>
+    </ol></noscript>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Prep for a 2.5-hour Mettl coding test · Python 3</div>
+      <h1>From rusty to test-ready, one section at a time</h1>
+      <p class="lede">Everything you need for the OA, and nothing else. Start with the countdown: it lists what to do each day. For each section, take the quiz first. If you pass, skim the section; if not, read it and type the examples into a Python shell. Sections 1–7 are the Python you'll actually type, 8–10 are what gets you marks (efficiency, patterns, Q3), 11 is a final quiz, and the test-day sheet at the bottom is for the morning of 2 Dec.</p>
+    </header>
+
+    <!-- countdown -->
+    <section id="countdown" data-title="Countdown to 2 Dec">
+      <div class="sec-head"><div><div class="eyebrow">Your plan</div><h2>Countdown to the OA</h2><p class="why">Five study days, then the test on Wednesday 2 December.</p></div><div class="cd-big" id="cd-big"></div></div>
+      <div class="how"><b>Quiz first.</b> For sections 1–8, take the quiz <i>before</i> reading. If you pass, skim the section in about 10 minutes and move on. If you don't, read it properly and type out the examples. Sections tick themselves off here when you pass their quiz.</div>
+      <noscript><div class="noscript-note"><b>Reading mode.</b> This viewer can't run the page's code, so the day-by-day plan, ticks and quiz scoring are hidden. All the lessons, examples and quiz answers below still work: tap a question to show its answer. For the full page, open it in a browser.</div></noscript>
+      <div class="days" id="days"></div>
+      <div id="spare" class="spare"></div>
+      <div class="trap"><b>If you fall behind,</b> cut things in this order: (1) Easy problems beyond the first six, (2) DP (Coin Change, House Robber), (3) heap and topological sort. Protect hash maps, sliding window, two pointers, binary search and BFS. Those are the most likely patterns on the test.</div>
+    </section>
+
+    <!-- 1 -->
+    <section id="basics" data-title="Basics &amp; operators">
+      <div class="sec-head"><div><h2>1. Basics and operators</h2><p class="why">Types, maths, and comparisons you'll use in every problem.</p></div><label class="check"><input type="checkbox" id="c-basics"> Mark done</label></div>
+
+      <div class="how"><b>How to read these examples.</b> They're written the way the Python shell shows them. A line starting with <code>&gt;&gt;&gt;</code> is what you type. The <span class="out">coloured line</span> under it is what Python prints back, and an <span class="err">orange line</span> is an error. To follow along, open a terminal, run <code>python</code>, and type each line yourself. Try to guess the output before you press Enter.</div>
+
+      <div class="sub">
+        <h3>1.1 Variables and types</h3>
+        <p>There's no type declaration: you assign a value and the variable takes its type. <code>type()</code> tells you which type it is.</p>
+<pre>&gt;&gt;&gt; x = 5
+&gt;&gt;&gt; type(x)
+<span class="out">&lt;class 'int'&gt;</span>
+&gt;&gt;&gt; type(2.5)
+<span class="out">&lt;class 'float'&gt;</span>
+&gt;&gt;&gt; type("hi")
+<span class="out">&lt;class 'str'&gt;</span>
+&gt;&gt;&gt; type(True)          # True / False are capitalised
+<span class="out">&lt;class 'bool'&gt;</span>
+&gt;&gt;&gt; type(None)          # None means "no value"
+<span class="out">&lt;class 'NoneType'&gt;</span>
+&gt;&gt;&gt; x = "now a string"  # the same variable can hold a different type later
+&gt;&gt;&gt; isinstance(5, int)
+<span class="out">True</span>
+&gt;&gt;&gt; 10 ** 30 + 1        # ints never overflow in Python
+<span class="out">1000000000000000000000000000001</span>
+&gt;&gt;&gt; 0.1 + 0.2           # floats are slightly imprecise
+<span class="out">0.30000000000000004</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>1.2 Arithmetic</h3>
+        <p><code>/</code> always gives a float. <code>//</code> divides and rounds <b>down</b>, toward negative infinity. That only differs from "chop off the decimal" when the result is negative.</p>
+<pre>&gt;&gt;&gt; 7 / 2
+<span class="out">3.5</span>
+&gt;&gt;&gt; 6 / 2               # still a float, even though it divides evenly
+<span class="out">3.0</span>
+&gt;&gt;&gt; 7 // 2
+<span class="out">3</span>
+&gt;&gt;&gt; -7 // 2             # -3.5 rounded DOWN is -4, not -3
+<span class="out">-4</span>
+&gt;&gt;&gt; 7.0 // 2            # a float in gives a float out
+<span class="out">3.0</span>
+&gt;&gt;&gt; 5 / 0
+<span class="err">ZeroDivisionError: division by zero</span></pre>
+        <p><code>%</code> gives the remainder. In Python the result always has the same sign as the number on the right.</p>
+<pre>&gt;&gt;&gt; 7 % 3
+<span class="out">1</span>
+&gt;&gt;&gt; -7 % 3              # because -7 = 3 * (-3) + 2
+<span class="out">2</span>
+&gt;&gt;&gt; 7 % -3
+<span class="out">-2</span>
+&gt;&gt;&gt; 10 % 2 == 0         # even check
+<span class="out">True</span>
+&gt;&gt;&gt; 1234 % 10           # last digit
+<span class="out">4</span>
+&gt;&gt;&gt; 1234 // 10          # drop the last digit
+<span class="out">123</span>
+&gt;&gt;&gt; divmod(17, 5)       # (quotient, remainder) in one go
+<span class="out">(3, 2)</span>
+&gt;&gt;&gt; divmod(-17, 5)
+<span class="out">(-4, 3)</span></pre>
+        <p>Powers, rounding and other built-in maths:</p>
+<pre>&gt;&gt;&gt; 2 ** 10
+<span class="out">1024</span>
+&gt;&gt;&gt; 2 ** -1             # negative power gives a float
+<span class="out">0.5</span>
+&gt;&gt;&gt; 9 ** 0.5            # square root
+<span class="out">3.0</span>
+&gt;&gt;&gt; pow(2, 10, 1000)    # (2 ** 10) % 1000, but fast even for huge numbers
+<span class="out">24</span>
+&gt;&gt;&gt; abs(-3)
+<span class="out">3</span>
+&gt;&gt;&gt; round(3.14159, 2)
+<span class="out">3.14</span>
+&gt;&gt;&gt; round(2.5)          # ties round to the EVEN number
+<span class="out">2</span>
+&gt;&gt;&gt; round(3.5)
+<span class="out">4</span>
+&gt;&gt;&gt; max(3, 9, 1)
+<span class="out">9</span>
+&gt;&gt;&gt; min([4, 9, 2])      # also works on a list
+<span class="out">2</span>
+&gt;&gt;&gt; sum([1, 2, 3])
+<span class="out">6</span>
+&gt;&gt;&gt; max([])
+<span class="err">ValueError: max() iterable argument is empty</span>
+&gt;&gt;&gt; max([], default=0)
+<span class="out">0</span></pre>
+        <p>Shorthand that updates a variable in place:</p>
+<pre>&gt;&gt;&gt; x = 10
+&gt;&gt;&gt; x += 5              # same as x = x + 5
+&gt;&gt;&gt; x
+<span class="out">15</span>
+&gt;&gt;&gt; x //= 2             # also -=, *=, /=, %=, **=
+&gt;&gt;&gt; x
+<span class="out">7</span>
+&gt;&gt;&gt; x++                 # doesn't exist in Python
+<span class="err">SyntaxError: invalid syntax</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>1.3 Converting between types</h3>
+        <p>You'll do this all the time, because input arrives as text.</p>
+<pre>&gt;&gt;&gt; int("42")
+<span class="out">42</span>
+&gt;&gt;&gt; int(" 42\n")        # surrounding spaces and newlines are fine
+<span class="out">42</span>
+&gt;&gt;&gt; int("3.5")
+<span class="err">ValueError: invalid literal for int() with base 10: '3.5'</span>
+&gt;&gt;&gt; int(3.9)            # chops off the decimal (toward zero)
+<span class="out">3</span>
+&gt;&gt;&gt; int(-3.9)           # toward zero, so -3 (compare with -7 // 2 above)
+<span class="out">-3</span>
+&gt;&gt;&gt; float("3.5")
+<span class="out">3.5</span>
+&gt;&gt;&gt; str(99) + "!"
+<span class="out">'99!'</span>
+&gt;&gt;&gt; "99" + 1
+<span class="err">TypeError: can only concatenate str (not "int") to str</span>
+&gt;&gt;&gt; int("1011", 2)      # read a binary string
+<span class="out">11</span>
+&gt;&gt;&gt; int("ff", 16)       # read a hex string
+<span class="out">255</span>
+&gt;&gt;&gt; bin(11)
+<span class="out">'0b1011'</span>
+&gt;&gt;&gt; bin(11)[2:]         # drop the '0b' prefix
+<span class="out">'1011'</span>
+&gt;&gt;&gt; bin(11).count("1")  # number of 1 bits
+<span class="out">3</span>
+&gt;&gt;&gt; list("abc")
+<span class="out">['a', 'b', 'c']</span>
+&gt;&gt;&gt; bool("False")       # any non-empty string is True!
+<span class="out">True</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>1.4 Comparisons</h3>
+        <p>Comparisons give <code>True</code> or <code>False</code>. You can chain them the way you'd write them in maths.</p>
+<pre>&gt;&gt;&gt; 3 &gt; 2
+<span class="out">True</span>
+&gt;&gt;&gt; 3 != 3
+<span class="out">False</span>
+&gt;&gt;&gt; 1 &lt; 2 &lt; 3           # means (1 &lt; 2) and (2 &lt; 3)
+<span class="out">True</span>
+&gt;&gt;&gt; 1 &lt; 3 &lt; 2
+<span class="out">False</span>
+&gt;&gt;&gt; i, n = 4, 5
+&gt;&gt;&gt; 0 &lt;= i &lt; n          # the usual "is this index valid?" check
+<span class="out">True</span>
+&gt;&gt;&gt; 3 == 3.0            # int and float compare by value
+<span class="out">True</span>
+&gt;&gt;&gt; "apple" &lt; "banana"  # strings compare letter by letter
+<span class="out">True</span>
+&gt;&gt;&gt; "10" &lt; "9"          # as TEXT: '1' comes before '9'
+<span class="out">True</span>
+&gt;&gt;&gt; "Z" &lt; "a"           # every uppercase letter comes before lowercase
+<span class="out">True</span>
+&gt;&gt;&gt; 1 &lt; "2"
+<span class="err">TypeError: '&lt;' not supported between instances of 'int' and 'str'</span></pre>
+        <p><code>==</code> asks "same value?". <code>is</code> asks "the very same object in memory?". Use <code>is</code> only for <code>None</code>.</p>
+<pre>&gt;&gt;&gt; a = [1, 2]
+&gt;&gt;&gt; b = [1, 2]
+&gt;&gt;&gt; a == b              # same contents
+<span class="out">True</span>
+&gt;&gt;&gt; a is b              # two separate lists
+<span class="out">False</span>
+&gt;&gt;&gt; c = a               # c is another name for the SAME list
+&gt;&gt;&gt; c is a
+<span class="out">True</span>
+&gt;&gt;&gt; result = None
+&gt;&gt;&gt; result is None      # the correct way to check for None
+<span class="out">True</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>1.5 True, False and "truthiness"</h3>
+        <p>The logic operators are the words <code>and</code>, <code>or</code>, <code>not</code>. Any value can be used as a condition. These count as False: <code>0</code>, <code>0.0</code>, <code>""</code>, <code>[]</code>, <code>{}</code>, <code>set()</code>, <code>None</code>, <code>False</code>. Everything else counts as True.</p>
+<pre>&gt;&gt;&gt; True and False
+<span class="out">False</span>
+&gt;&gt;&gt; True or False
+<span class="out">True</span>
+&gt;&gt;&gt; not True
+<span class="out">False</span>
+&gt;&gt;&gt; bool(0), bool(-1), bool(""), bool(" ")
+<span class="out">(False, True, False, True)</span>
+&gt;&gt;&gt; bool([]), bool([0]), bool(None)
+<span class="out">(False, True, False)</span>
+&gt;&gt;&gt; arr = []
+&gt;&gt;&gt; if not arr:         # the usual "is it empty?" check
+...     print("empty")
+...
+<span class="out">empty</span>
+&gt;&gt;&gt; True + True         # True acts as 1 and False as 0 in maths
+<span class="out">2</span>
+&gt;&gt;&gt; sum([3 &gt; 1, 2 &gt; 5, 4 &gt; 0])   # count how many conditions hold
+<span class="out">2</span></pre>
+        <p><code>and</code> and <code>or</code> return one of the actual values, not just True or False. <code>or</code> returns the first truthy value. <code>and</code> returns the first falsy value, or the last value if none is falsy.</p>
+<pre>&gt;&gt;&gt; 0 or 5
+<span class="out">5</span>
+&gt;&gt;&gt; 3 or 5
+<span class="out">3</span>
+&gt;&gt;&gt; 0 and 5
+<span class="out">0</span>
+&gt;&gt;&gt; 3 and 5
+<span class="out">5</span>
+&gt;&gt;&gt; name = ""
+&gt;&gt;&gt; name or "anonymous" # common way to set a default
+<span class="out">'anonymous'</span></pre>
+        <p>Short-circuiting: Python stops evaluating as soon as the answer is known. That makes checks like this safe:</p>
+<pre>&gt;&gt;&gt; arr = []
+&gt;&gt;&gt; arr and arr[0] &gt; 0  # arr is empty, so arr[0] never runs
+<span class="out">[]</span>
+&gt;&gt;&gt; arr[0] &gt; 0 and arr  # wrong order: crashes
+<span class="err">IndexError: list index out of range</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>1.6 Assignment tricks</h3>
+<pre>&gt;&gt;&gt; a, b = 1, 2         # assign several at once
+&gt;&gt;&gt; a, b = b, a         # swap, no temp variable needed
+&gt;&gt;&gt; a, b
+<span class="out">(2, 1)</span>
+&gt;&gt;&gt; a, b = 0, 1
+&gt;&gt;&gt; a, b = b, a + b     # right side is computed fully BEFORE assigning
+&gt;&gt;&gt; a, b                # so this is one Fibonacci step
+<span class="out">(1, 1)</span>
+&gt;&gt;&gt; x = y = 0           # both start at 0
+&gt;&gt;&gt; first, *rest = [1, 2, 3, 4]
+&gt;&gt;&gt; first, rest
+<span class="out">(1, [2, 3, 4])</span>
+&gt;&gt;&gt; *init, last = [1, 2, 3, 4]
+&gt;&gt;&gt; init, last
+<span class="out">([1, 2, 3], 4)</span>
+&gt;&gt;&gt; a, b = [1, 2, 3]
+<span class="err">ValueError: too many values to unpack (expected 2)</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>1.7 One-line if (conditional expression)</h3>
+        <p>The form is <code>value_if_true if condition else value_if_false</code>.</p>
+<pre>&gt;&gt;&gt; x = -4
+&gt;&gt;&gt; "pos" if x &gt; 0 else "non-pos"
+<span class="out">'non-pos'</span>
+&gt;&gt;&gt; abs_x = x if x &gt;= 0 else -x
+&gt;&gt;&gt; abs_x
+<span class="out">4</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>1.8 Infinity as a starting value</h3>
+        <p>Use infinity as the starting value when you search for a minimum or maximum. Any real value will beat it on the first comparison.</p>
+<pre>&gt;&gt;&gt; INF = float("inf")
+&gt;&gt;&gt; INF &gt; 10 ** 100
+<span class="out">True</span>
+&gt;&gt;&gt; INF + 1
+<span class="out">inf</span>
+&gt;&gt;&gt; -INF &lt; -10 ** 100
+<span class="out">True</span>
+&gt;&gt;&gt; best = INF
+&gt;&gt;&gt; for v in [7, 3, 9]:
+...     best = min(best, v)
+...
+&gt;&gt;&gt; best
+<span class="out">3</span></pre>
+        <div class="trap"><b>Trap:</b> starting a maximum at <code>0</code> gives the wrong answer when every value is negative. For <code>[-5, -2]</code> you'd get 0 instead of −2. Start at <code>-INF</code>, or at the first element.</div>
+      </div>
+
+      <div class="sub">
+        <h3>1.9 Operator precedence</h3>
+        <p>When unsure, add brackets. These are the cases that surprise people:</p>
+<pre>&gt;&gt;&gt; 2 + 3 * 4           # * before +
+<span class="out">14</span>
+&gt;&gt;&gt; (2 + 3) * 4
+<span class="out">20</span>
+&gt;&gt;&gt; -2 ** 2             # ** before the minus sign: -(2 ** 2)
+<span class="out">-4</span>
+&gt;&gt;&gt; (-2) ** 2
+<span class="out">4</span>
+&gt;&gt;&gt; 2 ** 3 ** 2         # ** goes right to left: 2 ** 9
+<span class="out">512</span>
+&gt;&gt;&gt; 10 - 4 - 3          # - goes left to right: (10 - 4) - 3
+<span class="out">3</span>
+&gt;&gt;&gt; True or False and False   # and before or: True or (False and False)
+<span class="out">True</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>1.10 Bit operations</h3>
+        <p>These work on the binary form of a number. The comments show the binary for each example.</p>
+<pre>&gt;&gt;&gt; 5 &amp; 3               # AND:  101 &amp; 011 = 001
+<span class="out">1</span>
+&gt;&gt;&gt; 5 | 3               # OR:   101 | 011 = 111
+<span class="out">7</span>
+&gt;&gt;&gt; 5 ^ 3               # XOR:  101 ^ 011 = 110  (1 where the bits differ)
+<span class="out">6</span>
+&gt;&gt;&gt; 5 &lt;&lt; 1              # shift left = multiply by 2:  101 -&gt; 1010
+<span class="out">10</span>
+&gt;&gt;&gt; 5 &gt;&gt; 1              # shift right = floor divide by 2:  101 -&gt; 10
+<span class="out">2</span>
+&gt;&gt;&gt; 1 &lt;&lt; 4              # 2 ** 4
+<span class="out">16</span>
+&gt;&gt;&gt; 7 &amp; 1, 8 &amp; 1        # last bit: 1 means odd
+<span class="out">(1, 0)</span>
+&gt;&gt;&gt; 8 &amp; (8 - 1)         # 1000 &amp; 0111 = 0, so 8 is a power of two
+<span class="out">0</span>
+&gt;&gt;&gt; 12 &amp; (12 - 1)       # 1100 &amp; 1011 = 1000, so 12 isn't
+<span class="out">8</span></pre>
+        <p>The XOR trick that comes up in interviews: <code>a ^ a</code> is 0 and <code>a ^ 0</code> is <code>a</code>. If you XOR every number in a list where all values appear twice except one, the pairs cancel and the single value is left.</p>
+<pre>&gt;&gt;&gt; result = 0
+&gt;&gt;&gt; for v in [4, 1, 2, 1, 2]:
+...     result ^= v
+...
+&gt;&gt;&gt; result
+<span class="out">4</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>1.11 Printing</h3>
+<pre>&gt;&gt;&gt; print(1, 2, 3)              # separated by spaces by default
+<span class="out">1 2 3</span>
+&gt;&gt;&gt; print(1, 2, 3, sep=", ")
+<span class="out">1, 2, 3</span>
+&gt;&gt;&gt; print("a", end=""); print("b")   # end="" stops the newline
+<span class="out">ab</span>
+&gt;&gt;&gt; nums = [4, 5, 6]
+&gt;&gt;&gt; print(nums)
+<span class="out">[4, 5, 6]</span>
+&gt;&gt;&gt; print(*nums)                # * unpacks the list into separate values
+<span class="out">4 5 6</span>
+&gt;&gt;&gt; x = 3.14159
+&gt;&gt;&gt; print(f"x is {x:.2f}")      # f-string, 2 decimal places
+<span class="out">x is 3.14</span>
+&gt;&gt;&gt; "hi"                        # the shell echoes values with quotes...
+<span class="out">'hi'</span>
+&gt;&gt;&gt; print("hi")                 # ...print shows them without
+<span class="out">hi</span></pre>
+      </div>
+
+      <h3>Check yourself: section 1</h3>
+      <p>Write down your answer first, then open it.</p>
+      <div class="quiz">
+        <details><summary><code>print(-9 // 4, -9 % 4)</code></summary><div class="ans"><b>-3 3</b>. −9 ÷ 4 = −2.25, rounded down to −3. Then −9 = 4 × (−3) + 3.</div></details>
+        <details><summary><code>print(int(-9 / 4))</code></summary><div class="ans"><b>-2</b>. <code>/</code> gives −2.25, and <code>int()</code> chops toward zero.</div></details>
+        <details><summary><code>print(10 / 5, 10 // 5)</code></summary><div class="ans"><b>2.0 2</b>. <code>/</code> always returns a float.</div></details>
+        <details><summary><code>print("" or "x", [] and [1], 0 or None)</code></summary><div class="ans"><b>x [] None</b>. <code>or</code> returns the first truthy value, or the last value if there's none. <code>and</code> returns the first falsy value.</div></details>
+        <details><summary><code>print(round(0.5), round(1.5), round(2.5))</code></summary><div class="ans"><b>0 2 2</b>. Ties round to the even number.</div></details>
+        <details><summary><code>print(6 ^ 6, 6 ^ 0, 6 &amp; 3, 6 | 1)</code></summary><div class="ans"><b>0 6 2 7</b>. 110 &amp; 011 = 010 = 2, and 110 | 001 = 111 = 7.</div></details>
+        <details><summary><code>a, b = 3, 5; a, b = b, a * b; print(a, b)</code></summary><div class="ans"><b>5 15</b>. The right side is computed first using the old values (5, 3 × 5), then assigned.</div></details>
+        <details><summary><code>print(-3 ** 2, (-3) ** 2)</code></summary><div class="ans"><b>-9 9</b>. <code>**</code> is applied before the minus sign.</div></details>
+        <details><summary><code>print("5" * 3, 5 * 3)</code></summary><div class="ans"><b>555 15</b>. A string times an int repeats the string.</div></details>
+        <details><summary><code>print(bool("0"), bool(0), "abc" &lt; "abd", "B" &lt; "a")</code></summary><div class="ans"><b>True False True True</b>. <code>"0"</code> is a non-empty string, so it's truthy.</div></details>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="strings" data-title="Strings">
+      <div class="sec-head"><div><h2>2. Strings</h2><p class="why">Strings are immutable, so "changing" one builds a new string.</p></div><label class="check"><input type="checkbox" id="c-strings"> Mark done</label></div>
+
+      <div class="sub">
+        <h3>2.1 Indexing</h3>
+        <p>Positions start at 0. Negative positions count back from the end, so <code>-1</code> is the last character.</p>
+<pre>&gt;&gt;&gt; s = "Hello"
+&gt;&gt;&gt; len(s)
+<span class="out">5</span>
+&gt;&gt;&gt; s[0]
+<span class="out">'H'</span>
+&gt;&gt;&gt; s[4]
+<span class="out">'o'</span>
+&gt;&gt;&gt; s[-1]               # last character
+<span class="out">'o'</span>
+&gt;&gt;&gt; s[-2]
+<span class="out">'l'</span>
+&gt;&gt;&gt; s[5]                # one past the end
+<span class="err">IndexError: string index out of range</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>2.2 Slicing: <code>s[start:stop:step]</code></h3>
+        <p>The start is included and the stop is <b>not</b>. Leave out start to mean "from the beginning" and stop to mean "to the end". Slices never raise an error, even when the positions are out of range.</p>
+<pre>&gt;&gt;&gt; s = "abcdef"
+&gt;&gt;&gt; s[1:4]              # positions 1, 2, 3
+<span class="out">'bcd'</span>
+&gt;&gt;&gt; s[:3]               # first 3
+<span class="out">'abc'</span>
+&gt;&gt;&gt; s[3:]               # from position 3 on
+<span class="out">'def'</span>
+&gt;&gt;&gt; s[-2:]              # last 2
+<span class="out">'ef'</span>
+&gt;&gt;&gt; s[:-2]              # all but the last 2
+<span class="out">'abcd'</span>
+&gt;&gt;&gt; s[::2]              # every 2nd character
+<span class="out">'ace'</span>
+&gt;&gt;&gt; s[1::2]
+<span class="out">'bdf'</span>
+&gt;&gt;&gt; s[::-1]             # reversed
+<span class="out">'fedcba'</span>
+&gt;&gt;&gt; s[4:1:-1]           # backwards from 4, stopping before 1
+<span class="out">'edc'</span>
+&gt;&gt;&gt; s[2:100]            # no error past the end
+<span class="out">'cdef'</span>
+&gt;&gt;&gt; s[10:]
+<span class="out">''</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>2.3 Common methods</h3>
+        <p>Every method returns a <b>new</b> string. The original never changes.</p>
+<pre>&gt;&gt;&gt; "Hello".lower(), "Hello".upper()
+<span class="out">('hello', 'HELLO')</span>
+&gt;&gt;&gt; "  hi there  ".strip()      # remove spaces at both ends
+<span class="out">'hi there'</span>
+&gt;&gt;&gt; "xxhixx".strip("x")        # remove chosen characters instead
+<span class="out">'hi'</span>
+&gt;&gt;&gt; "a b   c".split()          # no argument: split on any run of spaces
+<span class="out">['a', 'b', 'c']</span>
+&gt;&gt;&gt; "a,b,,c".split(",")        # with argument: empty pieces are kept
+<span class="out">['a', 'b', '', 'c']</span>
+&gt;&gt;&gt; "-".join(["2026", "11", "17"])
+<span class="out">'2026-11-17'</span>
+&gt;&gt;&gt; "".join(["a", "b", "c"])
+<span class="out">'abc'</span>
+&gt;&gt;&gt; " ".join([1, 2])           # join only accepts strings
+<span class="err">TypeError: sequence item 0: expected str instance, int found</span>
+&gt;&gt;&gt; " ".join(map(str, [1, 2])) # convert first
+<span class="out">'1 2'</span>
+&gt;&gt;&gt; "banana".replace("a", "o")
+<span class="out">'bonono'</span>
+&gt;&gt;&gt; "banana".find("n")         # first position, or -1
+<span class="out">2</span>
+&gt;&gt;&gt; "banana".find("z")
+<span class="out">-1</span>
+&gt;&gt;&gt; "banana".index("z")        # like find, but raises an error
+<span class="err">ValueError: substring not found</span>
+&gt;&gt;&gt; "banana".count("a")
+<span class="out">3</span>
+&gt;&gt;&gt; "banana".startswith("ban"), "file.py".endswith(".py")
+<span class="out">(True, True)</span>
+&gt;&gt;&gt; "nan" in "banana"          # substring check
+<span class="out">True</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>2.4 Characters and their codes</h3>
+        <p><code>ord()</code> turns a character into its number, and <code>chr()</code> turns it back. Subtracting <code>ord("a")</code> maps a–z to 0–25, which gives you a 26-slot counting list.</p>
+<pre>&gt;&gt;&gt; "abc".isalpha(), "abc1".isalpha()
+<span class="out">(True, False)</span>
+&gt;&gt;&gt; "123".isdigit(), "-1".isdigit()   # the minus sign isn't a digit
+<span class="out">(True, False)</span>
+&gt;&gt;&gt; "a1".isalnum(), "a 1".isalnum()   # letters or digits only
+<span class="out">(True, False)</span>
+&gt;&gt;&gt; "A".isupper(), "a".islower()
+<span class="out">(True, True)</span>
+&gt;&gt;&gt; ord("a"), ord("b"), ord("A")
+<span class="out">(97, 98, 65)</span>
+&gt;&gt;&gt; chr(99)
+<span class="out">'c'</span>
+&gt;&gt;&gt; ord("d") - ord("a")
+<span class="out">3</span>
+&gt;&gt;&gt; chr(ord("a") + 25)
+<span class="out">'z'</span>
+&gt;&gt;&gt; counts = [0] * 26
+&gt;&gt;&gt; for ch in "abca":
+...     counts[ord(ch) - ord("a")] += 1
+...
+&gt;&gt;&gt; counts[:3]                 # a, b, c
+<span class="out">[2, 1, 1]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>2.5 Strings can't be changed in place</h3>
+<pre>&gt;&gt;&gt; s = "cat"
+&gt;&gt;&gt; s[0] = "b"
+<span class="err">TypeError: 'str' object does not support item assignment</span>
+&gt;&gt;&gt; s = "b" + s[1:]            # build a new string instead
+&gt;&gt;&gt; s
+<span class="out">'bat'</span>
+&gt;&gt;&gt; chars = list(s)            # for many edits: list, edit, join
+&gt;&gt;&gt; chars[0] = "h"
+&gt;&gt;&gt; "".join(chars)
+<span class="out">'hat'</span>
+&gt;&gt;&gt; s.upper()
+<span class="out">'BAT'</span>
+&gt;&gt;&gt; s                          # unchanged: upper() returned a new string
+<span class="out">'bat'</span></pre>
+        <div class="trap"><b>Efficiency trap:</b> <code>result += piece</code> inside a loop can copy the whole string every time, which is O(n²) overall. Collect the pieces in a list and call <code>"".join(pieces)</code> once at the end.</div>
+      </div>
+
+      <div class="sub">
+        <h3>2.6 Looping and other everyday tricks</h3>
+<pre>&gt;&gt;&gt; for ch in "hey":
+...     print(ch)
+...
+<span class="out">h
+e
+y</span>
+&gt;&gt;&gt; for i, ch in enumerate("hey"):
+...     print(i, ch)
+...
+<span class="out">0 h
+1 e
+2 y</span>
+&gt;&gt;&gt; sorted("banana")           # gives a LIST of characters
+<span class="out">['a', 'a', 'a', 'b', 'n', 'n']</span>
+&gt;&gt;&gt; "".join(sorted("banana"))  # join to get a string back
+<span class="out">'aaabnn'</span>
+&gt;&gt;&gt; s = "racecar"
+&gt;&gt;&gt; s == s[::-1]               # palindrome check
+<span class="out">True</span>
+&gt;&gt;&gt; "Hello World".split()[::-1]
+<span class="out">['World', 'Hello']</span>
+&gt;&gt;&gt; " ".join("Hello World".split()[::-1])   # reverse word order
+<span class="out">'World Hello'</span></pre>
+      </div>
+          <h3>Check yourself: section 2</h3>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 4 of 5. Passing marks the section done.</p>
+      <div class="quiz">
+        <details><summary>Q1. Slicing</summary><pre>s = "abcdef"
+print(s[1:-1], s[-3:])</pre><div class="ans"><b>bcde def</b>. <code>[1:-1]</code> drops the first and last characters. <code>[-3:]</code> is the last three.</div></details>
+        <details><summary>Q2. split and join</summary><pre>print("a-b-c".split("-"), "-".join("abc"))</pre><div class="ans"><b>['a', 'b', 'c'] a-b-c</b>. <code>join</code> on a string puts the separator between each character.</div></details>
+        <details><summary>Q3. Searching</summary><pre>print("Hello".find("l"), "Hello".count("l"), "Hello".find("z"))</pre><div class="ans"><b>2 2 -1</b>. <code>find</code> gives the first position, or -1 when the text isn't there.</div></details>
+        <details><summary>Q4. Character codes</summary><pre>print(ord("c") - ord("a"), chr(ord("a") + 3))</pre><div class="ans"><b>2 d</b>. Letters have consecutive codes, so subtracting <code>ord("a")</code> gives the position in the alphabet.</div></details>
+        <details><summary>Q5. Immutability</summary><pre>s = "hi"
+s.upper()
+print(s)</pre><div class="ans"><b>hi</b>. <code>upper()</code> returns a new string, and the result was thrown away. You'd need <code>s = s.upper()</code>.</div></details>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="lists" data-title="Lists">
+      <div class="sec-head"><div><h2>3. Lists</h2><p class="why">The default container. Know which operations are cheap and which are not.</p></div><label class="check"><input type="checkbox" id="c-lists"> Mark done</label></div>
+
+      <div class="sub">
+        <h3>3.1 Creating and indexing</h3>
+        <p>Indexing and slicing work the same as with strings. Unlike strings, you can change a list in place.</p>
+<pre>&gt;&gt;&gt; a = [10, 20, 30, 40]
+&gt;&gt;&gt; a[0], a[-1]
+<span class="out">(10, 40)</span>
+&gt;&gt;&gt; a[1:3]
+<span class="out">[20, 30]</span>
+&gt;&gt;&gt; a[1] = 99                  # allowed, unlike strings
+&gt;&gt;&gt; a
+<span class="out">[10, 99, 30, 40]</span>
+&gt;&gt;&gt; len(a)
+<span class="out">4</span>
+&gt;&gt;&gt; [1, "two", 3.0]            # items can be mixed types
+<span class="out">[1, 'two', 3.0]</span>
+&gt;&gt;&gt; list(range(5))
+<span class="out">[0, 1, 2, 3, 4]</span>
+&gt;&gt;&gt; [0] * 4
+<span class="out">[0, 0, 0, 0]</span>
+&gt;&gt;&gt; [1, 2] + [3]
+<span class="out">[1, 2, 3]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>3.2 Adding and removing</h3>
+        <p>Adding or removing at the <b>end</b> is O(1). At the front or middle it's O(n), because everything after has to shift along.</p>
+<pre>&gt;&gt;&gt; a = [1, 2]
+&gt;&gt;&gt; a.append([3, 4])           # adds ONE item (the whole list)
+&gt;&gt;&gt; a
+<span class="out">[1, 2, [3, 4]]</span>
+&gt;&gt;&gt; a = [1, 2]
+&gt;&gt;&gt; a.extend([3, 4])           # adds each item
+&gt;&gt;&gt; a
+<span class="out">[1, 2, 3, 4]</span>
+&gt;&gt;&gt; a.insert(0, 99)            # insert at position 0, O(n)
+&gt;&gt;&gt; a
+<span class="out">[99, 1, 2, 3, 4]</span>
+&gt;&gt;&gt; a.pop()                    # remove and RETURN the last item
+<span class="out">4</span>
+&gt;&gt;&gt; a.pop(0)                   # remove the first, O(n)
+<span class="out">99</span>
+&gt;&gt;&gt; a
+<span class="out">[1, 2, 3]</span>
+&gt;&gt;&gt; a.remove(2)                # remove by VALUE (first match)
+&gt;&gt;&gt; a
+<span class="out">[1, 3]</span>
+&gt;&gt;&gt; a.remove(7)
+<span class="err">ValueError: list.remove(x): x not in list</span>
+&gt;&gt;&gt; del a[0]                   # remove by POSITION
+&gt;&gt;&gt; a
+<span class="out">[3]</span>
+&gt;&gt;&gt; [].pop()
+<span class="err">IndexError: pop from empty list</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>3.3 Searching</h3>
+        <p>All of these walk the list, so each is O(n). If you search the same data many times, put it in a set or dict first.</p>
+<pre>&gt;&gt;&gt; a = [5, 3, 5, 1]
+&gt;&gt;&gt; 3 in a
+<span class="out">True</span>
+&gt;&gt;&gt; a.index(5)                 # first position
+<span class="out">0</span>
+&gt;&gt;&gt; a.count(5)
+<span class="out">2</span>
+&gt;&gt;&gt; a.index(9)
+<span class="err">ValueError: 9 is not in list</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>3.4 Sorting</h3>
+        <p><code>sorted(a)</code> returns a new list. <code>a.sort()</code> changes <code>a</code> and returns <code>None</code>. A <code>key</code> function says what to sort by. Return a tuple from it to sort by several things.</p>
+<pre>&gt;&gt;&gt; a = [3, 1, 2]
+&gt;&gt;&gt; b = sorted(a)
+&gt;&gt;&gt; b, a                       # a is untouched
+<span class="out">([1, 2, 3], [3, 1, 2])</span>
+&gt;&gt;&gt; print(a.sort())            # sorts a, returns None
+<span class="out">None</span>
+&gt;&gt;&gt; a
+<span class="out">[1, 2, 3]</span>
+&gt;&gt;&gt; sorted([3, 1, 2], reverse=True)
+<span class="out">[3, 2, 1]</span>
+&gt;&gt;&gt; words = ["pear", "fig", "banana"]
+&gt;&gt;&gt; sorted(words)              # alphabetical
+<span class="out">['banana', 'fig', 'pear']</span>
+&gt;&gt;&gt; sorted(words, key=len)     # by length
+<span class="out">['fig', 'pear', 'banana']</span>
+&gt;&gt;&gt; people = [("ann", 90), ("bob", 85), ("cat", 90)]
+&gt;&gt;&gt; sorted(people, key=lambda p: p[1])          # by score
+<span class="out">[('bob', 85), ('ann', 90), ('cat', 90)]</span>
+&gt;&gt;&gt; sorted(people, key=lambda p: (-p[1], p[0])) # score high to low, then name
+<span class="out">[('ann', 90), ('cat', 90), ('bob', 85)]</span>
+&gt;&gt;&gt; sorted(["b", "C", "a"])    # uppercase sorts first
+<span class="out">['C', 'a', 'b']</span>
+&gt;&gt;&gt; sorted(["b", "C", "a"], key=str.lower)
+<span class="out">['a', 'b', 'C']</span></pre>
+        <p>Python's sort is <b>stable</b>: items that tie keep their original order. That's why <code>ann</code> stays before <code>cat</code> above.</p>
+      </div>
+
+      <div class="sub">
+        <h3>3.5 Reversing and copying</h3>
+        <p><code>b = a</code> does not copy. It gives the same list a second name, so a change through either name shows up in both.</p>
+<pre>&gt;&gt;&gt; a = [1, 2, 3]
+&gt;&gt;&gt; a[::-1]                    # reversed copy
+<span class="out">[3, 2, 1]</span>
+&gt;&gt;&gt; a                          # original unchanged
+<span class="out">[1, 2, 3]</span>
+&gt;&gt;&gt; a.reverse()                # reverses in place
+&gt;&gt;&gt; a
+<span class="out">[3, 2, 1]</span>
+&gt;&gt;&gt; b = a                      # same list, second name
+&gt;&gt;&gt; c = a[:]                   # real copy (also a.copy() or list(a))
+&gt;&gt;&gt; a.append(0)
+&gt;&gt;&gt; b
+<span class="out">[3, 2, 1, 0]</span>
+&gt;&gt;&gt; c
+<span class="out">[3, 2, 1]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>3.6 List comprehensions</h3>
+        <p>The pattern is <code>[expression for item in collection if condition]</code>. It's a one-line loop that builds a list.</p>
+<pre>&gt;&gt;&gt; [x * x for x in range(5)]
+<span class="out">[0, 1, 4, 9, 16]</span>
+&gt;&gt;&gt; [x for x in range(10) if x % 3 == 0]        # filter
+<span class="out">[0, 3, 6, 9]</span>
+&gt;&gt;&gt; ["even" if x % 2 == 0 else "odd" for x in range(3)]   # if-else goes BEFORE for
+<span class="out">['even', 'odd', 'even']</span>
+&gt;&gt;&gt; [c.upper() for c in "abc"]
+<span class="out">['A', 'B', 'C']</span>
+&gt;&gt;&gt; grid = [[1, 2], [3, 4]]
+&gt;&gt;&gt; [v for row in grid for v in row]            # flatten: loops read left to right
+<span class="out">[1, 2, 3, 4]</span>
+&gt;&gt;&gt; [[r * 3 + c for c in range(3)] for r in range(2)]
+<span class="out">[[0, 1, 2], [3, 4, 5]]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>3.7 2D grids</h3>
+<pre>&gt;&gt;&gt; grid = [[0] * 3 for _ in range(2)]   # 2 rows, 3 columns
+&gt;&gt;&gt; grid
+<span class="out">[[0, 0, 0], [0, 0, 0]]</span>
+&gt;&gt;&gt; grid[1][2] = 7                       # row 1, column 2
+&gt;&gt;&gt; grid
+<span class="out">[[0, 0, 0], [0, 0, 7]]</span>
+&gt;&gt;&gt; len(grid), len(grid[0])              # rows, columns
+<span class="out">(2, 3)</span>
+&gt;&gt;&gt; bad = [[0] * 3] * 2                  # WRONG way
+&gt;&gt;&gt; bad[1][2] = 7
+&gt;&gt;&gt; bad                                  # both rows changed: they're one list
+<span class="out">[[0, 0, 7], [0, 0, 7]]</span>
+&gt;&gt;&gt; [list(col) for col in zip(*[[1, 2, 3], [4, 5, 6]])]   # transpose
+<span class="out">[[1, 4], [2, 5], [3, 6]]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>3.8 Looping helpers</h3>
+<pre>&gt;&gt;&gt; for i, v in enumerate(["a", "b"]):   # position and value together
+...     print(i, v)
+...
+<span class="out">0 a
+1 b</span>
+&gt;&gt;&gt; for i, v in enumerate(["a", "b"], start=1):
+...     print(i, v)
+...
+<span class="out">1 a
+2 b</span>
+&gt;&gt;&gt; list(zip([1, 2, 3], "ab"))           # pairs up; stops at the shorter one
+<span class="out">[(1, 'a'), (2, 'b')]</span>
+&gt;&gt;&gt; list(range(5, 0, -1))                # count down
+<span class="out">[5, 4, 3, 2, 1]</span>
+&gt;&gt;&gt; any(x &lt; 0 for x in [3, -1])          # at least one?
+<span class="out">True</span>
+&gt;&gt;&gt; all(x &gt; 0 for x in [3, -1])          # every one?
+<span class="out">False</span>
+&gt;&gt;&gt; all([])                              # empty: nothing fails, so True
+<span class="out">True</span>
+&gt;&gt;&gt; a = [1, 2, 3]
+&gt;&gt;&gt; for x in a:
+...     x *= 2                           # only changes the loop variable
+...
+&gt;&gt;&gt; a
+<span class="out">[1, 2, 3]</span>
+&gt;&gt;&gt; for i in range(len(a)):
+...     a[i] *= 2                        # changes the list
+...
+&gt;&gt;&gt; a
+<span class="out">[2, 4, 6]</span></pre>
+      </div>
+          <h3>Check yourself: section 3</h3>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 5 of 6. Passing marks the section done.</p>
+      <div class="quiz">
+        <details><summary>Q1. append vs extend</summary><pre>a = [1, 2, 3]
+a.append([4, 5])
+print(len(a))</pre><div class="ans"><b>4</b>. <code>append</code> adds the whole list as one item. <code>extend</code> would have given 5.</div></details>
+        <details><summary>Q2. sort's return value</summary><pre>a = [5, 2, 8]
+b = a.sort()
+print(a, b)</pre><div class="ans"><b>[2, 5, 8] None</b>. <code>sort()</code> changes <code>a</code> and returns <code>None</code>.</div></details>
+        <details><summary>Q3. Two names, one list</summary><pre>a = [1, 2]
+b = a
+b.append(3)
+print(a)</pre><div class="ans"><b>[1, 2, 3]</b>. <code>b = a</code> doesn't copy, so both names point at the same list.</div></details>
+        <details><summary>Q4. Comprehension with a filter</summary><pre>print([x * 2 for x in range(5) if x % 2])</pre><div class="ans"><b>[2, 6]</b>. <code>x % 2</code> is truthy for odd x (1 and 3), which doubled give 2 and 6.</div></details>
+        <details><summary>Q5. Sorting with key and reverse</summary><pre>print(sorted(["bb", "a", "ccc"], key=len, reverse=True))</pre><div class="ans"><b>['ccc', 'bb', 'a']</b>. Sorted by length, longest first.</div></details>
+        <details><summary>Q6. The grid trap</summary><pre>g = [[0] * 2] * 2
+g[0][1] = 5
+print(g)</pre><div class="ans"><b>[[0, 5], [0, 5]]</b>. Both rows are the same list. Build grids with <code>[[0] * 2 for _ in range(2)]</code>.</div></details>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="dicts" data-title="Dicts, sets, tuples">
+      <div class="sec-head"><div><h2>4. Dicts, sets, tuples</h2><p class="why">O(1) lookup. Turning an O(n²) solution into O(n) usually means adding one of these.</p></div><label class="check"><input type="checkbox" id="c-dicts"> Mark done</label></div>
+
+      <div class="sub">
+        <h3>4.1 Dict basics</h3>
+        <p>A dict maps keys to values. Looking up a key that isn't there raises <code>KeyError</code>, so use <code>.get()</code> when the key might be missing.</p>
+<pre>&gt;&gt;&gt; ages = {"ann": 30, "bob": 25}
+&gt;&gt;&gt; ages["ann"]
+<span class="out">30</span>
+&gt;&gt;&gt; ages["cat"] = 41           # add a new key
+&gt;&gt;&gt; ages["ann"] = 31           # overwrite an existing one
+&gt;&gt;&gt; ages
+<span class="out">{'ann': 31, 'bob': 25, 'cat': 41}</span>
+&gt;&gt;&gt; ages["zed"]
+<span class="err">KeyError: 'zed'</span>
+&gt;&gt;&gt; print(ages.get("zed"))     # missing: returns None
+<span class="out">None</span>
+&gt;&gt;&gt; ages.get("zed", 0)         # or the default you give
+<span class="out">0</span>
+&gt;&gt;&gt; "bob" in ages              # checks KEYS
+<span class="out">True</span>
+&gt;&gt;&gt; 25 in ages                 # 25 is a value, not a key
+<span class="out">False</span>
+&gt;&gt;&gt; 25 in ages.values()        # O(n), avoid in loops
+<span class="out">True</span>
+&gt;&gt;&gt; del ages["bob"]
+&gt;&gt;&gt; ages.pop("cat")            # remove and return the value
+<span class="out">41</span>
+&gt;&gt;&gt; ages
+<span class="out">{'ann': 31}</span>
+&gt;&gt;&gt; print(ages.pop("zzz", None))   # no error when a default is given
+<span class="out">None</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>4.2 Looping over a dict</h3>
+        <p>Dicts keep the order you inserted keys in. A plain loop gives you the keys.</p>
+<pre>&gt;&gt;&gt; d = {"a": 1, "b": 2}
+&gt;&gt;&gt; list(d)                    # keys
+<span class="out">['a', 'b']</span>
+&gt;&gt;&gt; list(d.values())
+<span class="out">[1, 2]</span>
+&gt;&gt;&gt; list(d.items())            # (key, value) pairs
+<span class="out">[('a', 1), ('b', 2)]</span>
+&gt;&gt;&gt; for k, v in d.items():
+...     print(k, v)
+...
+<span class="out">a 1
+b 2</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>4.3 Counting and grouping</h3>
+<pre>&gt;&gt;&gt; count = {}
+&gt;&gt;&gt; for ch in "hello":
+...     count[ch] = count.get(ch, 0) + 1
+...
+&gt;&gt;&gt; count
+<span class="out">{'h': 1, 'e': 1, 'l': 2, 'o': 1}</span>
+&gt;&gt;&gt; max(count, key=count.get)  # key with the biggest value
+<span class="out">'l'</span>
+&gt;&gt;&gt; sorted(count.items(), key=lambda kv: -kv[1])   # by value, high to low
+<span class="out">[('l', 2), ('h', 1), ('e', 1), ('o', 1)]</span>
+&gt;&gt;&gt; groups = {}
+&gt;&gt;&gt; for w in ["ant", "bee", "ape"]:
+...     groups.setdefault(w[0], []).append(w)      # create the list if missing
+...
+&gt;&gt;&gt; groups
+<span class="out">{'a': ['ant', 'ape'], 'b': ['bee']}</span>
+&gt;&gt;&gt; {v: i for i, v in enumerate("abc")}            # dict comprehension
+<span class="out">{'a': 0, 'b': 1, 'c': 2}</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>4.4 What can be a key</h3>
+        <p>Keys must be unchangeable ("hashable"): numbers, strings and tuples work, lists don't. For grid positions, use a tuple <code>(row, col)</code>.</p>
+<pre>&gt;&gt;&gt; seen = {}
+&gt;&gt;&gt; seen[(2, 3)] = "visited"
+&gt;&gt;&gt; seen[(2, 3)]
+<span class="out">'visited'</span>
+&gt;&gt;&gt; seen[[2, 3]] = "x"
+<span class="err">TypeError: unhashable type: 'list'</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>4.5 Sets</h3>
+        <p>A set holds unique items with O(1) membership checks. It has no order and no indexing.</p>
+<pre>&gt;&gt;&gt; s = {3, 1, 3, 2}
+&gt;&gt;&gt; s                          # duplicate 3 removed
+<span class="out">{1, 2, 3}</span>
+&gt;&gt;&gt; type({}), type(set())      # {} is an empty DICT
+<span class="out">(&lt;class 'dict'&gt;, &lt;class 'set'&gt;)</span>
+&gt;&gt;&gt; s.add(5)
+&gt;&gt;&gt; s.add(5)                   # adding again does nothing
+&gt;&gt;&gt; s
+<span class="out">{1, 2, 3, 5}</span>
+&gt;&gt;&gt; s.remove(9)
+<span class="err">KeyError: 9</span>
+&gt;&gt;&gt; s.discard(9)               # same, but no error
+&gt;&gt;&gt; 2 in s
+<span class="out">True</span>
+&gt;&gt;&gt; sorted(set("hello"))       # unique letters, sorted
+<span class="out">['e', 'h', 'l', 'o']</span>
+&gt;&gt;&gt; nums = [1, 2, 2, 3]
+&gt;&gt;&gt; len(set(nums)) != len(nums)   # has duplicates?
+<span class="out">True</span>
+&gt;&gt;&gt; a, b = {1, 2, 3}, {2, 3, 4}
+&gt;&gt;&gt; a | b                      # in either
+<span class="out">{1, 2, 3, 4}</span>
+&gt;&gt;&gt; a &amp; b                      # in both
+<span class="out">{2, 3}</span>
+&gt;&gt;&gt; a - b                      # in a but not b
+<span class="out">{1}</span>
+&gt;&gt;&gt; a ^ b                      # in exactly one
+<span class="out">{1, 4}</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>4.6 Tuples</h3>
+        <p>A tuple is a list you can't change. Tuples compare item by item from the left, which is what makes them useful as sort keys and heap entries.</p>
+<pre>&gt;&gt;&gt; t = (1, 2, 3)
+&gt;&gt;&gt; t[0]
+<span class="out">1</span>
+&gt;&gt;&gt; t[0] = 9
+<span class="err">TypeError: 'tuple' object does not support item assignment</span>
+&gt;&gt;&gt; type((5)), type((5,))      # the COMMA makes a tuple
+<span class="out">(&lt;class 'int'&gt;, &lt;class 'tuple'&gt;)</span>
+&gt;&gt;&gt; x, y = (4, 7)              # unpack
+&gt;&gt;&gt; x
+<span class="out">4</span>
+&gt;&gt;&gt; (1, "b") &lt; (1, "c")        # first items tie, so compare the second
+<span class="out">True</span>
+&gt;&gt;&gt; (2, 0) &lt; (1, 9)            # first items decide
+<span class="out">False</span>
+&gt;&gt;&gt; sorted([(2, "b"), (1, "z"), (2, "a")])
+<span class="out">[(1, 'z'), (2, 'a'), (2, 'b')]</span></pre>
+      </div>
+          <h3>Check yourself: section 4</h3>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 5 of 6. Passing marks the section done.</p>
+      <div class="quiz">
+        <details><summary>Q1. get and in</summary><pre>d = {"a": 1}
+print(d.get("b", 0), "a" in d, 1 in d)</pre><div class="ans"><b>0 True False</b>. <code>in</code> checks keys, and 1 is a value.</div></details>
+        <details><summary>Q2. Counting</summary><pre>d = {}
+d["x"] = d.get("x", 0) + 1
+d["x"] = d.get("x", 0) + 1
+print(d)</pre><div class="ans"><b>{'x': 2}</b></div></details>
+        <details><summary>Q3. Empty braces and duplicates</summary><pre>print(type({}), len({1, 1, 2}))</pre><div class="ans"><b>&lt;class 'dict'&gt; 2</b>. <code>{}</code> is a dict. A set drops the duplicate 1.</div></details>
+        <details><summary>Q4. Set operations</summary><pre>a, b = {1, 2, 3}, {3, 4}
+print(a &amp; b, a - b)</pre><div class="ans"><b>{3} {1, 2}</b>. <code>&amp;</code> is "in both", and <code>-</code> is "in a but not b".</div></details>
+        <details><summary>Q5. Sorting tuples</summary><pre>print(sorted([(1, "b"), (0, "z"), (1, "a")]))</pre><div class="ans"><b>[(0, 'z'), (1, 'a'), (1, 'b')]</b>. First items decide, and ties go to the second item.</div></details>
+        <details><summary>Q6. A list as a key</summary><pre>d = {[1, 2]: "x"}</pre><div class="ans"><b>TypeError: unhashable type: 'list'</b>. Use a tuple <code>(1, 2)</code> as the key instead.</div></details>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="flow" data-title="Control flow &amp; functions">
+      <div class="sec-head"><div><h2>5. Control flow and functions</h2><p class="why">Includes the scoping and default-argument rules that show up in code-review questions.</p></div><label class="check"><input type="checkbox" id="c-flow"> Mark done</label></div>
+      <p>In the shell, a block continues on lines starting with <code>...</code>. Press Enter on an empty <code>...</code> line to run it.</p>
+
+      <div class="sub">
+        <h3>5.1 if / elif / else</h3>
+<pre>&gt;&gt;&gt; x = 7
+&gt;&gt;&gt; if x &gt; 10:
+...     print("big")
+... elif x &gt; 5:
+...     print("medium")
+... else:
+...     print("small")
+...
+<span class="out">medium</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>5.2 range()</h3>
+        <p><code>range(start, stop, step)</code>. The stop is never included.</p>
+<pre>&gt;&gt;&gt; list(range(3))
+<span class="out">[0, 1, 2]</span>
+&gt;&gt;&gt; list(range(2, 5))
+<span class="out">[2, 3, 4]</span>
+&gt;&gt;&gt; list(range(10, 0, -3))
+<span class="out">[10, 7, 4, 1]</span>
+&gt;&gt;&gt; list(range(5, 2))          # start past stop: empty
+<span class="out">[]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>5.3 while, break, continue</h3>
+        <p><code>continue</code> skips to the next round of the loop. <code>break</code> leaves the loop entirely.</p>
+<pre>&gt;&gt;&gt; n, steps = 37, 0
+&gt;&gt;&gt; while n &gt; 1:               # how many halvings to reach 1?
+...     n //= 2
+...     steps += 1
+...
+&gt;&gt;&gt; steps                      # 37 → 18 → 9 → 4 → 2 → 1
+<span class="out">5</span>
+&gt;&gt;&gt; for i in range(10):
+...     if i % 2 == 0:
+...         continue           # skip even numbers
+...     if i &gt; 6:
+...         break              # stop at the first odd number above 6
+...     print(i)
+...
+<span class="out">1
+3
+5</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>5.4 Functions</h3>
+        <p>A function without a <code>return</code> statement returns <code>None</code>. Returning several values really returns one tuple.</p>
+<pre>&gt;&gt;&gt; def area(w, h=1):          # h has a default value
+...     return w * h
+...
+&gt;&gt;&gt; area(3)
+<span class="out">3</span>
+&gt;&gt;&gt; area(3, 4)
+<span class="out">12</span>
+&gt;&gt;&gt; area(h=4, w=3)             # by name, any order
+<span class="out">12</span>
+&gt;&gt;&gt; def greet(name):
+...     print("hi", name)      # prints, but returns nothing
+...
+&gt;&gt;&gt; result = greet("ann")
+<span class="out">hi ann</span>
+&gt;&gt;&gt; print(result)
+<span class="out">None</span>
+&gt;&gt;&gt; def min_max(a):
+...     return min(a), max(a)
+...
+&gt;&gt;&gt; min_max([3, 1, 4])
+<span class="out">(1, 4)</span>
+&gt;&gt;&gt; lo, hi = min_max([3, 1, 4])
+&gt;&gt;&gt; hi
+<span class="out">4</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>5.5 *args, **kwargs and lambda</h3>
+<pre>&gt;&gt;&gt; def total(*nums):          # any number of arguments, as a tuple
+...     return sum(nums)
+...
+&gt;&gt;&gt; total(1, 2, 3)
+<span class="out">6</span>
+&gt;&gt;&gt; def show(**opts):          # any named arguments, as a dict
+...     return opts
+...
+&gt;&gt;&gt; show(a=1, b=2)
+<span class="out">{'a': 1, 'b': 2}</span>
+&gt;&gt;&gt; square = lambda x: x * x   # a small unnamed function
+&gt;&gt;&gt; square(5)
+<span class="out">25</span>
+&gt;&gt;&gt; sorted([-3, 1, -2], key=lambda x: abs(x))
+<span class="out">[1, -2, -3]</span>
+&gt;&gt;&gt; sorted([-3, 1, -2], key=abs)   # same thing: pass the function itself
+<span class="out">[1, -2, -3]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>5.6 Scope: global and nonlocal</h3>
+        <p>A function can <b>read</b> an outside variable freely. To <b>assign</b> to one, you need <code>global</code> (for a top-level variable) or <code>nonlocal</code> (for a variable in an enclosing function). Calling a method on an outside list, such as <code>.append()</code>, doesn't count as assigning.</p>
+<pre>&gt;&gt;&gt; count = 0
+&gt;&gt;&gt; def bump():
+...     count += 1
+...
+&gt;&gt;&gt; bump()
+<span class="err">UnboundLocalError: cannot access local variable 'count' where it is not associated with a value</span>
+&gt;&gt;&gt; def bump():
+...     global count
+...     count += 1
+...
+&gt;&gt;&gt; bump()
+&gt;&gt;&gt; count
+<span class="out">1</span>
+&gt;&gt;&gt; def outer():
+...     total = 0
+...     found = []
+...     def add(x):
+...         nonlocal total     # needed: we assign to total
+...         total += x
+...         found.append(x)    # not needed: append changes the list, no assignment
+...     add(5)
+...     add(2)
+...     return total, found
+...
+&gt;&gt;&gt; outer()
+<span class="out">(7, [5, 2])</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>5.7 The mutable default argument bug</h3>
+        <p>A default value is created <b>once</b>, when the function is defined. If it's a list, every call shares that one list.</p>
+<pre>&gt;&gt;&gt; def add_item(x, items=[]):
+...     items.append(x)
+...     return items
+...
+&gt;&gt;&gt; add_item(1)
+<span class="out">[1]</span>
+&gt;&gt;&gt; add_item(2)                # still has the 1 from last time!
+<span class="out">[1, 2]</span>
+&gt;&gt;&gt; def add_item(x, items=None):   # the fix
+...     if items is None:
+...         items = []
+...     items.append(x)
+...     return items
+...
+&gt;&gt;&gt; add_item(1)
+<span class="out">[1]</span>
+&gt;&gt;&gt; add_item(2)
+<span class="out">[2]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>5.8 Recursion</h3>
+        <p>Python allows about 1000 nested calls by default. A deep recursion, like a DFS over 10⁵ nodes, will crash. Raise the limit or rewrite the function as a loop.</p>
+<pre>&gt;&gt;&gt; def fact(n):
+...     if n &lt;= 1:             # base case first
+...         return 1
+...     return n * fact(n - 1)
+...
+&gt;&gt;&gt; fact(5)
+<span class="out">120</span>
+&gt;&gt;&gt; fact(5000)
+<span class="err">RecursionError: maximum recursion depth exceeded</span>
+&gt;&gt;&gt; import sys
+&gt;&gt;&gt; sys.getrecursionlimit()
+<span class="out">1000</span>
+&gt;&gt;&gt; sys.setrecursionlimit(10000)</pre>
+      </div>
+          <h3>Check yourself: section 5</h3>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 4 of 5. Passing marks the section done.</p>
+      <div class="quiz">
+        <details><summary>Q1. range with a step</summary><pre>print(list(range(1, 10, 4)))</pre><div class="ans"><b>[1, 5, 9]</b>. The next one would be 13, which is past the stop.</div></details>
+        <details><summary>Q2. Missing return path</summary><pre>def f(x):
+    if x &gt; 0:
+        return "pos"
+print(f(-1))</pre><div class="ans"><b>None</b>. No <code>return</code> runs for -1, so the function returns <code>None</code>.</div></details>
+        <details><summary>Q3. Default list</summary><pre>def add(x, acc=[]):
+    acc.append(x)
+    return len(acc)
+print(add(1), add(1), add(1))</pre><div class="ans"><b>1 2 3</b>. All three calls share one default list.</div></details>
+        <details><summary>Q4. key=abs</summary><pre>print(sorted([3, -4, 1], key=abs))</pre><div class="ans"><b>[1, 3, -4]</b>. Sorted by absolute value (1, 3, 4), but the original numbers are kept.</div></details>
+        <details><summary>Q5. Assigning to a global</summary><pre>total = 0
+def inc():
+    total += 1
+inc()</pre><div class="ans"><b>UnboundLocalError</b>. Assigning to <code>total</code> makes it local to the function. Add <code>global total</code>.</div></details>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="stdlib" data-title="Standard library toolbox">
+      <div class="sec-head"><div><h2>6. Standard library toolbox</h2><p class="why">The test is closed book, so memorise these imports and method names.</p></div><label class="check"><input type="checkbox" id="c-stdlib"> Mark done</label></div>
+<pre>from collections import Counter, defaultdict, deque
+import heapq
+from bisect import bisect_left, bisect_right, insort
+from functools import lru_cache
+import math</pre>
+
+      <div class="sub">
+        <h3>6.1 Counter: count things in one line</h3>
+<pre>&gt;&gt;&gt; from collections import Counter
+&gt;&gt;&gt; c = Counter("banana")
+&gt;&gt;&gt; c
+<span class="out">Counter({'a': 3, 'n': 2, 'b': 1})</span>
+&gt;&gt;&gt; c["a"]
+<span class="out">3</span>
+&gt;&gt;&gt; c["z"]                     # missing: 0, no error
+<span class="out">0</span>
+&gt;&gt;&gt; c.most_common(2)
+<span class="out">[('a', 3), ('n', 2)]</span>
+&gt;&gt;&gt; Counter("listen") == Counter("silent")   # anagram check
+<span class="out">True</span>
+&gt;&gt;&gt; Counter([1, 1, 2]) + Counter([1, 3])
+<span class="out">Counter({1: 3, 2: 1, 3: 1})</span>
+&gt;&gt;&gt; Counter("aab") - Counter("ab")           # counts at 0 or below disappear
+<span class="out">Counter({'a': 1})</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>6.2 defaultdict: a dict that fills in missing keys</h3>
+        <p>You give it a function that makes the default: <code>int</code> gives 0, <code>list</code> gives []. Even just <b>reading</b> a missing key creates it.</p>
+<pre>&gt;&gt;&gt; from collections import defaultdict
+&gt;&gt;&gt; d = defaultdict(int)
+&gt;&gt;&gt; d["x"] += 1                # no KeyError
+&gt;&gt;&gt; d["x"]
+<span class="out">1</span>
+&gt;&gt;&gt; d["never"]
+<span class="out">0</span>
+&gt;&gt;&gt; dict(d)                    # reading "never" added it
+<span class="out">{'x': 1, 'never': 0}</span>
+&gt;&gt;&gt; graph = defaultdict(list)
+&gt;&gt;&gt; for u, v in [(1, 2), (1, 3), (2, 3)]:
+...     graph[u].append(v)
+...     graph[v].append(u)
+...
+&gt;&gt;&gt; graph[1]
+<span class="out">[2, 3]</span>
+&gt;&gt;&gt; graph[3]
+<span class="out">[1, 2]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>6.3 deque: fast at both ends</h3>
+        <p>Use a deque as the queue for BFS. <code>list.pop(0)</code> is O(n), but <code>deque.popleft()</code> is O(1).</p>
+<pre>&gt;&gt;&gt; from collections import deque
+&gt;&gt;&gt; q = deque([1, 2, 3])
+&gt;&gt;&gt; q.append(4)
+&gt;&gt;&gt; q.appendleft(0)
+&gt;&gt;&gt; q
+<span class="out">deque([0, 1, 2, 3, 4])</span>
+&gt;&gt;&gt; q.popleft()
+<span class="out">0</span>
+&gt;&gt;&gt; q.pop()
+<span class="out">4</span>
+&gt;&gt;&gt; q[0], q[-1], len(q)        # peek at both ends
+<span class="out">(1, 3, 3)</span>
+&gt;&gt;&gt; w = deque(maxlen=3)        # keeps only the last 3
+&gt;&gt;&gt; for x in range(5):
+...     w.append(x)
+...
+&gt;&gt;&gt; w
+<span class="out">deque([2, 3, 4], maxlen=3)</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>6.4 heapq: always get the smallest quickly</h3>
+        <p>A heap is a plain list kept in a special order. <code>h[0]</code> is always the smallest item, but the rest of the list is <b>not</b> sorted.</p>
+<pre>&gt;&gt;&gt; import heapq
+&gt;&gt;&gt; h = []
+&gt;&gt;&gt; for x in [5, 1, 8, 3]:
+...     heapq.heappush(h, x)
+...
+&gt;&gt;&gt; h[0]                       # smallest, O(1)
+<span class="out">1</span>
+&gt;&gt;&gt; heapq.heappop(h)           # remove smallest, O(log n)
+<span class="out">1</span>
+&gt;&gt;&gt; heapq.heappop(h)
+<span class="out">3</span>
+&gt;&gt;&gt; a = [5, 1, 8, 3, 2]
+&gt;&gt;&gt; heapq.heapify(a)           # turn a list into a heap, O(n)
+&gt;&gt;&gt; a                          # heap order, not sorted order
+<span class="out">[1, 2, 8, 3, 5]</span>
+&gt;&gt;&gt; heapq.nlargest(2, [9, 4, 7, 1])
+<span class="out">[9, 7]</span>
+&gt;&gt;&gt; heapq.nsmallest(2, [9, 4, 7, 1])
+<span class="out">[1, 4]</span></pre>
+        <p>There's no max-heap, so push negative numbers and flip the sign back when you pop. To store extra data, push tuples: they're ordered by their first item.</p>
+<pre>&gt;&gt;&gt; mh = []
+&gt;&gt;&gt; for x in [5, 1, 8]:
+...     heapq.heappush(mh, -x)
+...
+&gt;&gt;&gt; -heapq.heappop(mh)         # largest
+<span class="out">8</span>
+&gt;&gt;&gt; tasks = []
+&gt;&gt;&gt; heapq.heappush(tasks, (2, "write"))
+&gt;&gt;&gt; heapq.heappush(tasks, (1, "read"))
+&gt;&gt;&gt; heapq.heappop(tasks)       # lowest priority number first
+<span class="out">(1, 'read')</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>6.5 bisect: binary search on a sorted list</h3>
+        <p><code>bisect_left</code> finds the first position where the value could go, <code>bisect_right</code> the position just after any equal values.</p>
+<pre>&gt;&gt;&gt; from bisect import bisect_left, bisect_right, insort
+&gt;&gt;&gt; a = [1, 3, 3, 3, 7]
+&gt;&gt;&gt; bisect_left(a, 3)          # first index with a[i] &gt;= 3
+<span class="out">1</span>
+&gt;&gt;&gt; bisect_right(a, 3)         # first index with a[i] &gt; 3
+<span class="out">4</span>
+&gt;&gt;&gt; bisect_right(a, 3) - bisect_left(a, 3)   # how many 3s
+<span class="out">3</span>
+&gt;&gt;&gt; bisect_left(a, 5)          # 5 isn't there; it would go at index 4
+<span class="out">4</span>
+&gt;&gt;&gt; bisect_left(a, 0), bisect_left(a, 99)
+<span class="out">(0, 5)</span>
+&gt;&gt;&gt; insort(a, 4)               # insert keeping the list sorted
+&gt;&gt;&gt; a
+<span class="out">[1, 3, 3, 3, 4, 7]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>6.6 math</h3>
+<pre>&gt;&gt;&gt; import math
+&gt;&gt;&gt; math.gcd(12, 18), math.lcm(4, 6)
+<span class="out">(6, 12)</span>
+&gt;&gt;&gt; math.sqrt(16)              # float
+<span class="out">4.0</span>
+&gt;&gt;&gt; math.isqrt(17)             # integer square root, rounded down
+<span class="out">4</span>
+&gt;&gt;&gt; math.ceil(3.2), math.floor(3.8)
+<span class="out">(4, 3)</span>
+&gt;&gt;&gt; -(-7 // 2)                 # ceiling division with ints only
+<span class="out">4</span>
+&gt;&gt;&gt; math.factorial(5)
+<span class="out">120</span>
+&gt;&gt;&gt; math.comb(5, 2), math.perm(5, 2)   # choose 2 of 5; ordered picks
+<span class="out">(10, 20)</span>
+&gt;&gt;&gt; math.isclose(0.1 + 0.2, 0.3)
+<span class="out">True</span>
+&gt;&gt;&gt; math.log2(8)
+<span class="out">3.0</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>6.7 lru_cache: remember results</h3>
+        <p><code>@lru_cache</code> remembers results, so a slow recursive function only computes each input once. That's top-down dynamic programming in one line.</p>
+<pre>&gt;&gt;&gt; from functools import lru_cache
+&gt;&gt;&gt; @lru_cache(maxsize=None)
+... def fib(n):
+...     return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+...
+&gt;&gt;&gt; fib(80)                    # instant; without the cache this would take years
+<span class="out">23416728348467685</span></pre>
+      </div>
+          <h3>Check yourself: section 6</h3>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 4 of 5. Passing marks the section done.</p>
+      <div class="quiz">
+        <details><summary>Q1. most_common</summary><pre>from collections import Counter
+print(Counter("aabbbc").most_common(1))</pre><div class="ans"><b>[('b', 3)]</b>. You get a list of (item, count) pairs.</div></details>
+        <details><summary>Q2. defaultdict reads</summary><pre>from collections import defaultdict
+d = defaultdict(list)
+d["a"].append(1)
+print(d["a"], d["b"], len(d))</pre><div class="ans"><b>[1] [] 2</b>. Reading <code>d["b"]</code> created it, so the length is 2.</div></details>
+        <details><summary>Q3. deque at both ends</summary><pre>from collections import deque
+q = deque([1, 2, 3])
+q.appendleft(0)
+q.pop()
+print(list(q))</pre><div class="ans"><b>[0, 1, 2]</b>. <code>pop()</code> removes from the right end.</div></details>
+        <details><summary>Q4. heapify then pop</summary><pre>import heapq
+h = [5, 3, 8]
+heapq.heapify(h)
+print(heapq.heappop(h), heapq.heappop(h))</pre><div class="ans"><b>3 5</b>. Each pop removes the current smallest.</div></details>
+        <details><summary>Q5. bisect</summary><pre>from bisect import bisect_left, bisect_right
+a = [1, 2, 2, 2, 5]
+print(bisect_left(a, 2), bisect_right(a, 2))</pre><div class="ans"><b>1 4</b>. The 2s sit at positions 1 to 3, so the left edge is 1 and the right edge is 4.</div></details>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="io" data-title="Input / output &amp; classes">
+      <div class="sec-head"><div><h2>7. Reading input, and classes</h2><p class="why">Mettl questions may give you a function to fill in, or ask you to read stdin yourself. Read the template before writing anything.</p></div><label class="check"><input type="checkbox" id="c-io"> Mark done</label></div>
+
+      <div class="sub">
+        <h3>7.1 Turning a line of input into values</h3>
+        <p><code>input()</code> returns one line as a string. Here the strings stand in for what <code>input()</code> would give you, so you can see each step.</p>
+<pre>&gt;&gt;&gt; line = "10 20 30"          # pretend input() returned this
+&gt;&gt;&gt; line.split()
+<span class="out">['10', '20', '30']</span>
+&gt;&gt;&gt; list(map(int, line.split()))   # convert every piece to int
+<span class="out">[10, 20, 30]</span>
+&gt;&gt;&gt; map(int, line.split())     # without list() you get a lazy object
+<span class="out">&lt;map object at 0x...&gt;</span>
+&gt;&gt;&gt; a, b = map(int, "4 7".split())
+&gt;&gt;&gt; a + b
+<span class="out">11</span>
+&gt;&gt;&gt; "4 7\n".split()            # split() also drops the newline
+<span class="out">['4', '7']</span>
+&gt;&gt;&gt; "abc\n".strip()            # for strings, strip the newline yourself
+<span class="out">'abc'</span>
+&gt;&gt;&gt; list("#.#")                # one grid row as a list of cells
+<span class="out">['#', '.', '#']</span>
+&gt;&gt;&gt; "3\n10 20 30\n".split()    # what sys.stdin.read().split() gives: every token
+<span class="out">['3', '10', '20', '30']</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>7.2 A complete program</h3>
+        <p>Problem: the first line has n, the second has n numbers. Print their sum and their maximum.</p>
+        <div class="grid2">
+          <div><p class="iolabel">Input</p>
+<pre>3
+10 20 30</pre></div>
+          <div><p class="iolabel">Output</p>
+<pre>60
+30</pre></div>
+        </div>
+<pre>n = int(input())                       # n   = 3
+arr = list(map(int, input().split()))  # arr = [10, 20, 30]
+print(sum(arr))
+print(max(arr))</pre>
+        <p>For large inputs, reading line by line is slow. Read everything at once:</p>
+<pre>import sys
+data = sys.stdin.read().split()        # ['3', '10', '20', '30']
+n = int(data[0])                       # 3
+arr = list(map(int, data[1:1 + n]))    # [10, 20, 30]
+print(sum(arr))
+print(max(arr))</pre>
+      </div>
+
+      <div class="sub">
+        <h3>7.3 Printing results</h3>
+<pre>&gt;&gt;&gt; arr = [1, 2, 3]
+&gt;&gt;&gt; print(arr)                 # Python list format
+<span class="out">[1, 2, 3]</span>
+&gt;&gt;&gt; print(*arr)                # space-separated, usually what's wanted
+<span class="out">1 2 3</span>
+&gt;&gt;&gt; print(" ".join(map(str, arr)))
+<span class="out">1 2 3</span>
+&gt;&gt;&gt; print(*arr, sep="\n")      # one per line
+<span class="out">1
+2
+3</span>
+&gt;&gt;&gt; print(f"{2 / 3:.4f}")
+<span class="out">0.6667</span></pre>
+        <p>Match the expected output exactly: spaces versus newlines, and the number of decimal places.</p>
+      </div>
+
+      <div class="sub">
+        <h3>7.4 Linked lists</h3>
+<pre>&gt;&gt;&gt; class ListNode:
+...     def __init__(self, val=0, next=None):
+...         self.val, self.next = val, next
+...
+&gt;&gt;&gt; head = ListNode(1, ListNode(2, ListNode(3)))   # 1 -&gt; 2 -&gt; 3
+&gt;&gt;&gt; def to_list(node):
+...     out = []
+...     while node:
+...         out.append(node.val)
+...         node = node.next
+...     return out
+...
+&gt;&gt;&gt; to_list(head)
+<span class="out">[1, 2, 3]</span>
+&gt;&gt;&gt; def reverse(head):
+...     prev = None
+...     while head:
+...         nxt = head.next    # remember the rest
+...         head.next = prev   # point this node backwards
+...         prev = head        # step forward
+...         head = nxt
+...     return prev
+...
+&gt;&gt;&gt; to_list(reverse(head))
+<span class="out">[3, 2, 1]</span></pre>
+      </div>
+
+      <div class="sub">
+        <h3>7.5 Binary trees</h3>
+<pre>&gt;&gt;&gt; class TreeNode:
+...     def __init__(self, val, left=None, right=None):
+...         self.val, self.left, self.right = val, left, right
+...
+&gt;&gt;&gt; #       1
+&gt;&gt;&gt; #      / \
+&gt;&gt;&gt; #     2   3
+&gt;&gt;&gt; #    /
+&gt;&gt;&gt; #   4
+&gt;&gt;&gt; root = TreeNode(1, TreeNode(2, TreeNode(4)), TreeNode(3))
+&gt;&gt;&gt; def depth(n):
+...     return 0 if not n else 1 + max(depth(n.left), depth(n.right))
+...
+&gt;&gt;&gt; depth(root)
+<span class="out">3</span>
+&gt;&gt;&gt; def inorder(n):            # left, node, right
+...     return inorder(n.left) + [n.val] + inorder(n.right) if n else []
+...
+&gt;&gt;&gt; inorder(root)
+<span class="out">[4, 2, 1, 3]</span></pre>
+      </div>
+          <h3>Check yourself: section 7</h3>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 4 of 5. Passing marks the section done.</p>
+      <div class="quiz">
+        <details><summary>Q1. Parsing a line</summary><pre>print(list(map(int, "3 1 2".split())))</pre><div class="ans"><b>[3, 1, 2]</b></div></details>
+        <details><summary>Q2. Printing with sep</summary><pre>arr = [1, 2, 3]
+print(*arr, sep=",")</pre><div class="ans"><b>1,2,3</b>. <code>*arr</code> passes 1, 2, 3 as separate values, joined by the separator.</div></details>
+        <details><summary>Q3. Newlines</summary><pre>print("5\n".strip() == "5", int("5\n") == 5)</pre><div class="ans"><b>True True</b>. <code>int()</code> ignores surrounding whitespace, but string comparison needs <code>strip()</code>.</div></details>
+        <details><summary>Q4. Objects are shared too</summary><pre>class Box:
+    def __init__(self, v):
+        self.v = v
+b = Box(3)
+c = b
+c.v = 10
+print(b.v)</pre><div class="ans"><b>10</b>. <code>c = b</code> gives the same object a second name, just like with lists.</div></details>
+        <details><summary>Q5. Following a linked list</summary><pre>class N:
+    def __init__(self, v, nxt=None):
+        self.v, self.nxt = v, nxt
+head = N(1, N(2, N(3)))
+print(head.nxt.nxt.v)</pre><div class="ans"><b>3</b>. Two steps along from 1 gives 3.</div></details>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="bigo" data-title="Cost of operations">
+      <div class="sec-head"><div><h2>8. What each operation costs</h2><p class="why">Marks are deducted for slow solutions even when they pass, so check your choices against this table.</p></div><label class="check"><input type="checkbox" id="c-bigo"> Mark done</label></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Structure</th><th>Operation</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>list</td><td><code>a[i]</code>, <code>a[i]=x</code>, <code>append</code>, <code>pop()</code>, <code>len</code></td><td class="o">O(1)</td></tr>
+          <tr><td>list</td><td><code>x in a</code>, <code>index</code>, <code>remove</code>, <code>insert(0,x)</code>, <code>pop(0)</code></td><td class="o slow">O(n)</td></tr>
+          <tr><td>list</td><td><code>a[i:j]</code> slice / copy</td><td class="o slow">O(j−i)</td></tr>
+          <tr><td>list</td><td><code>sort</code>, <code>sorted</code></td><td class="o">O(n log n)</td></tr>
+          <tr><td>dict / set</td><td>get, set, <code>in</code>, delete</td><td class="o">O(1) average</td></tr>
+          <tr><td>deque</td><td><code>append</code>, <code>appendleft</code>, <code>pop</code>, <code>popleft</code></td><td class="o">O(1)</td></tr>
+          <tr><td>heapq</td><td><code>heappush</code>, <code>heappop</code></td><td class="o">O(log n)</td></tr>
+          <tr><td>heapq</td><td><code>heapify</code></td><td class="o">O(n)</td></tr>
+          <tr><td>bisect</td><td><code>bisect_left/right</code></td><td class="o">O(log n)</td></tr>
+          <tr><td>bisect</td><td><code>insort</code> (the insert shifts elements)</td><td class="o slow">O(n)</td></tr>
+          <tr><td>str</td><td><code>s += t</code> repeatedly in a loop</td><td class="o slow">up to O(n²) — use <code>join</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Example: one task, three speeds</h3>
+      <p>Task: does a list contain a duplicate? All three versions give the same answer. Only the speed differs.</p>
+<pre>&gt;&gt;&gt; def dup_slow(a):           # O(n²): compare every pair
+...     for i in range(len(a)):
+...         for j in range(i + 1, len(a)):
+...             if a[i] == a[j]:
+...                 return True
+...     return False
+...
+&gt;&gt;&gt; def dup_sort(a):           # O(n log n): after sorting, duplicates sit side by side
+...     b = sorted(a)
+...     return any(b[i] == b[i + 1] for i in range(len(b) - 1))
+...
+&gt;&gt;&gt; def dup_set(a):            # O(n): a set drops duplicates
+...     return len(set(a)) != len(a)
+...
+&gt;&gt;&gt; nums = [4, 8, 1, 8]
+&gt;&gt;&gt; dup_slow(nums), dup_sort(nums), dup_set(nums)
+<span class="out">(True, True, True)</span></pre>
+      <p>With n = 100,000, <code>dup_slow</code> does about 5 billion comparisons and times out. <code>dup_set</code> does about 100,000 steps and finishes instantly.</p>
+
+      <h3>Reading the constraints to pick a target complexity</h3>
+      <p>Python manages roughly 10⁷ simple operations per second. Work backwards from the input size:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>n up to</th><th>Aim for</th><th>Usually means</th></tr></thead>
+        <tbody>
+          <tr><td class="o">10–12</td><td class="o">O(n!) / O(2ⁿ·n)</td><td>brute force, permutations, backtracking</td></tr>
+          <tr><td class="o">20–25</td><td class="o">O(2ⁿ)</td><td>subsets, bitmask</td></tr>
+          <tr><td class="o">500</td><td class="o">O(n³)</td><td>triple loop, interval DP</td></tr>
+          <tr><td class="o">5,000</td><td class="o">O(n²)</td><td>double loop, 2D DP</td></tr>
+          <tr><td class="o">10⁵ – 10⁶</td><td class="o">O(n log n) / O(n)</td><td>sort, heap, binary search, hash map, two pointers, sliding window</td></tr>
+          <tr><td class="o">10⁹+</td><td class="o">O(log n) / O(1)</td><td>maths, binary search on the answer</td></tr>
+        </tbody>
+      </table></div>
+      <p>Example: "1 ≤ n ≤ 2 × 10⁵" rules out O(n²), which would be 4 × 10¹⁰ steps. Aim for O(n log n) or better.</p>
+      <p>Space counts as well. If the input can be updated in place, or the solution only needs the previous DP row, say so in a comment.</p>
+          <h3>Check yourself: section 8</h3>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 4 of 5. Passing marks the section done.</p>
+      <div class="quiz">
+        <details><summary>Q1. What's the complexity?</summary><pre>for x in a:          # a has n items
+    if x in b:       # b is a LIST of m items
+        count += 1</pre><div class="ans"><b>O(n × m)</b>. Each <code>in</code> on a list scans it. Convert <code>b</code> to a set first and it becomes O(n + m).</div></details>
+        <details><summary>Q2. n ≤ 10⁵. Is an O(n²) solution OK?</summary><div class="ans"><b>No.</b> That's 10¹⁰ operations, far beyond Python's roughly 10⁷ per second. Aim for O(n log n) or O(n).</div></details>
+        <details><summary>Q3. Which one is O(1)? <code>list.pop(0)</code>, <code>deque.popleft()</code>, <code>list.insert(0, x)</code></summary><div class="ans"><b><code>deque.popleft()</code></b>. The two list operations shift every element, so they're O(n).</div></details>
+        <details><summary>Q4. Sort n items once, then binary-search k times. Total cost?</summary><div class="ans"><b>O(n log n + k log n)</b>. You sort once and each search is O(log n).</div></details>
+        <details><summary>Q5. Why is <code>s += c</code> in a long loop risky?</summary><div class="ans"><b>It can be O(n²).</b> Strings are immutable, so each <code>+=</code> may copy the whole string. Collect the pieces in a list and <code>"".join()</code> once.</div></details>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section id="patterns" data-title="Pattern templates">
+      <div class="sec-head"><div><h2>9. Pattern templates</h2><p class="why">Most algorithm questions are one of these with a twist. Practise writing each one from memory.</p></div><label class="check"><input type="checkbox" id="c-patterns"> Mark done</label></div>
+      <p>Each template is followed by a "try it" block that calls it on sample input. Paste the function into the shell, run the calls, and trace one by hand to see why it gives that answer. The templates assume the imports from section 6.</p>
+
+      <div class="grid2">
+        <div>
+          <h3>Hash map: two-sum</h3>
+          <p class="signal">Signal: find a pair, or "have I seen X before?"</p>
+<pre class="tpl">def two_sum(nums, target):
+    seen = {}                      # value -&gt; index
+    for i, x in enumerate(nums):
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i
+    return []
+# O(n) time, O(n) space</pre>
+<pre>&gt;&gt;&gt; two_sum([2, 7, 11, 15], 9)  # 2 + 7
+<span class="out">[0, 1]</span>
+&gt;&gt;&gt; two_sum([3, 2, 4], 6)      # 2 + 4, not 3 + 3
+<span class="out">[1, 2]</span>
+&gt;&gt;&gt; two_sum([1, 2], 10)
+<span class="out">[]</span></pre>
+        </div>
+        <div>
+          <h3>Two pointers (sorted input)</h3>
+          <p class="signal">Signal: sorted array, pairs, in-place work, palindromes.</p>
+<pre class="tpl">def pair_sum_sorted(a, target):
+    l, r = 0, len(a) - 1
+    while l &lt; r:
+        s = a[l] + a[r]
+        if s == target:
+            return l, r
+        if s &lt; target:
+            l += 1                 # need bigger: move left up
+        else:
+            r -= 1                 # need smaller: move right down
+    return -1, -1</pre>
+<pre>&gt;&gt;&gt; pair_sum_sorted([1, 3, 4, 6, 9], 7)   # 1+9 too big, then 1+6
+<span class="out">(0, 3)</span>
+&gt;&gt;&gt; pair_sum_sorted([1, 3, 4, 6, 9], 100)
+<span class="out">(-1, -1)</span></pre>
+        </div>
+        <div>
+          <h3>Sliding window</h3>
+          <p class="signal">Signal: longest or shortest contiguous subarray/substring with some condition.</p>
+<pre class="tpl"># longest substring without repeating chars
+def longest_unique(s):
+    last = {}                # char -&gt; last index
+    left = best = 0
+    for right, ch in enumerate(s):
+        if ch in last and last[ch] &gt;= left:
+            left = last[ch] + 1
+        last[ch] = right
+        best = max(best, right - left + 1)
+    return best
+
+# general shape:
+# for right in range(n):
+#     add a[right] to window
+#     while window is invalid:
+#         remove a[left]; left += 1
+#     update answer</pre>
+<pre>&gt;&gt;&gt; longest_unique("abcabcbb")  # "abc"
+<span class="out">3</span>
+&gt;&gt;&gt; longest_unique("bbbbb")     # "b"
+<span class="out">1</span>
+&gt;&gt;&gt; longest_unique("pwwkew")    # "wke"
+<span class="out">3</span>
+&gt;&gt;&gt; longest_unique("")
+<span class="out">0</span></pre>
+        </div>
+        <div>
+          <h3>Prefix sums</h3>
+          <p class="signal">Signal: range sums, "subarray sum equals k".</p>
+<pre class="tpl">def prefix(a):
+    pre = [0] * (len(a) + 1)
+    for i in range(len(a)):
+        pre[i + 1] = pre[i] + a[i]
+    return pre
+# sum of a[l..r] inclusive = pre[r+1] - pre[l]
+
+# count subarrays summing to k (works with negatives)
+def subarray_sum(nums, k):
+    count = running = 0
+    seen = defaultdict(int)
+    seen[0] = 1
+    for x in nums:
+        running += x
+        count += seen[running - k]
+        seen[running] += 1
+    return count</pre>
+<pre>&gt;&gt;&gt; pre = prefix([3, 1, 4, 1, 5])
+&gt;&gt;&gt; pre
+<span class="out">[0, 3, 4, 8, 9, 14]</span>
+&gt;&gt;&gt; pre[4] - pre[1]            # a[1..3] = 1 + 4 + 1
+<span class="out">6</span>
+&gt;&gt;&gt; subarray_sum([1, 1, 1], 2) # [1,1] twice
+<span class="out">2</span>
+&gt;&gt;&gt; subarray_sum([1, 2, 3], 3) # [1,2] and [3]
+<span class="out">2</span>
+&gt;&gt;&gt; subarray_sum([1, -1, 0], 0)   # [1,-1], [1,-1,0], [0]
+<span class="out">3</span></pre>
+        </div>
+        <div>
+          <h3>Binary search</h3>
+          <p class="signal">Signal: sorted data, or "find the minimum X that works".</p>
+<pre class="tpl"># first index with a[i] &gt;= target (same as bisect_left)
+def lower_bound(a, target):
+    lo, hi = 0, len(a)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if a[mid] &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+# binary search on the answer:
+# smallest x in [lo, hi] where ok(x) is True
+# (ok must be False...False True...True)
+def smallest_ok(lo, hi, ok):
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if ok(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo</pre>
+<pre>&gt;&gt;&gt; lower_bound([1, 3, 3, 7], 3)
+<span class="out">1</span>
+&gt;&gt;&gt; lower_bound([1, 3, 3, 7], 4)   # would be inserted at 3
+<span class="out">3</span>
+&gt;&gt;&gt; lower_bound([1, 3, 3, 7], 10)  # past the end
+<span class="out">4</span>
+&gt;&gt;&gt; smallest_ok(0, 50, lambda x: x * x &gt;= 50)   # 7*7=49, 8*8=64
+<span class="out">8</span></pre>
+        </div>
+        <div>
+          <h3>Stack and monotonic stack</h3>
+          <p class="signal">Signal: matching brackets, "next greater/smaller element".</p>
+<pre class="tpl">def valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    st = []
+    for ch in s:
+        if ch in pairs:
+            if not st or st.pop() != pairs[ch]:
+                return False
+        else:
+            st.append(ch)
+    return not st
+
+def next_greater(a):
+    res = [-1] * len(a)
+    st = []                       # indices, values decreasing
+    for i, x in enumerate(a):
+        while st and a[st[-1]] &lt; x:
+            res[st.pop()] = x
+        st.append(i)
+    return res</pre>
+<pre>&gt;&gt;&gt; valid("([]{})")
+<span class="out">True</span>
+&gt;&gt;&gt; valid("(]")
+<span class="out">False</span>
+&gt;&gt;&gt; valid("((")                # left open
+<span class="out">False</span>
+&gt;&gt;&gt; next_greater([2, 1, 5, 3, 4])
+<span class="out">[5, 5, -1, 4, -1]</span></pre>
+        </div>
+        <div>
+          <h3>Intervals</h3>
+          <p class="signal">Signal: overlapping ranges, meetings, scheduling.</p>
+<pre class="tpl">def merge(intervals):
+    intervals.sort(key=lambda x: x[0])   # sort by start
+    out = []
+    for s, e in intervals:
+        if out and s &lt;= out[-1][1]:      # overlaps the last one
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return out
+# O(n log n) for the sort</pre>
+<pre>&gt;&gt;&gt; merge([[1, 3], [2, 6], [8, 10], [15, 18]])
+<span class="out">[[1, 6], [8, 10], [15, 18]]</span>
+&gt;&gt;&gt; merge([[1, 4], [4, 5]])         # touching counts as overlapping
+<span class="out">[[1, 5]]</span></pre>
+        </div>
+        <div>
+          <h3>BFS (shortest path, unweighted)</h3>
+          <p class="signal">Signal: grid or graph, minimum number of steps.</p>
+<pre class="tpl">def shortest(grid, start, end):
+    R, C = len(grid), len(grid[0])
+    q = deque([(start[0], start[1], 0)])
+    seen = {start}
+    while q:
+        r, c, d = q.popleft()
+        if (r, c) == end:
+            return d
+        for dr, dc in ((1,0), (-1,0), (0,1), (0,-1)):
+            nr, nc = r + dr, c + dc
+            if (0 &lt;= nr &lt; R and 0 &lt;= nc &lt; C
+                    and grid[nr][nc] != "#"
+                    and (nr, nc) not in seen):
+                seen.add((nr, nc))    # mark when ADDING, not when popping
+                q.append((nr, nc, d + 1))
+    return -1</pre>
+<pre>&gt;&gt;&gt; grid = ["..#",
+...         ".#.",
+...         "..."]
+&gt;&gt;&gt; shortest(grid, (0, 0), (1, 2))   # down, down, right, right, up
+<span class="out">5</span>
+&gt;&gt;&gt; shortest(grid, (0, 0), (0, 2))   # target is a wall
+<span class="out">-1</span></pre>
+        </div>
+        <div>
+          <h3>DFS (count islands / components)</h3>
+          <p class="signal">Signal: connected regions, "can I reach X?", exploring every path.</p>
+<pre class="tpl">def count_islands(grid):
+    R, C = len(grid), len(grid[0])
+    seen = set()
+    def dfs(r, c):
+        stack = [(r, c)]          # iterative: no recursion limit
+        seen.add((r, c))
+        while stack:
+            r, c = stack.pop()
+            for nr, nc in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)):
+                if (0 &lt;= nr &lt; R and 0 &lt;= nc &lt; C and
+                        grid[nr][nc] == "1" and (nr, nc) not in seen):
+                    seen.add((nr, nc))
+                    stack.append((nr, nc))
+    islands = 0
+    for r in range(R):
+        for c in range(C):
+            if grid[r][c] == "1" and (r, c) not in seen:
+                dfs(r, c)
+                islands += 1
+    return islands</pre>
+<pre>&gt;&gt;&gt; count_islands(["110",
+...                "100",
+...                "011"])     # top-left group and bottom-right group
+<span class="out">2</span></pre>
+        </div>
+        <div>
+          <h3>Heap: top-k / k-th largest</h3>
+          <p class="signal">Signal: "k largest", "k closest", merging sorted lists, scheduling.</p>
+<pre class="tpl">def kth_largest(nums, k):
+    h = []
+    for x in nums:
+        heapq.heappush(h, x)
+        if len(h) &gt; k:
+            heapq.heappop(h)   # drop the smallest
+    return h[0]
+# O(n log k) -- better than sorting when k is small
+
+def top_k_frequent(nums, k):
+    return [x for x, _ in Counter(nums).most_common(k)]</pre>
+<pre>&gt;&gt;&gt; kth_largest([3, 2, 1, 5, 6, 4], 2)   # sorted: 6, 5, ...
+<span class="out">5</span>
+&gt;&gt;&gt; top_k_frequent([1, 1, 1, 2, 2, 3], 2)
+<span class="out">[1, 2]</span></pre>
+        </div>
+        <div>
+          <h3>Topological sort (Kahn's algorithm)</h3>
+          <p class="signal">Signal: prerequisites, ordering tasks, detecting a cycle in a directed graph.</p>
+<pre class="tpl">def topo(n, edges):            # edge (a, b): a before b
+    adj = defaultdict(list)
+    indeg = [0] * n
+    for a, b in edges:
+        adj[a].append(b)
+        indeg[b] += 1
+    q = deque(i for i in range(n) if indeg[i] == 0)
+    order = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in adj[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return order if len(order) == n else []   # [] = cycle</pre>
+<pre>&gt;&gt;&gt; topo(4, [(0, 1), (0, 2), (1, 3), (2, 3)])
+<span class="out">[0, 1, 2, 3]</span>
+&gt;&gt;&gt; topo(2, [(0, 1), (1, 0)])  # each needs the other: cycle
+<span class="out">[]</span></pre>
+        </div>
+        <div>
+          <h3>Dynamic programming</h3>
+          <p class="signal">Signal: "number of ways", "minimum cost", "maximum value", choices that overlap.</p>
+<pre class="tpl"># top-down: write the recursion, then cache it
+@lru_cache(maxsize=None)
+def ways(i):                    # climbing stairs, 1 or 2 steps
+    if i &lt;= 1:
+        return 1
+    return ways(i - 1) + ways(i - 2)
+
+# bottom-up: coin change (fewest coins)
+def coin_change(coins, amount):
+    INF = float("inf")
+    dp = [0] + [INF] * amount
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c &lt;= a:
+                dp[a] = min(dp[a], dp[a - c] + 1)
+    return dp[amount] if dp[amount] != INF else -1
+
+# Steps: 1) define dp[i] in words  2) recurrence
+#        3) base cases  4) order of filling  5) answer location</pre>
+<pre>&gt;&gt;&gt; ways(5)                    # 1, 1, 2, 3, 5, 8
+<span class="out">8</span>
+&gt;&gt;&gt; coin_change([1, 2, 5], 11) # 5 + 5 + 1
+<span class="out">3</span>
+&gt;&gt;&gt; coin_change([2], 3)        # impossible
+<span class="out">-1</span>
+&gt;&gt;&gt; coin_change([1], 0)
+<span class="out">0</span></pre>
+        </div>
+      </div>
+      <h3>How to approach a problem in the test</h3>
+      <ol>
+        <li>Read the constraints and pick a target complexity from the table in section 8.</li>
+        <li>Work through the sample by hand. Then write down edge cases: empty input, one element, all elements equal, negatives, the largest n.</li>
+        <li>Match the problem to a pattern above. If none fits, write a correct brute force first so you have something that passes.</li>
+        <li>Write the code, run the sample, then try your edge cases with the custom input box.</li>
+        <li>Optimise, and leave a comment like <code># O(n log n) time, O(n) space</code> for the assessor.</li>
+      </ol>
+          <h3>Check yourself: section 9</h3>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 6 of 7. Passing marks the section done.</p>
+      <div class="quiz">
+        <details><summary>Q1. Longest subarray with sum ≤ k (all numbers positive)</summary><div class="ans"><b>Sliding window.</b> Grow on the right, and shrink from the left while the sum is over k.</div></details>
+        <details><summary>Q2. Fewest moves for a knight to reach a square on a board</summary><div class="ans"><b>BFS.</b> It's a shortest path where every move costs the same.</div></details>
+        <details><summary>Q3. Number of ways to make an amount from given coins</summary><div class="ans"><b>Dynamic programming.</b> "Number of ways" with choices that overlap is the DP signal.</div></details>
+        <details><summary>Q4. Do two numbers in a SORTED array add up to a target, using O(1) extra space?</summary><div class="ans"><b>Two pointers</b>, one at each end. (A hash map works too, but uses O(n) space.)</div></details>
+        <details><summary>Q5. Minimum eating speed so all piles are finished within h hours</summary><div class="ans"><b>Binary search on the answer.</b> If speed x works, any faster speed works too, so the answers go False...False True...True.</div></details>
+        <details><summary>Q6. Keep track of the k-th largest number as numbers stream in</summary><div class="ans"><b>A min-heap of size k.</b> The top of the heap is the answer.</div></details>
+        <details><summary>Q7. Given course prerequisites, can every course be finished?</summary><div class="ans"><b>Topological sort</b> (cycle detection). If Kahn's algorithm can't output every course, there's a cycle.</div></details>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section id="bugs" data-title="Q3 bugs &amp; gotchas">
+      <div class="sec-head"><div><h2>10. Q3: bugs and gotchas</h2><p class="why">Go through this list against any snippet you're asked to review. The snippet may not be in Python.</p></div><label class="check"><input type="checkbox" id="c-bugs"> Mark done</label></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Category</th><th>What to look for</th></tr></thead>
+        <tbody>
+          <tr><td>Boundaries</td><td>Off-by-one: <code>&lt;</code> vs <code>&lt;=</code>, <code>range(n)</code> vs <code>range(n+1)</code>, <code>a[i+1]</code> reaching past the end of the list, a binary search that loops forever because <code>lo = mid</code></td></tr>
+          <tr><td>Edge cases</td><td>Empty input, a single element, zero, negatives, duplicates, division by zero, <code>None</code> / null not checked, parameters out of range (<code>k</code> bigger than the list, <code>k &lt;= 0</code>)</td></tr>
+          <tr><td>Mutation</td><td>A function changing a list it was given (<code>.sort()</code>, <code>.append()</code>, <code>.pop()</code> on a parameter), modifying a list or dict while looping over it, aliasing (<code>b = a</code> is not a copy), the shared-rows 2D list, mutable default arguments</td></tr>
+          <tr><td>Types and maths</td><td><code>/</code> vs <code>//</code>, comparing floats with <code>==</code>, integer overflow (in Java, C# or C++ code), string vs number comparison (<code>"10" &lt; "9"</code> is True)</td></tr>
+          <tr><td>Logic</td><td>Code that doesn't do what the comment or function name says, wrong variable updated, a missing <code>return</code>, accumulators initialised inside the loop, <code>and</code>/<code>or</code> precedence, early <code>return</code> inside a loop, a <code>max</code> starting at 0 when every value is negative</td></tr>
+          <tr><td>Comparison</td><td><code>is</code> vs <code>==</code> in Python; <code>==</code> on strings in Java (should be <code>.equals</code>)</td></tr>
+          <tr><td>Efficiency</td><td><code>x in list</code> inside a loop (use a set), repeated <code>s += ...</code>, <code>pop(0)</code> on a list, recomputing the same value inside a loop</td></tr>
+          <tr><td>Resources and concurrency</td><td>Files or connections never closed (use <code>with</code> / try-with-resources), shared counters updated without a lock, check-then-act races</td></tr>
+          <tr><td>Errors</td><td>A bare <code>except:</code> that hides failures, errors swallowed silently, no input validation</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="how"><b>How to review any snippet, in 3 steps:</b>
+        <ol>
+          <li><b>Say what it should do</b> in one line, from the comment, the function name and the question text.</li>
+          <li><b>Trace it by hand on three inputs:</b> a normal one, an empty one, and an awkward one (all negatives, <code>k</code> too big, duplicates, a single item). Write down what it returns and what it <i>should</i> return.</li>
+          <li><b>Go down the table above</b> row by row. Also check what happens to the arguments after the call.</li>
+        </ol>
+      </div>
+
+      <h3>See each bug happen</h3>
+      <div class="sub">
+        <p><b>Off-by-one: reading one past the end.</b> The loop should be <code>range(len(a) - 1)</code>.</p>
+<pre>&gt;&gt;&gt; a = [1, 2, 3]
+&gt;&gt;&gt; for i in range(len(a)):
+...     print(a[i + 1] - a[i])
+...
+<span class="out">1
+1</span>
+<span class="err">IndexError: list index out of range</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Bad starting value.</b> The maximum starts at 0, so all-negative input gives the wrong answer. Start at <code>nums[0]</code> or <code>float("-inf")</code>.</p>
+<pre>&gt;&gt;&gt; def biggest(nums):
+...     best = 0
+...     for x in nums:
+...         best = max(best, x)
+...     return best
+...
+&gt;&gt;&gt; biggest([-5, -2])          # should be -2
+<span class="out">0</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Accumulator reset inside the loop.</b> <code>s = 0</code> belongs before the loop.</p>
+<pre>&gt;&gt;&gt; def grid_total(grid):
+...     for row in grid:
+...         s = 0
+...         s += sum(row)
+...     return s
+...
+&gt;&gt;&gt; grid_total([[1, 2], [3, 4]])   # should be 10; only the last row counted
+<span class="out">7</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Returning too early.</b> The function decides after looking at only the first item. The <code>return True</code> belongs after the loop.</p>
+<pre>&gt;&gt;&gt; def all_positive(nums):
+...     for x in nums:
+...         if x &gt; 0:
+...             return True
+...         else:
+...             return False
+...
+&gt;&gt;&gt; all_positive([1, -5])      # should be False
+<span class="out">True</span>
+&gt;&gt;&gt; print(all_positive([]))    # and empty input falls off the end
+<span class="out">None</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Missing return.</b> The value is computed but never returned.</p>
+<pre>&gt;&gt;&gt; def double(x):
+...     result = x * 2
+...
+&gt;&gt;&gt; print(double(4))
+<span class="out">None</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Aliasing: a "backup" that isn't one.</b> Use <code>original[:]</code> or <code>copy.deepcopy</code> for nested lists.</p>
+<pre>&gt;&gt;&gt; original = [1, 2, 3]
+&gt;&gt;&gt; backup = original
+&gt;&gt;&gt; original.append(4)
+&gt;&gt;&gt; backup
+<span class="out">[1, 2, 3, 4]</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>A function that changes the list it was given.</b> Python passes the <i>same</i> list into the function, not a copy. So <code>.sort()</code>, <code>.append()</code>, <code>.pop()</code> or <code>del</code> on a parameter changes the caller's data. Fix: use <code>sorted()</code>, or work on a copy.</p>
+<pre>&gt;&gt;&gt; def top_two(nums):
+...     nums.sort(reverse=True)
+...     return nums[:2]
+...
+&gt;&gt;&gt; scores = [30, 10, 20]
+&gt;&gt;&gt; top_two(scores)
+<span class="out">[30, 20]</span>
+&gt;&gt;&gt; scores                     # the caller's list was reordered
+<span class="out">[30, 20, 10]</span>
+&gt;&gt;&gt; def top_two(nums):
+...     return sorted(nums, reverse=True)[:2]   # fix: sorted() makes a new list
+...
+&gt;&gt;&gt; scores = [30, 10, 20]
+&gt;&gt;&gt; top_two(scores)
+<span class="out">[30, 20]</span>
+&gt;&gt;&gt; scores
+<span class="out">[30, 10, 20]</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Changing in place vs reassigning.</b> Changing the object in place (<code>a.append</code>, <code>a[0] = 5</code>, <code>a.sort()</code>) is seen by the caller. Reassigning the name (<code>a = [99]</code>) only moves the local name, so the caller doesn't see it.</p>
+<pre>&gt;&gt;&gt; def f(a):
+...     a.append(4)      # changes the shared list
+...     a = [99]         # local name now points at a new list
+...
+&gt;&gt;&gt; x = [1, 2, 3]
+&gt;&gt;&gt; f(x)
+&gt;&gt;&gt; x
+<span class="out">[1, 2, 3, 4]</span></pre>
+        <p>Across languages, every one copies what the variable holds. In <b>C</b> the variable holds the value itself, so the caller never sees changes unless you pass a pointer. <b>C++</b> is the same unless the parameter uses <code>&amp;</code> (e.g. <code>vector&lt;int&gt;&amp; v</code>). In <b>Python, Java, JavaScript and C# classes</b> the variable holds a reference, so both names point at the same object. Numbers and strings can't be changed in place, so they behave as if copied.</p>
+      </div>
+      <div class="sub">
+        <p><b>A parameter out of range.</b> Check every parameter, not just the list. Here <code>k</code> is bigger than the list. Slices never go out of range, so <code>nums[:k]</code> is safe.</p>
+<pre>&gt;&gt;&gt; def first_k(nums, k):
+...     return [nums[i] for i in range(k)]
+...
+&gt;&gt;&gt; first_k([1, 2, 3], 5)
+<span class="err">IndexError: list index out of range</span>
+&gt;&gt;&gt; [1, 2, 3][:5]              # fix: slice instead
+<span class="out">[1, 2, 3]</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Code that doesn't do what the comment says.</b> Read the comment and function name first, then check the code actually does that. Here "18 or over" needs <code>&gt;=</code>.</p>
+<pre>&gt;&gt;&gt; def is_adult(age):
+...     # True if age is 18 or over
+...     return age &gt; 18
+...
+&gt;&gt;&gt; is_adult(18)               # should be True
+<span class="out">False</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Removing from a list while looping over it.</b> Items shift left and the loop skips one.</p>
+<pre>&gt;&gt;&gt; nums = [1, 2, 2, 3]
+&gt;&gt;&gt; for x in nums:
+...     if x == 2:
+...         nums.remove(x)
+...
+&gt;&gt;&gt; nums                       # one 2 survived
+<span class="out">[1, 2, 3]</span>
+&gt;&gt;&gt; nums = [x for x in [1, 2, 2, 3] if x != 2]   # fix: build a new list
+&gt;&gt;&gt; nums
+<span class="out">[1, 3]</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Numbers compared as text.</b> Input read as strings and never converted.</p>
+<pre>&gt;&gt;&gt; max(["9", "10", "2"])      # '9' beats '1' as text
+<span class="out">'9'</span>
+&gt;&gt;&gt; max(["9", "10", "2"], key=int)
+<span class="out">'10'</span></pre>
+      </div>
+      <div class="sub">
+        <p><b><code>or</code> that doesn't mean what it looks like.</b> <code>x == 3 or 4</code> means <code>(x == 3) or 4</code>, and 4 is truthy, so the condition is always true.</p>
+<pre>&gt;&gt;&gt; x = 5
+&gt;&gt;&gt; x == 3 or 4
+<span class="out">4</span>
+&gt;&gt;&gt; bool(x == 3 or 4)          # so `if x == 3 or 4:` always runs
+<span class="out">True</span>
+&gt;&gt;&gt; x in (3, 4)                # what was meant
+<span class="out">False</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Float equality.</b> Compare with a tolerance instead.</p>
+<pre>&gt;&gt;&gt; 0.1 * 3 == 0.3
+<span class="out">False</span>
+&gt;&gt;&gt; abs(0.1 * 3 - 0.3) &lt; 1e-9
+<span class="out">True</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>A bare <code>except</code> that hides a real bug.</b> Catch only the error you expect, here <code>ZeroDivisionError</code>.</p>
+<pre>&gt;&gt;&gt; def safe_avg(nums):
+...     try:
+...         return sum(nums) / len(nums)
+...     except:
+...         return 0
+...
+&gt;&gt;&gt; safe_avg([])               # intended
+<span class="out">0</span>
+&gt;&gt;&gt; safe_avg(None)             # a caller's bug, silently hidden
+<span class="out">0</span></pre>
+      </div>
+      <div class="sub">
+        <p><b>Bugs that only exist in other languages.</b> Q3 might be in Java or C#, so know these too:</p>
+<pre>// Integer overflow: int holds at most 2,147,483,647
+int mid = (lo + hi) / 2;          // lo + hi can overflow and go negative
+int mid = lo + (hi - lo) / 2;     // safe
+
+// String comparison in Java
+if (name == "admin") { ... }      // compares object identity: may be false
+if (name.equals("admin")) { ... } // compares contents
+
+// Resource never closed if an exception happens
+FileReader r = new FileReader("data.txt");
+try (FileReader r = new FileReader("data.txt")) { ... }   // closes automatically
+
+// Race condition: count++ is read, add, write -- two threads can lose updates
+count++;                          // needs a lock, or AtomicInteger</pre>
+        <p>The Python versions: open files with <code>with open(path) as f:</code> so they always close, and protect shared counters with <code>threading.Lock()</code>.</p>
+      </div>
+
+      <h3>Example of a good Q3 answer</h3>
+<pre class="tpl">def average_positive(nums):
+    total = 0
+    for n in nums:
+        if n &gt; 0:
+            total += n
+    return total / len(nums)</pre>
+<pre>&gt;&gt;&gt; average_positive([4, -2])  # should be 4.0
+<span class="out">2.0</span>
+&gt;&gt;&gt; average_positive([])
+<span class="err">ZeroDivisionError: division by zero</span></pre>
+      <ol>
+        <li><b>Wrong denominator.</b> The code divides by the count of every number, not just the positive ones. For <code>[4, -2]</code> it returns 2.0, but the answer should be 4.0. Fix: count the positives separately and divide by that count.</li>
+        <li><b>Division by zero.</b> An empty list, or one with no positive numbers, raises <code>ZeroDivisionError</code>. Fix: return 0, or <code>None</code>, or raise a clear error, and document which.</li>
+        <li><b>Variable name shadowing.</b> <code>n</code> usually means a length, so using it for each element reads badly. Rename it to <code>x</code>. This is minor, but mentioning it shows care.</li>
+      </ol>
+      <p>Use this shape for every issue: <b>what's wrong → an input that breaks it → the fix.</b> Rank the issues by severity.</p>
+
+      <h3>Worked example 2: average of the top k (from practice)</h3>
+<pre class="tpl">def average_of_top_k(scores, k):
+    # Return the average of the k highest scores.
+    scores.sort()
+    total = 0
+    for i in range(k):
+        total += scores[i]
+    return total / k</pre>
+<pre>&gt;&gt;&gt; average_of_top_k([10, 20, 30], 2)   # should be 25.0
+<span class="out">15.0</span>
+&gt;&gt;&gt; average_of_top_k([10, 20, 30], 5)
+<span class="err">IndexError: list index out of range</span>
+&gt;&gt;&gt; average_of_top_k([10, 20, 30], 0)
+<span class="err">ZeroDivisionError: division by zero</span>
+&gt;&gt;&gt; mine = [30, 10, 20]
+&gt;&gt;&gt; average_of_top_k(mine, 2)
+<span class="out">15.0</span>
+&gt;&gt;&gt; mine                                 # the caller's list got sorted
+<span class="out">[10, 20, 30]</span></pre>
+      <ol>
+        <li><b>Takes the lowest k, not the highest.</b> <code>sort()</code> is ascending. <code>[10, 20, 30]</code> with k=2 gives 15.0, but the answer should be 25.0. Fix: <code>sorted(scores, reverse=True)[:k]</code>. (Watch out: <code>scores[-i]</code> doesn't work, because <code>scores[-0]</code> is <code>scores[0]</code>. You'd need <code>scores[-(i + 1)]</code>.)</li>
+        <li><b>k bigger than the list.</b> <code>k = 5</code> on 3 scores raises <code>IndexError</code>. Fix: <code>k = min(k, len(scores))</code>.</li>
+        <li><b>Division by zero.</b> <code>k = 0</code>, or an empty list, raises <code>ZeroDivisionError</code>. Fix: return 0, or raise a clear error, when the list is empty or <code>k &lt;= 0</code>.</li>
+        <li><b>Changes the caller's list.</b> After the call, <code>[30, 10, 20]</code> has become <code>[10, 20, 30]</code>. Fix: <code>sorted()</code> returns a new list instead.</li>
+        <li><b>Efficiency (bonus).</b> Sorting is O(n log n). <code>heapq.nlargest(k, scores)</code> is O(n log k).</li>
+      </ol>
+<pre class="tpl">def average_of_top_k(scores, k):
+    if not scores or k &lt;= 0:
+        return 0
+    k = min(k, len(scores))
+    top = sorted(scores, reverse=True)[:k]   # new list, highest first
+    return sum(top) / k</pre>
+<pre>&gt;&gt;&gt; average_of_top_k([10, 20, 30], 2)
+<span class="out">25.0</span>
+&gt;&gt;&gt; average_of_top_k([10, 20, 30], 5)
+<span class="out">20.0</span>
+&gt;&gt;&gt; average_of_top_k([], 2)
+<span class="out">0</span></pre>
+          <h3>Python gotchas that cause bugs</h3>
+      <div class="sub">
+        <h3>Indentation is part of the syntax</h3>
+        <p>Use 4 spaces per level and never mix tabs with spaces.</p>
+<pre>&gt;&gt;&gt; def f():
+... return 1
+<span class="err">IndentationError: expected an indented block after function definition on line 1</span></pre>
+      </div>
+      <div class="sub">
+        <h3>max and min fail on empty input</h3>
+<pre>&gt;&gt;&gt; max([])
+<span class="err">ValueError: max() iterable argument is empty</span>
+&gt;&gt;&gt; max([], default=0)
+<span class="out">0</span></pre>
+      </div>
+      <div class="sub">
+        <h3>Lambdas in a loop see the final value</h3>
+<pre>&gt;&gt;&gt; fs = [lambda: i for i in range(3)]
+&gt;&gt;&gt; [f() for f in fs]          # all see i after the loop ended
+<span class="out">[2, 2, 2]</span>
+&gt;&gt;&gt; fs = [lambda i=i: i for i in range(3)]   # fix: freeze it as a default
+&gt;&gt;&gt; [f() for f in fs]
+<span class="out">[0, 1, 2]</span></pre>
+      </div>
+      <div class="sub">
+        <h3>Copying a nested list needs deepcopy</h3>
+<pre>&gt;&gt;&gt; import copy
+&gt;&gt;&gt; grid = [[1, 2], [3, 4]]
+&gt;&gt;&gt; shallow = grid[:]          # new outer list, same inner lists
+&gt;&gt;&gt; deep = copy.deepcopy(grid) # everything copied
+&gt;&gt;&gt; grid[0][0] = 99
+&gt;&gt;&gt; shallow[0][0], deep[0][0]
+<span class="out">(99, 1)</span></pre>
+      </div>
+      <div class="sub">
+        <h3>Heap ties fall through to comparing objects</h3>
+        <p>When two tuples have the same priority, Python compares the second items. If those are objects without <code>__lt__</code>, it crashes. Put an increasing counter in the middle to break ties.</p>
+<pre>&gt;&gt;&gt; import heapq
+&gt;&gt;&gt; class Job:
+...     pass
+...
+&gt;&gt;&gt; h = []
+&gt;&gt;&gt; heapq.heappush(h, (1, Job()))
+&gt;&gt;&gt; heapq.heappush(h, (1, Job()))
+<span class="err">TypeError: '&lt;' not supported between instances of 'Job' and 'Job'</span>
+&gt;&gt;&gt; h = []
+&gt;&gt;&gt; heapq.heappush(h, (1, 0, Job()))   # (priority, counter, item)
+&gt;&gt;&gt; heapq.heappush(h, (1, 1, Job()))   # tie on 1, so 0 vs 1 decides
+&gt;&gt;&gt; len(h)
+<span class="out">2</span></pre>
+      </div>
+      <div class="sub">
+        <h3>Text from input isn't a number, and keeps its newline</h3>
+<pre>&gt;&gt;&gt; "1" + "2"                  # joins text
+<span class="out">'12'</span>
+&gt;&gt;&gt; 3 == "3"                   # never equal, and no error to warn you
+<span class="out">False</span>
+&gt;&gt;&gt; "abc\n" == "abc"           # sys.stdin.readline() keeps the \n
+<span class="out">False</span>
+&gt;&gt;&gt; "abc\n".strip() == "abc"
+<span class="out">True</span></pre>
+      </div>
+
+      <h3>Check yourself: section 10</h3>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 6 of 8. Passing marks the section done.</p>
+      <div class="quiz">
+        <details><summary>Q1. Find the bug</summary><pre>def last_index(a, x):
+    for i in range(len(a), 0, -1):
+        if a[i] == x:
+            return i
+    return -1</pre><div class="ans"><b>Off-by-one at both ends.</b> It starts at <code>len(a)</code>, which raises IndexError, and stops before index 0, so the first element is never checked. Fix: <code>range(len(a) - 1, -1, -1)</code>.</div></details>
+        <details><summary>Q2. Find the bug</summary><pre>def count_even(nums):
+    count = 0
+    for n in nums:
+        if n % 2 == 0:
+            count += 1
+        return count</pre><div class="ans"><b>The <code>return</code> is inside the loop.</b> It returns after the first element, and an empty list returns <code>None</code>. Fix: move <code>return count</code> out one level.</div></details>
+        <details><summary>Q3. Find the bug</summary><pre>def find_min(nums):
+    m = 0
+    for x in nums:
+        if x &lt; m:
+            m = x
+    return m</pre><div class="ans"><b>Bad starting value.</b> For all-positive input, such as <code>[3, 5]</code>, it returns 0. Start with <code>m = nums[0]</code>, and decide what an empty list should return.</div></details>
+        <details><summary>Q4. Find the bugs</summary><pre>def dedupe(nums):
+    for x in nums:
+        if nums.count(x) &gt; 1:
+            nums.remove(x)
+    return nums</pre><div class="ans"><b>Three problems.</b> (1) It removes items while looping over the list, so some get skipped: <code>[1, 1, 1]</code> gives <code>[1, 1]</code>. (2) It's O(n²), because <code>count</code> and <code>remove</code> each scan the list. (3) It changes the caller's list. Fix: <code>return list(dict.fromkeys(nums))</code>.</div></details>
+        <details><summary>Q5. Find the bug (Java)</summary><pre>if (answer == "yes") {
+    proceed();
+}</pre><div class="ans"><b><code>==</code> compares object identity, not text.</b> It can be false even when the answer is "yes". Use <code>"yes".equals(answer)</code>, which also avoids a null pointer error.</div></details>
+        <details><summary>Q6. Find the bugs</summary><pre>def binary_search(a, t):
+    lo, hi = 0, len(a) - 1
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if a[mid] == t:
+            return mid
+        elif a[mid] &lt; t:
+            lo = mid
+        else:
+            hi = mid - 1
+    return -1</pre><div class="ans"><b>An infinite loop, and a missed element.</b> <code>lo = mid</code> can stop moving: with <code>lo = 0, hi = 1</code> and <code>a[0] &lt; t</code>, mid stays 0 forever. And <code>while lo &lt; hi</code> never checks the case <code>lo == hi</code>, so searching <code>[5]</code> for 5 returns -1. Fix: <code>while lo &lt;= hi</code> and <code>lo = mid + 1</code>.</div></details>
+        <details><summary>Q7. Shallow copy</summary><pre>a = [[1], [2]]
+b = a[:]
+b[0].append(9)
+print(a)</pre><div class="ans"><b>[[1, 9], [2]]</b>. The outer list was copied, but the inner lists are still shared.</div></details>
+        <details><summary>Q8. Reverse in place</summary><pre>x = [1, 2, 3]
+x = x.reverse()
+print(x)</pre><div class="ans"><b>None</b>. <code>reverse()</code> returns <code>None</code>, and that overwrote <code>x</code>.</div></details>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section id="quiz" data-title="Final quiz">
+      <div class="sec-head"><div><h2>11. Final quiz: predict the output</h2><p class="why">Decide your answer before you open each one. Pass mark: 8 of 10. If you miss one, reread the section it came from.</p></div><label class="check"><input type="checkbox" id="c-quiz"> Mark done</label></div>
+      <div class="quiz">
+        <details><summary>Q1. The 2D list</summary>
+<pre>a = [[0] * 3] * 3
+a[0][0] = 1
+print(a)</pre>
+          <div class="ans"><b>[[1, 0, 0], [1, 0, 0], [1, 0, 0]]</b>. All three rows are the same list object. Use <code>[[0]*3 for _ in range(3)]</code>.</div></details>
+        <details><summary>Q2. Default argument</summary>
+<pre>def f(x, acc=[]):
+    acc.append(x)
+    return acc
+f(1)
+print(f(2))</pre>
+          <div class="ans"><b>[1, 2]</b>. The default list is created once and shared by every call.</div></details>
+        <details><summary>Q3. Negative division</summary>
+<pre>print(-7 // 2, -7 % 2, int(-7 / 2))</pre>
+          <div class="ans"><b>-4 1 -3</b>. <code>//</code> floors toward negative infinity, and <code>int()</code> truncates toward zero.</div></details>
+        <details><summary>Q4. Slicing</summary>
+<pre>s = "python"
+print(s[::-1], s[1:-1], s[-3:])</pre>
+          <div class="ans"><b>nohtyp ytho hon</b></div></details>
+        <details><summary>Q5. Aliasing</summary>
+<pre>x = [1, 2, 3]
+y = x
+y += [4]
+print(x)</pre>
+          <div class="ans"><b>[1, 2, 3, 4]</b>. <code>y</code> is the same list, and <code>+=</code> on a list changes it in place.</div></details>
+        <details><summary>Q6. Float comparison</summary>
+<pre>print(0.1 + 0.2 == 0.3)</pre>
+          <div class="ans"><b>False</b>. Use <code>abs(a - b) &lt; 1e-9</code> or <code>math.isclose</code>.</div></details>
+        <details><summary>Q7. Dict access</summary>
+<pre>d = {}
+d["a"] += 1</pre>
+          <div class="ans"><b>KeyError: 'a'</b>. Use <code>d["a"] = d.get("a", 0) + 1</code> or <code>defaultdict(int)</code>.</div></details>
+        <details><summary>Q8. Heap of tuples</summary>
+<pre>import heapq
+h = []
+for item in [(3, "c"), (1, "z"), (1, "a")]:
+    heapq.heappush(h, item)
+print(heapq.heappop(h))</pre>
+          <div class="ans"><b>(1, 'a')</b>. Tuples compare by their first element, then use the second to break ties.</div></details>
+        <details><summary>Q9. Modifying while iterating</summary>
+<pre>nums = [1, 2, 2, 3]
+for x in nums:
+    if x == 2:
+        nums.remove(x)
+print(nums)</pre>
+          <div class="ans"><b>[1, 2, 3]</b>. Removing an item shifts the rest left, so the loop skips the second 2. Fix: <code>nums = [x for x in nums if x != 2]</code>.</div></details>
+        <details><summary>Q10. What's the complexity?</summary>
+<pre>def has_dup(a):
+    for i in range(len(a)):
+        if a[i] in a[i+1:]:
+            return True
+    return False</pre>
+          <div class="ans"><b>O(n²)</b> time, plus O(n) for each slice copy. Rewrite: <code>return len(set(a)) != len(a)</code>, which is O(n).</div></details>
+      </div>
+    </section>
+    <!-- cheatsheet -->
+    <section id="cheatsheet" data-title="Test-day sheet">
+      <div class="sec-head"><div><div class="eyebrow">Reread on 2 Dec</div><h2>Test-day sheet</h2><p class="why">The things worth remembering, on one screen.</p></div></div>
+      <div class="grid2 cs-top">
+        <div>
+          <h3>Imports</h3>
+<pre>from collections import Counter, defaultdict, deque
+import heapq
+from bisect import bisect_left, bisect_right
+from functools import lru_cache
+import math, sys</pre>
+          <h3>The Mettl function format</h3>
+          <p>The function is given, LeetCode-style, with <code>cls</code> instead of <code>self</code>. Keep the signature exactly as it is, and <code>return</code> the answer (don't print it).</p>
+<pre># imports go above the class
+from collections import Counter
+
+class Solution:
+    @classmethod
+    def solve(cls, nums):
+        # nested helper: no cls needed
+        def helper(i):
+            ...
+        return answer</pre>
+          <p><b>Runs are free; submissions are limited to 10.</b> Before each submit, run the sample, an empty or smallest input, and one awkward case.</p>
+        </div>
+        <div>
+          <h3>Input size → target complexity</h3>
+          <div class="tbl"><table style="min-width:0">
+            <thead><tr><th>n up to</th><th>Aim for</th></tr></thead>
+            <tbody>
+              <tr><td class="o">20</td><td class="o">O(2ⁿ)</td></tr>
+              <tr><td class="o">500</td><td class="o">O(n³)</td></tr>
+              <tr><td class="o">5,000</td><td class="o">O(n²)</td></tr>
+              <tr><td class="o">10⁵ – 10⁶</td><td class="o">O(n log n) or O(n)</td></tr>
+              <tr><td class="o">10⁹</td><td class="o">O(log n)</td></tr>
+            </tbody>
+          </table></div>
+          <p>Python does roughly 10⁷ simple steps per second.</p>
+        </div>
+      </div>
+
+      <h3>Pattern signals</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>If the problem says…</th><th>Try</th><th>Key move</th></tr></thead>
+        <tbody>
+          <tr><td>find a pair, seen before, count things</td><td>Hash map</td><td>dict of value → index or count</td></tr>
+          <tr><td>sorted array, pairs, in place</td><td>Two pointers</td><td><code>l</code>, <code>r</code> move inward</td></tr>
+          <tr><td>longest / shortest contiguous subarray or substring</td><td>Sliding window</td><td>grow right; shrink left while invalid</td></tr>
+          <tr><td>range sums, subarray sum equals k</td><td>Prefix sums</td><td><code>count += seen[running - k]</code></td></tr>
+          <tr><td>sorted data, or "minimum x that works"</td><td>Binary search</td><td><code>while lo &lt; hi</code>: <code>hi = mid</code> or <code>lo = mid + 1</code></td></tr>
+          <tr><td>brackets, next greater / smaller</td><td>Stack</td><td>pop while the top is smaller</td></tr>
+          <tr><td>overlapping ranges, meetings</td><td>Intervals</td><td>sort by start; merge with the last one</td></tr>
+          <tr><td>fewest steps, grid, unweighted graph</td><td>BFS</td><td>deque; mark seen when adding</td></tr>
+          <tr><td>connected regions, can I reach X</td><td>DFS</td><td>iterative stack + seen set</td></tr>
+          <tr><td>top k, k-th largest</td><td>Heap</td><td>min-heap of size k</td></tr>
+          <tr><td>number of ways, min cost, max value</td><td>DP</td><td>define dp[i] in words; recurrence; base case</td></tr>
+          <tr><td>prerequisites, ordering, cycles</td><td>Topological sort</td><td>queue of in-degree 0</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="grid2">
+        <div>
+          <h3>Gotchas</h3>
+          <ul>
+            <li><code>-7 // 2</code> is −4, but <code>int(-7 / 2)</code> is −3.</li>
+            <li><code>a.sort()</code> returns <code>None</code>. Use <code>sorted(a)</code> for a new list.</li>
+            <li><code>[[0] * n] * m</code> shares rows. Use <code>[[0] * n for _ in range(m)]</code>.</li>
+            <li><code>{}</code> is a dict. An empty set is <code>set()</code>.</li>
+            <li><code>b = a</code> doesn't copy. <code>a[:]</code> copies one level only.</li>
+            <li>Mutable default arguments are shared between calls.</li>
+            <li>Assigning to an outer variable needs <code>nonlocal</code>.</li>
+            <li>Start a maximum at <code>float("-inf")</code> or <code>a[0]</code>, not 0.</li>
+            <li>Recursion stops at about 1000 levels. Use an iterative DFS on big inputs.</li>
+            <li><code>x in some_list</code> is O(n). Use a set.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Q3 answer format</h3>
+          <p>For each issue, most serious first: <b>what's wrong → an input that breaks it → the fix.</b></p>
+          <p>Check for: off-by-one boundaries, empty or single-item input, changing a list while looping over it, bad starting values, a <code>return</code> in the wrong place, <code>/</code> vs <code>//</code>, text vs numbers, slow lookups, unclosed resources and races (Java/C#), and a bare <code>except</code>.</p>
+          <h3>Test strategy</h3>
+          <ol>
+            <li>Read the constraints and pick a target complexity.</li>
+            <li>Work the sample by hand and list edge cases.</li>
+            <li>Submit a correct brute force first.</li>
+            <li>Optimise, and add a complexity comment.</li>
+            <li>Run the sample before every submission (10 per question).</li>
+            <li>Leave about 30 minutes for Q3.</li>
+            <li>Stay in the test window: more than 4 switches ends the test.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+
+<div id="cp" class="cp-overlay" hidden>
+  <div class="cp" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+    <button type="button" class="cp-x" aria-label="Close">×</button>
+    <div class="eyebrow">Checkpoint</div>
+    <h2 id="cp-title"></h2>
+    <div id="cp-steps"></div>
+    <div class="verdict"><b id="cp-vt"></b><p id="cp-vb"></p></div>
+    <div id="cp-unlock"></div>
+    <div class="cp-actions"><button type="button" class="btn primary" id="cp-next"></button><button type="button" class="btn" id="cp-map">See the countdown</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---- comment highlighting in code blocks ----
+  document.querySelectorAll("pre").forEach(function (pre) {
+    pre.innerHTML = pre.innerHTML.split("\n").map(function (line) {
+      return line.replace(/(^|\s)(#.*)$/, '$1<span class="cm">$2</span>');
+    }).join("\n");
+  });
+
+  var STUDY = Array.prototype.slice.call(document.querySelectorAll("main section:not(#countdown):not(#cheatsheet)"));
+  var COUNTDOWN = document.getElementById("countdown");
+  var SHEET = document.getElementById("cheatsheet");
+  var NUM = {}, BYNUM = {};
+  STUDY.forEach(function (s, i) { NUM[s.id] = i + 1; BYNUM[i + 1] = s; });
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- problems: [slug, title, difficulty] ----
+  var PROBS = {};
+  [
+    ["two-sum", "Two Sum", "E"], ["contains-duplicate", "Contains Duplicate", "E"], ["valid-anagram", "Valid Anagram", "E"],
+    ["valid-palindrome", "Valid Palindrome", "E"], ["valid-parentheses", "Valid Parentheses", "E"],
+    ["best-time-to-buy-and-sell-stock", "Best Time to Buy and Sell Stock", "E"], ["binary-search", "Binary Search", "E"],
+    ["reverse-linked-list", "Reverse Linked List", "E"], ["maximum-depth-of-binary-tree", "Maximum Depth of Binary Tree", "E"],
+    ["climbing-stairs", "Climbing Stairs", "E"],
+    ["group-anagrams", "Group Anagrams", "M"], ["top-k-frequent-elements", "Top K Frequent Elements", "M"],
+    ["product-of-array-except-self", "Product of Array Except Self", "M"],
+    ["longest-substring-without-repeating-characters", "Longest Substring Without Repeating Characters", "M"],
+    ["container-with-most-water", "Container With Most Water", "M"], ["subarray-sum-equals-k", "Subarray Sum Equals K", "M"],
+    ["search-in-rotated-sorted-array", "Search in Rotated Sorted Array", "M"], ["koko-eating-bananas", "Koko Eating Bananas", "M"],
+    ["daily-temperatures", "Daily Temperatures", "M"], ["number-of-islands", "Number of Islands", "M"],
+    ["rotting-oranges", "Rotting Oranges", "M"], ["merge-intervals", "Merge Intervals", "M"],
+    ["coin-change", "Coin Change", "M"], ["house-robber", "House Robber", "M"],
+    ["kth-largest-element-in-an-array", "Kth Largest Element in an Array", "M"], ["course-schedule", "Course Schedule", "M"],
+    ["majority-element", "Majority Element", "E"], ["move-zeroes", "Move Zeroes", "E"], ["merge-two-sorted-lists", "Merge Two Sorted Lists", "E"],
+    ["two-sum-ii-input-array-is-sorted", "Two Sum II - Input Array Is Sorted", "M"], ["longest-consecutive-sequence", "Longest Consecutive Sequence", "M"],
+    ["minimum-size-subarray-sum", "Minimum Size Subarray Sum", "M"], ["find-minimum-in-rotated-sorted-array", "Find Minimum in Rotated Sorted Array", "M"],
+    ["max-area-of-island", "Max Area of Island", "M"]
+  ].forEach(function (r) { PROBS[r[0]] = { slug: r[0], title: r[1], diff: r[2] }; });
+  var SPARE = ["majority-element", "move-zeroes", "merge-two-sorted-lists", "two-sum-ii-input-array-is-sorted",
+               "longest-consecutive-sequence", "minimum-size-subarray-sum", "find-minimum-in-rotated-sorted-array", "max-area-of-island"];
+  var DIFF = { E: "Easy", M: "Medium", H: "Hard" };
+
+  // ---- the plan ----
+  var DAYS = [
+    { date: "2026-11-27", label: "Fri 27 Nov", title: "Language, part 1", hours: "about 4 h",
+      items: [["sec", 1], ["sec", 2], ["sec", 3], ["sec", 4], ["prob", "two-sum"], ["prob", "contains-duplicate"], ["prob", "valid-anagram"], ["prob", "valid-palindrome"]] },
+    { date: "2026-11-28", label: "Sat 28 Nov", title: "Language, part 2", hours: "about 5 h",
+      items: [["sec", 5], ["sec", 6], ["sec", 7], ["sec", 8], ["prob", "valid-parentheses"], ["prob", "best-time-to-buy-and-sell-stock"], ["prob", "binary-search"], ["prob", "reverse-linked-list"], ["prob", "maximum-depth-of-binary-tree"], ["prob", "climbing-stairs"]] },
+    { date: "2026-11-29", label: "Sun 29 Nov", title: "Patterns, part 1", hours: "about 5 h",
+      items: [["task", "tpl1", "Write the hash map, two pointers, sliding window and prefix sum templates from memory (section 9)"], ["prob", "group-anagrams"], ["prob", "top-k-frequent-elements"], ["prob", "product-of-array-except-self"], ["prob", "longest-substring-without-repeating-characters"], ["prob", "container-with-most-water"], ["prob", "subarray-sum-equals-k"]] },
+    { date: "2026-11-30", label: "Mon 30 Nov", title: "Patterns, part 2 and Q3", hours: "about 4–5 h",
+      items: [["task", "tpl2", "Write the binary search, stack, intervals and BFS/DFS templates from memory (section 9)"], ["sec", 9], ["prob", "search-in-rotated-sorted-array"], ["prob", "koko-eating-bananas"], ["prob", "daily-temperatures"], ["prob", "number-of-islands"], ["prob", "rotting-oranges"], ["prob", "merge-intervals"], ["sec", 10], ["task", "q3x3", "Review 3 buggy snippets (ask in your study Q&A chat): what's wrong → an input that breaks it → the fix"]] },
+    { date: "2026-12-01", label: "Tue 1 Dec", title: "Mock test", hours: "about 4–5 h",
+      items: [["prob", "coin-change"], ["prob", "house-robber"], ["prob", "kth-largest-element-in-an-array"], ["prob", "course-schedule"], ["task", "mock", "Full timed mock: 2 unseen Mediums + 1 code review in 2.5 hours, no help (ask in your study Q&A chat)"], ["task", "mockrev", "Go over the mock: what slowed you down, what you missed"], ["sec", 11], ["task", "sleep", "Stop early and get a proper night's sleep"]] },
+    { date: "2026-12-02", label: "Wed 2 Dec", title: "OA day", hours: "30 min warm-up", oa: true,
+      items: [["task", "warm", "Reread the test-day sheet at the bottom of this page"], ["task", "easy1", "Solve one Easy problem you've already done"], ["task", "oa", "Take the OA"]] }
+  ];
+  var PLAN_PROBS = [];
+  DAYS.forEach(function (d) { d.items.forEach(function (it) { if (it[0] === "prob") PLAN_PROBS.push(it[1]); }); });
+
+  // ---- state ----
+  var KEY = "pyprep-v2";
+  function blank() { return { sections: {}, quiz: {}, probs: {}, plan: {} }; }
+  function norm(s) {
+    var b = blank();
+    for (var k in s) if (s[k] && typeof s[k] === "object") b[k] = Object.assign({}, s[k]);
+    return b;
+  }
+  function readLocal() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s) return norm(s);
+      var old = JSON.parse(localStorage.getItem("pyprep-done") || "null");
+      if (old) { var b = blank(); b.sections = old; return b; }
+    } catch (e) {}
+    // Progress copied from the claude.ai version on 1 Dec, used the first time this file is opened.
+    return norm({ sections: { basics: true }, quiz: { "basics:0": "y", "basics:1": "y", "basics:2": "y", "basics:3": "n", "basics:4": "n", "basics:5": "y", "basics:6": "y", "basics:7": "y", "basics:8": "y", "basics:9": "y", "lists:0": "y", "lists:1": "y", "lists:2": "y", "lists:3": "y", "lists:4": "y" }, probs: {}, plan: {} });
+  }
+  function hasAny(s) { for (var k in s) for (var j in s[k]) if (s[k][j]) return true; return false; }
+  var state = readLocal();
+
+  // ---- saving: browser always, plus your account when available ----
+  var syncEl = document.getElementById("sync");
+  function setSync(t) { syncEl.textContent = t; }
+  var ref = null, writeChain = Promise.resolve(), saveTimer = null;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (!ref) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      var body = JSON.parse(JSON.stringify(state));
+      setSync("Saving…");
+      writeChain = writeChain.then(function () { return ref.set(body); }).then(
+        function () { setSync("Progress saved to your account"); },
+        function () { setSync("Couldn't reach your account. Progress saved in this browser."); });
+    }, 600);
+  }
+  function merge(server, local) {
+    var m = norm(server);
+    for (var k in local) {
+      if (!m[k]) m[k] = {};
+      if (k === "quiz") { for (var q in local.quiz) if (!(q in m.quiz)) m.quiz[q] = local.quiz[q]; }
+      else for (var id in local[k]) if (local[k][id] && !(id in m[k])) m[k][id] = true;
+    }
+    return m;
+  }
+  setSync("Progress saved in this browser");
+  (async function connect() {
+    if (!window.claude || !window.claude.use) return;
+    try {
+      var db = await window.claude.use("db");
+      var user = await window.claude.use("user");
+      if (!db || !user) return;
+      var uid = await user.id();
+      if (!uid) return;
+      var r = db.doc("progress/" + uid);
+      var timer = setTimeout(function () { setSync("Can't reach your account yet. Saving in this browser."); }, 10000);
+      var snap = await r.get();
+      clearTimeout(timer);
+      ref = r;
+      var before = snap.exists ? JSON.stringify(norm(snap.data())) : null;
+      if (snap.exists) state = merge(snap.data(), state);
+      render();
+      if ((before === null && hasAny(state)) || (before !== null && before !== JSON.stringify(state))) save();
+      else setSync("Progress saved to your account");
+    } catch (e) {
+      setSync("Progress saved in this browser");
+    }
+  })();
+
+  // ---- helpers ----
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function secDone(n) { var s = BYNUM[n]; return !!(s && state.sections[s.id]); }
+  function scrollToEl(el) { el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function itemDone(it) {
+    if (it[0] === "sec") return secDone(it[1]);
+    if (it[0] === "prob") return !!state.probs[it[1]];
+    return !!state.plan[it[1]];
+  }
+  function dayStats(d) { return { done: d.items.filter(itemDone).length, total: d.items.length }; }
+  function todayDay() { var t = ymd(new Date()); return DAYS.filter(function (d) { return d.date === t; })[0] || null; }
+  function overall() {
+    return {
+      secs: STUDY.filter(function (s) { return state.sections[s.id]; }).length,
+      probs: PLAN_PROBS.filter(function (p) { return state.probs[p]; }).length
+    };
+  }
+
+  // ---- countdown rendering ----
+  function probItem(slug, cls) {
+    var p = PROBS[slug], done = !!state.probs[slug];
+    return '<li' + (done ? ' class="done"' : "") + '><input type="checkbox" class="dchk" id="' + cls + '-' + slug + '" data-slug="' + slug + '"' + (done ? " checked" : "") + ' aria-label="Solved: ' + esc(p.title) + '">' +
+      '<a href="https://leetcode.com/problems/' + slug + '/" target="_blank" rel="noopener">' + esc(p.title) + '</a><span class="diff d-' + p.diff + '">' + DIFF[p.diff] + '</span></li>';
+  }
+  function itemHtml(it) {
+    var done = itemDone(it);
+    if (it[0] === "sec") {
+      var s = BYNUM[it[1]];
+      return '<li' + (done ? ' class="done"' : "") + '><span class="secmark" aria-hidden="true">' + (done ? "✓" : "") + '</span>' +
+        '<a href="#' + s.id + '">Section ' + it[1] + ': ' + esc(s.dataset.title) + '</a><span class="hint">' + (done ? "quiz passed" : "pass the quiz") + '</span></li>';
+    }
+    if (it[0] === "prob") return probItem(it[1], "dp");
+    return '<li' + (done ? ' class="done"' : "") + '><input type="checkbox" class="plchk" id="pl-' + it[1] + '" data-id="' + it[1] + '"' + (done ? " checked" : "") + '>' +
+      '<label for="pl-' + it[1] + '">' + esc(it[2]) + '</label></li>';
+  }
+  function renderCountdown() {
+    var now = new Date(), t = ymd(now);
+    var left = Math.round((Date.UTC(2026, 11, 2) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    document.getElementById("cd-big").innerHTML = left > 1 ? "<b>" + left + "</b><span>days to the OA</span>" :
+      left === 1 ? "<b>1</b><span>day to the OA</span>" : left === 0 ? "<b>Today</b><span>is OA day. Good luck!</span>" : "<b>Done</b><span>OA finished</span>";
+    // Today and later days come first; past days fold into "Earlier days" so the screen shows what matters now.
+    var current = DAYS.filter(function (d) { return d.date >= t; });
+    var past = DAYS.filter(function (d) { return d.date < t; });
+    if (!current.length) { current = DAYS; past = []; }
+    var pastLeft = past.reduce(function (n, d) { var st = dayStats(d); return n + st.total - st.done; }, 0);
+    var earlier = document.getElementById("earlier");
+    if (!earlier) {
+      earlier = document.createElement("details");
+      earlier.id = "earlier";
+      earlier.className = "earlier";
+      document.getElementById("days").after(earlier);
+    }
+    earlier.hidden = !past.length;
+    var wasOpen = earlier.open;
+    earlier.innerHTML = '<summary>Earlier days <span class="tcount">' + past.length + ' days · ' + pastLeft + ' items not ticked</span></summary>' +
+      '<p class="why">Only go back to these if you have spare time. Today\'s plan comes first.</p><div class="days">' + past.map(dayHtml).join("") + '</div>';
+    earlier.open = wasOpen;
+    document.getElementById("days").innerHTML = current.map(dayHtml).join("");
+    function dayHtml(d) {
+      var st = dayStats(d), complete = st.done === st.total;
+      var chip = complete ? '<span class="chip done">Done</span>' : d.date === t ? '<span class="chip now">Today</span>' :
+        d.date < t ? '<span class="chip later">' + (st.total - st.done) + ' left</span>' : '<span class="chip later">Upcoming</span>';
+      var tips = d.oa ? '<ul class="oa-tips"><li>Read the constraints first and pick a target complexity.</li><li>Submit a correct brute force, then optimise.</li><li>Run the sample input before every submission.</li><li>Add a complexity comment to your code.</li><li>Leave about 30 minutes for Q3.</li><li>Stay in the test window: more than 4 tab-switches ends the test.</li></ul>' : "";
+      return '<div class="day' + (d.date === t ? " today" : "") + (complete ? " complete" : "") + (d.oa ? " oa" : "") + '">' +
+        '<div class="day-top"><span class="day-date">' + d.label + '</span>' + chip + '</div>' +
+        '<h3>' + esc(d.title) + '</h3><div class="day-meta">' + d.hours + ' · ' + st.done + ' of ' + st.total + ' done</div>' +
+        '<div class="bar"><i style="width:' + Math.round(100 * st.done / st.total) + '%"></i></div>' +
+        '<ul class="ditems">' + d.items.map(itemHtml).join("") + '</ul>' + tips + '</div>';
+    }
+    var spareDone = SPARE.filter(function (s) { return state.probs[s]; }).length;
+    document.getElementById("spare").innerHTML = '<h3>Spare time <span class="tcount">' + spareDone + ' / ' + SPARE.length + '</span></h3>' +
+      '<p class="why">Only if you finish a day early. Same patterns, different twist.</p><ul class="ditems spare-list">' + SPARE.map(function (s) { return probItem(s, "sp"); }).join("") + '</ul>';
+  }
+
+  // ---- quizzes: self-graded, pass mark 75% ----
+  function quizStats(sec) {
+    var items = sec.querySelectorAll(".quiz details");
+    var total = items.length, ans = 0, right = 0;
+    items.forEach(function (d) { var v = state.quiz[d.dataset.key]; if (v) { ans++; if (v === "y") right++; } });
+    return { total: total, ans: ans, right: right, pass: Math.ceil(total * 0.75) };
+  }
+  STUDY.forEach(function (sec) {
+    var quiz = sec.querySelector(".quiz");
+    if (!quiz) return;
+    var bar = document.createElement("div");
+    bar.className = "qscore";
+    bar.setAttribute("aria-live", "polite");
+    quiz.parentNode.insertBefore(bar, quiz);
+    sec._qbar = bar;
+    var items = quiz.querySelectorAll("details");
+    items.forEach(function (d, i) {
+      d.dataset.key = sec.id + ":" + i;
+      var g = document.createElement("div");
+      g.className = "grade";
+      g.innerHTML = '<span>How did you do?</span><button type="button" data-v="y" aria-pressed="false">I got it right</button><button type="button" data-v="n" aria-pressed="false">I got it wrong</button>';
+      d.querySelector(".ans").appendChild(g);
+      g.addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        state.quiz[d.dataset.key] = b.dataset.v;
+        save();
+        var q = quizStats(sec);
+        if (q.ans === q.total && q.right >= q.pass && !state.sections[sec.id]) {
+          state.sections[sec.id] = true;
+          save();
+          render();
+          showCheckpoint(sec);
+        } else render();
+      });
+    });
+    bar.addEventListener("click", function (e) {
+      if (!e.target.closest(".qreset")) return;
+      items.forEach(function (d) { delete state.quiz[d.dataset.key]; d.open = false; });
+      save();
+      render();
+    });
+  });
+  function renderQuiz(sec) {
+    var bar = sec._qbar;
+    if (!bar) return;
+    var q = quizStats(sec);
+    sec.querySelectorAll(".quiz details").forEach(function (d) {
+      var v = state.quiz[d.dataset.key];
+      d.classList.toggle("q-right", v === "y");
+      d.classList.toggle("q-wrong", v === "n");
+      d.querySelectorAll(".grade button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
+    });
+    var msg, cls = "";
+    if (q.ans < q.total) msg = q.ans + " of " + q.total + " marked · " + q.right + " right · pass mark " + q.pass + " of " + q.total;
+    else if (q.right >= q.pass) { msg = "Passed: " + q.right + " of " + q.total + " right"; cls = "pass"; }
+    else { msg = q.right + " of " + q.total + " right. The pass mark is " + q.pass + ". Reread the topics you missed, then reset and try again."; cls = "fail"; }
+    bar.className = "qscore " + cls;
+    bar.innerHTML = '<div class="qbar"><i style="width:' + Math.round(100 * q.ans / q.total) + '%"></i></div><span class="qmsg">' + msg + '</span>' +
+      (q.ans ? '<button type="button" class="qreset">Reset quiz</button>' : "");
+  }
+
+  // ---- table of contents ----
+  var toc = document.getElementById("toc");
+  function tocLink(href, n, title, extra) {
+    var li = document.createElement("li");
+    li.innerHTML = '<a href="#' + href + '"' + extra + '><span class="n">' + n + '</span><span class="t">' + esc(title) + '</span></a>';
+    toc.appendChild(li);
+  }
+  tocLink("countdown", "◷", "Countdown to 2 Dec", ' class="rm" style="margin:0 0 6px"');
+  STUDY.forEach(function (sec, i) {
+    tocLink(sec.id, i + 1, sec.dataset.title, ' id="toc-' + sec.id + '"');
+    var box = sec.querySelector('.sec-head input[type="checkbox"]');
+    box.addEventListener("change", function () {
+      state.sections[sec.id] = box.checked;
+      save();
+      render();
+      if (box.checked) showCheckpoint(sec);
+    });
+  });
+  tocLink("cheatsheet", "★", "Test-day sheet", ' class="rm"');
+
+  function render() {
+    var n = 0;
+    STUDY.forEach(function (sec) {
+      var on = !!state.sections[sec.id];
+      if (on) n++;
+      document.getElementById("toc-" + sec.id).classList.toggle("done", on);
+      sec.querySelector('.sec-head input[type="checkbox"]').checked = on;
+      renderQuiz(sec);
+    });
+    document.getElementById("prog").textContent = n + " of " + STUDY.length + " sections done";
+    document.getElementById("barfill").style.width = (100 * n / STUDY.length) + "%";
+    var active = document.activeElement && document.activeElement.id;
+    renderCountdown();
+    if (active && /^(dp|sp|pl)-/.test(active)) { var el = document.getElementById(active); if (el) el.focus(); }
+  }
+
+  COUNTDOWN.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.classList.contains("dchk")) { state.probs[t.dataset.slug] = t.checked; save(); render(); }
+    else if (t.classList.contains("plchk")) { state.plan[t.dataset.id] = t.checked; save(); render(); }
+  });
+
+  // ---- checkpoint dialog ----
+  var overlay = document.getElementById("cp");
+  var lastFocus = null, nextAction = null;
+  function closeCheckpoint() {
+    overlay.hidden = true;
+    document.body.classList.remove("modal-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function statBox(label, done, total) {
+    return '<li class="step' + (done >= total ? " done" : "") + '"><div class="step-name">' + label + '</div><div class="bar"><i style="width:' + Math.round(100 * done / total) + '%"></i></div><div class="step-count">' + done + ' / ' + total + '</div></li>';
+  }
+  function showCheckpoint(sec) {
+    var n = NUM[sec.id], o = overall(), td = todayDay();
+    document.getElementById("cp-title").textContent = "Section " + n + " done: " + sec.dataset.title;
+    var boxes = statBox("Sections", o.secs, STUDY.length) + statBox("Plan problems", o.probs, PLAN_PROBS.length);
+    if (td) { var ds = dayStats(td); boxes = statBox("Today (" + td.label + ")", ds.done, ds.total) + boxes; }
+    document.getElementById("cp-steps").innerHTML = '<ol class="steps compact">' + boxes + '</ol>';
+    var left = STUDY.length - o.secs, msg, body;
+    if (td) {
+      var todays = td.items.filter(function (it) { return !itemDone(it); });
+      if (!todays.length) { msg = "That's everything on today's plan"; body = "Nice work. Rest, or try a spare-time problem from the countdown."; }
+      else {
+        msg = todays.length + (todays.length === 1 ? " thing" : " things") + " left on today's plan";
+        body = "Next up: " + todays.slice(0, 3).map(function (it) {
+          return it[0] === "sec" ? "section " + it[1] : it[0] === "prob" ? PROBS[it[1]].title : it[2].split(" (")[0];
+        }).join(", ") + (todays.length > 3 ? ", …" : "") + ".";
+      }
+    } else {
+      msg = left ? left + (left === 1 ? " section" : " sections") + " to go" : "All sections done";
+      body = left ? "Keep going in order." : "Reread the test-day sheet and work through the problems.";
+    }
+    document.getElementById("cp-vt").textContent = msg;
+    document.getElementById("cp-vb").textContent = body;
+    var idx = STUDY.indexOf(sec), nextSec = null;
+    for (var i = idx + 1; i < STUDY.length; i++) if (!state.sections[STUDY[i].id]) { nextSec = STUDY[i]; break; }
+    if (!nextSec) for (var j = 0; j < idx; j++) if (!state.sections[STUDY[j].id]) { nextSec = STUDY[j]; break; }
+    var nextBtn = document.getElementById("cp-next");
+    if (nextSec) {
+      nextBtn.textContent = "Continue to section " + NUM[nextSec.id] + ": " + nextSec.dataset.title;
+      nextAction = function () { scrollToEl(nextSec); };
+    } else {
+      nextBtn.textContent = "Open the test-day sheet";
+      nextAction = function () { scrollToEl(SHEET); };
+    }
+    lastFocus = document.activeElement;
+    overlay.hidden = false;
+    document.body.classList.add("modal-open");
+    nextBtn.focus();
+  }
+  document.getElementById("cp-next").addEventListener("click", function () { closeCheckpoint(); if (nextAction) nextAction(); });
+  document.getElementById("cp-map").addEventListener("click", function () { closeCheckpoint(); scrollToEl(COUNTDOWN); });
+  overlay.querySelector(".cp-x").addEventListener("click", closeCheckpoint);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeCheckpoint(); });
+  document.addEventListener("keydown", function (e) {
+    if (overlay.hidden) return;
+    if (e.key === "Escape") { closeCheckpoint(); return; }
+    if (e.key === "Tab") {
+      var f = overlay.querySelectorAll("a[href], button");
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  render();
+
+  // ---- highlight the section on screen in the sidebar ----
+  (function () {
+    var links = {}, current = null;
+    toc.querySelectorAll("a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        if (current) current.removeAttribute("aria-current");
+        current = links[e.target.id] || null;
+        if (current) {
+          current.setAttribute("aria-current", "true");
+          // On phones the section list scrolls sideways: keep the current chip in view.
+          if (toc.scrollWidth > toc.clientWidth) toc.scrollTo({ left: current.offsetLeft - toc.clientWidth / 2 + current.offsetWidth / 2, behavior: "auto" });
+        }
+      });
+    }, { rootMargin: "0px 0px -70% 0px" });
+    document.querySelectorAll("main section[id]").forEach(function (s) { obs.observe(s); });
+  })();
+})();
+</script>
+</html>
