@@ -1580,6 +1580,28 @@ import math</pre>
 &gt;&gt;&gt; fib(80)                    # instant; without the cache this would take years
 <span class="out">23416728348467685</span></pre>
       </div>
+
+      <div class="sub">
+        <h3>6.8 itertools and string constants</h3>
+        <p>Use these when a question says "every pair", "every order", or "running total".</p>
+<pre>&gt;&gt;&gt; from itertools import combinations, permutations, product, accumulate
+&gt;&gt;&gt; list(combinations([1, 2, 3], 2))   # every pair, order doesn't matter
+<span class="out">[(1, 2), (1, 3), (2, 3)]</span>
+&gt;&gt;&gt; list(permutations([1, 2, 3], 2))   # every ordered pair
+<span class="out">[(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]</span>
+&gt;&gt;&gt; list(product("ab", repeat=2))      # like nested loops
+<span class="out">[('a', 'a'), ('a', 'b'), ('b', 'a'), ('b', 'b')]</span>
+&gt;&gt;&gt; list(accumulate([3, 1, 4]))        # running totals (prefix sums)
+<span class="out">[3, 4, 8]</span>
+&gt;&gt;&gt; [0] + list(accumulate([3, 1, 4]))  # with a 0 in front: sum of a[i:j] is p[j] - p[i]
+<span class="out">[0, 3, 4, 8]</span>
+&gt;&gt;&gt; import string
+&gt;&gt;&gt; string.ascii_lowercase
+<span class="out">'abcdefghijklmnopqrstuvwxyz'</span>
+&gt;&gt;&gt; string.digits
+<span class="out">'0123456789'</span></pre>
+        <p>combinations and permutations grow very fast, so only use them when n is small (about 20 or less).</p>
+      </div>
           <h3>Check yourself: section 6</h3>
       <p>Answer each one before opening it, then mark yourself. Pass mark: 4 of 5. Passing marks the section done.</p>
       <div class="quiz">
@@ -1609,7 +1631,45 @@ print(bisect_left(a, 2), bisect_right(a, 2))</pre><div class="ans"><b>1 4</b>. T
       <div class="sec-head"><div><h2>7. Reading input, and classes</h2><p class="why">Mettl questions may give you a function to fill in, or ask you to read stdin yourself. Read the template before writing anything.</p></div><label class="check"><input type="checkbox" id="c-io"> Mark done</label></div>
 
       <div class="sub">
-        <h3>7.1 Turning a line of input into values</h3>
+        <h3>7.1 The Mettl class template (cls)</h3>
+        <p>In the mock, Mettl gave a class with the method already written, using <code>cls</code> where LeetCode uses <code>self</code>. You fill in the body and <code>return</code> the answer. You call it on the class itself, without making an object first.</p>
+<pre>&gt;&gt;&gt; from typing import List
+&gt;&gt;&gt; class Solution:
+...     @classmethod
+...     def twoSum(cls, nums: List[int], target: int) -&gt; List[int]:
+...         seen = {}
+...         for i, x in enumerate(nums):
+...             if target - x in seen:
+...                 return [seen[target - x], i]
+...             seen[x] = i
+...         return []
+...
+&gt;&gt;&gt; Solution.twoSum([2, 7, 11, 15], 9)   # how to test it yourself
+<span class="out">[0, 1]</span></pre>
+        <p><b>Watch out for these:</b></p>
+        <ul>
+          <li><b>Keep the template's imports.</b> <code>List[int]</code> needs <code>from typing import List</code>. If you delete that line you get a NameError before your code even runs.</li>
+          <li><b>Calling your own extra method</b> needs <code>cls.</code> in front, like <code>cls.helper(x)</code>. Writing just <code>helper(x)</code> gives a NameError. A function defined <i>inside</i> the method doesn't need <code>cls</code>.</li>
+          <li><b>A nested helper that changes an outer number</b> (like <code>count += 1</code>) needs <code>nonlocal count</code>, see 5.6. Changing a list or set (<code>seen.add(x)</code>) doesn't need it.</li>
+          <li><b>Don't keep answers on <code>cls</code>.</b> Mettl may call your method once for each test case, and anything stored on the class carries over to the next call:</li>
+        </ul>
+<pre>&gt;&gt;&gt; class Bad:
+...     total = 0
+...     @classmethod
+...     def add(cls, nums):
+...         for x in nums:
+...             cls.total += x
+...         return cls.total
+...
+&gt;&gt;&gt; Bad.add([1, 2])
+<span class="out">3</span>
+&gt;&gt;&gt; Bad.add([1, 2])        # the second test starts from 3, not 0
+<span class="out">6</span></pre>
+        <p>Fix: use a local variable (<code>total = 0</code> inside the method). Two more: check every path ends with <code>return</code>, because a missing one returns <code>None</code>. And deep recursion (DFS on a 1000×1000 grid) can hit Python's limit of about 1000 calls, so add <code>sys.setrecursionlimit(10**6)</code> or use BFS.</p>
+      </div>
+
+      <div class="sub">
+        <h3>7.2 Turning a line of input into values</h3>
         <p><code>input()</code> returns one line as a string. Here the strings stand in for what <code>input()</code> would give you, so you can see each step.</p>
 <pre>&gt;&gt;&gt; line = "10 20 30"          # pretend input() returned this
 &gt;&gt;&gt; line.split()
@@ -1632,7 +1692,7 @@ print(bisect_left(a, 2), bisect_right(a, 2))</pre><div class="ans"><b>1 4</b>. T
       </div>
 
       <div class="sub">
-        <h3>7.2 A complete program</h3>
+        <h3>7.3 A complete program</h3>
         <p>Problem: the first line has n, the second has n numbers. Print their sum and their maximum.</p>
         <div class="grid2">
           <div><p class="iolabel">Input</p>
@@ -1656,7 +1716,7 @@ print(max(arr))</pre>
       </div>
 
       <div class="sub">
-        <h3>7.3 Printing results</h3>
+        <h3>7.4 Printing results</h3>
 <pre>&gt;&gt;&gt; arr = [1, 2, 3]
 &gt;&gt;&gt; print(arr)                 # Python list format
 <span class="out">[1, 2, 3]</span>
@@ -1674,7 +1734,7 @@ print(max(arr))</pre>
       </div>
 
       <div class="sub">
-        <h3>7.4 Linked lists</h3>
+        <h3>7.5 Linked lists</h3>
 <pre>&gt;&gt;&gt; class ListNode:
 ...     def __init__(self, val=0, next=None):
 ...         self.val, self.next = val, next
@@ -1703,7 +1763,7 @@ print(max(arr))</pre>
       </div>
 
       <div class="sub">
-        <h3>7.5 Binary trees</h3>
+        <h3>7.6 Binary trees</h3>
 <pre>&gt;&gt;&gt; class TreeNode:
 ...     def __init__(self, val, left=None, right=None):
 ...         self.val, self.left, self.right = val, left, right
@@ -2600,7 +2660,9 @@ print(nums)</pre>
 import heapq
 from bisect import bisect_left, bisect_right
 from functools import lru_cache
-import math, sys</pre>
+from itertools import combinations, permutations, accumulate
+from typing import List           # if the template uses List[int]
+import math, sys, string</pre>
           <h3>The Mettl function format</h3>
           <p>The function is given, LeetCode-style, with <code>cls</code> instead of <code>self</code>. Keep the signature exactly as it is, and <code>return</code> the answer (don't print it).</p>
 <pre># imports go above the class
@@ -2613,6 +2675,7 @@ class Solution:
         def helper(i):
             ...
         return answer</pre>
+          <p>Call your own extra method as <code>cls.helper(x)</code>. Keep answers in local variables, never on <code>cls</code>, because that carries over between test cases. Test it with <code>print(Solution.solve([1, 2, 3]))</code>.</p>
           <p><b>Runs are free; submissions are limited to 10.</b> Before each submit, run the sample, an empty or smallest input, and one awkward case.</p>
         </div>
         <div>
