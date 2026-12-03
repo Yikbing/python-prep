@@ -148,6 +148,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <li class="nav-group">Code review (Q3)</li>
       <li><a href="#bugs-to-check-first">Bugs to check first</a></li>
       <li><a href="#code-review-checklist">Code review checklist</a></li>
+      <li><a href="#bug-patterns-with-fixes">Bug patterns with fixes</a></li>
       <li class="nav-group">Quick reference</li>
       <li><a href="#lists-common-calls">Lists</a></li>
       <li><a href="#strings-common-calls">Strings</a></li>
@@ -159,7 +160,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <main>
   <header>
     <h1>Python Drill Log</h1>
-    <p class="sub">Only syntax and what to call. Updated after each lesson. Last updated: 1 Dec 2026.</p>
+    <p class="sub">Only syntax and what to call. Updated after each lesson. Last updated: 3 Dec 2026.</p>
   </header>
 
   <h2 class="group" id="g-start-here">Start here</h2>
@@ -177,6 +178,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="prog-item todo"><div class="prog-top"><b>Recursion / backtracking</b><span class="chip todo">Not started</span></div><span class="prog-note">lru_cache</span></div>
       <div class="prog-item skip"><div class="prog-top"><b>Input and printing</b><span class="chip skip">Skipped</span></div><span class="prog-note">skipped, not needed for function-style questions</span></div>
       <div class="prog-item part"><div class="prog-top"><b>Lists, strings, built-ins</b><span class="chip part">In progress</span></div><span class="prog-note">sort, lambda, slicing, strings, min/max done. Input and printing left</span></div>
+      <div class="prog-item part"><div class="prog-top"><b>Code review practice</b><span class="chip part">In progress</span></div><span class="prog-note">17 reviews done. See "Bug patterns with fixes"</span></div>
     </div>
   </section>
 
@@ -594,7 +596,7 @@ sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
 
   <section class="card" id="code-review-checklist">
     <div class="head"><h2>Code review checklist</h2><span class="pill todo">For the review question</span></div>
-    <p class="sub">Ask these six for every function. Then run it in your head with an empty list, one item, and two items. That finds most bugs.</p>
+    <p class="sub">Ask these nine for every function. Then run it in your head with an empty list, one item, and two items. That finds most bugs.</p>
     <div class="tw"><table class="c2">
       <tr><th>Ask</th><th>Example bug</th></tr>
       <tr><td>1. Empty or too short input?</td><td><code>total / len(nums)</code> divides by zero. <code>nums[-2]</code> crashes on one item.</td></tr>
@@ -603,6 +605,9 @@ sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
       <tr><td>4. Off by one?</td><td><code>range(1, ...)</code>, <code>nums[i + 1]</code>, <code>&lt;</code> vs <code>&lt;=</code>, <code>-1</code></td></tr>
       <tr><td>5. Is the return in the right place?</td><td><code>else: return -1</code> inside the loop answers after one item</td></tr>
       <tr><td>6. Is every variable the right one?</td><td><code>r + dc</code>, <code>d</code> used as <code>c</code></td></tr>
+      <tr><td>7. What happens to the leftovers when a loop stops?</td><td><code>while i &lt; len(a) and j &lt; len(b)</code> leaves items in one list</td></tr>
+      <tr><td>8. Is something shared that should be separate?</td><td><code>scores=[]</code> as a default, <code>a = b = []</code>, <code>grid[:]</code> of a nested list</td></tr>
+      <tr><td>9. Is it slow, or does <code>if x:</code> hide a valid 0?</td><td><code>n in some_list</code> inside a loop. <code>if idx:</code> when index 0 is valid.</td></tr>
     </table></div>
     <div class="tw"><table class="c2">
       <tr><th>range call</th><th>Items</th></tr>
@@ -612,6 +617,48 @@ sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
       <tr><td><code>range(len(nums) - 1)</code></td><td>0 to the second to last index, for when you read <code>nums[i + 1]</code></td></tr>
     </table></div>
     <p class="note">A <code>for</code> over an empty range or list does nothing and does not crash. The crash comes from the code after it, like <code>/ len(nums)</code> or <code>nums.pop()</code>.</p>
+  </section>
+
+  <section class="card" id="bug-patterns-with-fixes">
+    <div class="head"><h2>Bug patterns with fixes</h2><span class="pill todo">For the review question</span></div>
+    <p class="sub">Each of these ran without crashing on simple inputs. Find them by trying the odd inputs: duplicates, empty, one item, two items.</p>
+    <div class="tw"><table class="c2">
+      <tr><th>Bug</th><th>Fix</th></tr>
+      <tr><td>Counting pairs with <code>seen[n] = 1</code>. A flag forgets how many copies exist, so <code>[1, 1, 1]</code> with target 2 gives 2, not 3.</td><td>Store counts: <code>count += seen.get(target - n, 0)</code>, then <code>seen[n] = seen.get(n, 0) + 1</code>.</td></tr>
+      <tr><td>Merge loop <code>while i &lt; len(a) and j &lt; len(b)</code> drops the leftover items of the longer list.</td><td>After the loop: <code>result.extend(a[i:])</code> and <code>result.extend(b[j:])</code>.</td></tr>
+      <tr><td>Counter starts at <code>counts[word] = 0</code> on the first sighting, so every count is one short.</td><td><code>counts[word] = counts.get(word, 0) + 1</code>, no <code>if</code> needed.</td></tr>
+      <tr><td>Binary search: <code>lo = mid</code> or <code>hi = mid</code> never shrinks the range (infinite loop). <code>while lo &lt; hi</code> skips the last item.</td><td><code>hi = len(nums) - 1</code>, <code>while lo &lt;= hi</code>, <code>lo = mid + 1</code>, <code>hi = mid - 1</code>.</td></tr>
+      <tr><td><code>a = b = []</code> makes one list with two names. (<code>i = j = 0</code> is fine, numbers cannot change.)</td><td><code>a, b = [], []</code>. Same trap: <code>[[0] * n] * m</code>, use <code>[[0] * n for _ in range(m)]</code>.</td></tr>
+      <tr><td>Default argument <code>def f(x, items=[])</code>. The list is built once and shared by every call that leaves it out.</td><td><code>items=None</code>, then <code>if items is None: items = []</code> inside the function.</td></tr>
+      <tr><td>Removing from a list while looping over it. No error, but items are silently skipped.</td><td>Build a new list of what to keep, or loop over a copy <code>nums[:]</code>.</td></tr>
+      <tr><td>Removing from a dict or set while looping over it: <code>RuntimeError: dictionary changed size during iteration</code>.</td><td>Build a new dict, or loop over <code>list(d)</code>.</td></tr>
+      <tr><td><code>a is b</code> used to compare contents. Two equal lists are still two objects, so it is False.</td><td><code>a == b</code> for contents. <code>is</code> only for <code>x is None</code>.</td></tr>
+      <tr><td><code>if idx:</code> when index <code>0</code> is a valid answer. 0 is falsy, so "found at the start" looks like "not found".</td><td><code>if idx is not None:</code>. Falsy: <code>0</code>, <code>""</code>, <code>[]</code>, <code>{}</code>, <code>set()</code>, <code>None</code>, <code>False</code>.</td></tr>
+      <tr><td><code>grid[:]</code> or <code>grid.copy()</code> on a nested list. It is a shallow copy: the rows are still shared, so changing <code>h[0][0]</code> changes <code>g</code>.</td><td><code>[row[:] for row in grid]</code> or <code>copy.deepcopy(grid)</code>.</td></tr>
+      <tr><td><code>n in seen</code> where <code>seen</code> is a list, inside a loop. O(n) per check, O(n²) overall.</td><td><code>seen = set()</code> and <code>seen.add(n)</code>.</td></tr>
+    </table></div>
+<pre># Pair counting that handles duplicates
+def count_pairs(nums, target):
+    seen = {}                                # value -> how many times seen so far
+    count = 0
+    for n in nums:
+        count += seen.get(target - n, 0)     # pair with EVERY earlier match
+        seen[n] = seen.get(n, 0) + 1
+    return count
+
+# Merging two sorted lists
+def merge_sorted(a, b):
+    result = []
+    i = j = 0
+    while i &lt; len(a) and j &lt; len(b):
+        if a[i] &lt;= b[j]:
+            result.append(a[i]); i += 1
+        else:
+            result.append(b[j]); j += 1
+    result.extend(a[i:])                     # leftovers, one of these is empty
+    result.extend(b[j:])
+    return result</pre>
+    <p class="note">A copy only goes one level deep. Numbers, strings and tuples are safe to share, because they cannot change. Lists, dicts and sets inside are shared unless you copy them too.</p>
   </section>
 
   <h2 class="group" id="g-quick-reference">Quick reference</h2>
