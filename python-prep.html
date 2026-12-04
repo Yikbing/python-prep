@@ -193,6 +193,25 @@ details.tier > summary { font-family: var(--f-display); font-size: 16px; }
 .cp-list a { color: var(--accent); }
 .cp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 body.modal-open { overflow: hidden; }
+/* topic map */
+.tsum { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); }
+.tsum b { font-family: var(--f-display); font-size: 22px; color: var(--fg); margin-right: 4px; }
+h3.tier { margin: 22px 0 0; }
+.tmap { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px; }
+.tmap li { max-width: none; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 0 8px 8px 0; padding: 10px 12px; display: grid; gap: 3px; font-size: 14px; min-width: 0; }
+.tmap li.t-done { border-left-color: var(--good); }
+.tmap li.t-part { border-left-color: var(--warn); }
+.tmap li.t-new { border-left-color: var(--accent); }
+.ttop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ttop b { font-size: 14.5px; }
+.twhat { color: var(--muted); font-size: 13.5px; }
+.tmap a { color: var(--fg); }
+.tmap a:hover { color: var(--accent); }
+.tmap .diff { font-size: 11px; padding: 1px 7px; margin-left: 4px; white-space: nowrap; }
+.tchip { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.tchip.done { background: var(--good-soft); color: var(--good); }
+.tchip.part { background: var(--warn-soft); color: var(--warn); }
+.tchip.new { background: var(--accent-soft); color: var(--accent); }
 /* learning path */
 #countdown { border-top: none; margin-top: 0; padding-top: 0; }
 .cd-big { text-align: right; font-family: var(--f-display); line-height: 1.1; }
@@ -290,6 +309,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <ol id="toc"></ol>
     <noscript><ol class="noscript-toc">
       <li><a href="#countdown"><span class="t">Learning path</span></a></li>
+      <li><a href="#topics"><span class="t">Topic map</span></a></li>
       <li><a href="#basics"><span class="n">1</span><span class="t">Basics &amp; operators</span></a></li>
       <li><a href="#strings"><span class="n">2</span><span class="t">Strings</span></a></li>
       <li><a href="#lists"><span class="n">3</span><span class="t">Lists</span></a></li>
@@ -320,6 +340,81 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <div class="days" id="days"></div>
       <div id="spare" class="spare"></div>
       <div class="trap"><b>Stuck on a problem for more than 30 minutes?</b> Look at the matching template in section 9, then close it and write the solution yourself. Come back to the same problem a few days later to check it stuck.</div>
+    </section>
+
+    <!-- topic map -->
+    <section id="topics" data-title="Topic map">
+      <div class="sec-head"><div><div class="eyebrow">What's left</div><h2>Topic map</h2><p class="why">Every topic tag LeetCode uses, grouped by how often it comes up. Each has one starter problem.</p></div></div>
+      <div class="tsum"><span><b>10</b> done</span><span><b>15</b> seen, need practice</span><span><b>31</b> not tried</span></div>
+      <p>The list is limited: about 70 tags, and most problems only use the <b>Core</b> group. Still to try in Core: <b>Greedy, Backtracking, Graph</b>. After that, work down the Next step group. Database (SQL), Shell and Concurrency are also LeetCode tags but aren't about Python algorithms, so they're left out.</p>
+      <h3 class="tier">Core <span class="tcount">22 topics</span></h3>
+      <p class="why">Most interview-style problems use only these.</p>
+      <ul class="tmap">
+        <li class="t-new"><div class="ttop"><b>Greedy</b><span class="tchip new">Not tried</span></div><span class="twhat">Take the best-looking choice each step, and prove it works.</span><span class="tprob"><a href="https://leetcode.com/problems/jump-game/" target="_blank" rel="noopener">Jump Game</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Backtracking</b><span class="tchip new">Not tried</span></div><span class="twhat">Try a choice, recurse, undo it.</span><span class="tprob"><a href="https://leetcode.com/problems/subsets/" target="_blank" rel="noopener">Subsets</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Graph</b><span class="tchip new">Not tried</span></div><span class="twhat">Nodes and edges: adjacency lists, visited sets.</span><span class="tprob"><a href="https://leetcode.com/problems/clone-graph/" target="_blank" rel="noopener">Clone Graph</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Two Pointers</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Two indexes moving through the data.</span><span class="tprob"><a href="https://leetcode.com/problems/3sum/" target="_blank" rel="noopener">3Sum</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Sliding Window</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Grow right, shrink left while invalid.</span><span class="tprob"><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" target="_blank" rel="noopener">Longest Repeating Character Replacement</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Prefix Sum</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Running totals make range sums O(1).</span><span class="tprob"><a href="https://leetcode.com/problems/subarray-sum-equals-k/" target="_blank" rel="noopener">Subarray Sum Equals K</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Matrix</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">2D grids: rows, columns, neighbours.</span><span class="tprob"><a href="https://leetcode.com/problems/set-matrix-zeroes/" target="_blank" rel="noopener">Set Matrix Zeroes</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Linked List</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Nodes with .next: pointer juggling.</span><span class="tprob"><a href="https://leetcode.com/problems/linked-list-cycle/" target="_blank" rel="noopener">Linked List Cycle</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Depth-First Search</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Go deep first: recursion or a stack.</span><span class="tprob"><a href="https://leetcode.com/problems/max-area-of-island/" target="_blank" rel="noopener">Max Area of Island</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Tree / Binary Tree</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Recursion on left and right children.</span><span class="tprob"><a href="https://leetcode.com/problems/diameter-of-binary-tree/" target="_blank" rel="noopener">Diameter of Binary Tree</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Recursion</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">A function that calls itself on a smaller input.</span><span class="tprob"><a href="https://leetcode.com/problems/powx-n/" target="_blank" rel="noopener">Pow(x, n)</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Dynamic Programming</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">best[i] built from earlier answers.</span><span class="tprob"><a href="https://leetcode.com/problems/house-robber/" target="_blank" rel="noopener">House Robber</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-done"><div class="ttop"><b>Array</b><span class="tchip done">Done</span></div><span class="twhat">Index, loop, build new lists.</span><span class="tprob"><a href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank" rel="noopener">Product of Array Except Self</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-done"><div class="ttop"><b>String</b><span class="tchip done">Done</span></div><span class="twhat">Slicing, joining, character counts.</span><span class="tprob"><a href="https://leetcode.com/problems/longest-common-prefix/" target="_blank" rel="noopener">Longest Common Prefix</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-done"><div class="ttop"><b>Hash Table</b><span class="tchip done">Done</span></div><span class="twhat">dict/set for O(1) lookups and counts.</span><span class="tprob"><a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noopener">Two Sum</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-done"><div class="ttop"><b>Sorting</b><span class="tchip done">Done</span></div><span class="twhat">sorted() with a key, then scan.</span><span class="tprob"><a href="https://leetcode.com/problems/largest-number/" target="_blank" rel="noopener">Largest Number</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-done"><div class="ttop"><b>Binary Search</b><span class="tchip done">Done</span></div><span class="twhat">Halve a sorted range, or search the answer.</span><span class="tprob"><a href="https://leetcode.com/problems/search-a-2d-matrix/" target="_blank" rel="noopener">Search a 2D Matrix</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-done"><div class="ttop"><b>Stack</b><span class="tchip done">Done</span></div><span class="twhat">Last in, first out: brackets, undo.</span><span class="tprob"><a href="https://leetcode.com/problems/min-stack/" target="_blank" rel="noopener">Min Stack</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-done"><div class="ttop"><b>Queue</b><span class="tchip done">Done</span></div><span class="twhat">First in, first out: deque.</span><span class="tprob"><a href="https://leetcode.com/problems/implement-queue-using-stacks/" target="_blank" rel="noopener">Implement Queue using Stacks</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-done"><div class="ttop"><b>Breadth-First Search</b><span class="tchip done">Done</span></div><span class="twhat">Level by level with a deque.</span><span class="tprob"><a href="https://leetcode.com/problems/rotting-oranges/" target="_blank" rel="noopener">Rotting Oranges</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-done"><div class="ttop"><b>Heap (Priority Queue)</b><span class="tchip done">Done</span></div><span class="twhat">Always grab the smallest: heapq.</span><span class="tprob"><a href="https://leetcode.com/problems/k-closest-points-to-origin/" target="_blank" rel="noopener">K Closest Points to Origin</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-done"><div class="ttop"><b>Counting</b><span class="tchip done">Done</span></div><span class="twhat">Counter or a dict of counts.</span><span class="tprob"><a href="https://leetcode.com/problems/majority-element/" target="_blank" rel="noopener">Majority Element</a> <span class="diff d-E">Easy</span></span></li>
+      </ul>
+      <h3 class="tier">Next step <span class="tcount">17 topics</span></h3>
+      <p class="why">Show up regularly in Medium problems once the core is solid.</p>
+      <ul class="tmap">
+        <li class="t-new"><div class="ttop"><b>Binary Search Tree</b><span class="tchip new">Not tried</span></div><span class="twhat">Left smaller, right bigger: in-order is sorted.</span><span class="tprob"><a href="https://leetcode.com/problems/validate-binary-search-tree/" target="_blank" rel="noopener">Validate Binary Search Tree</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Trie</b><span class="tchip new">Not tried</span></div><span class="twhat">A tree of letters for prefix lookups.</span><span class="tprob"><a href="https://leetcode.com/problems/implement-trie-prefix-tree/" target="_blank" rel="noopener">Implement Trie (Prefix Tree)</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Union Find</b><span class="tchip new">Not tried</span></div><span class="twhat">Merge groups and ask &quot;same group?&quot; fast.</span><span class="tprob"><a href="https://leetcode.com/problems/number-of-provinces/" target="_blank" rel="noopener">Number of Provinces</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Shortest Path</b><span class="tchip new">Not tried</span></div><span class="twhat">Dijkstra: BFS with a heap for weighted edges.</span><span class="tprob"><a href="https://leetcode.com/problems/network-delay-time/" target="_blank" rel="noopener">Network Delay Time</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Design</b><span class="tchip new">Not tried</span></div><span class="twhat">Build a class with fast methods.</span><span class="tprob"><a href="https://leetcode.com/problems/lru-cache/" target="_blank" rel="noopener">LRU Cache</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Doubly-Linked List</b><span class="tchip new">Not tried</span></div><span class="twhat">Nodes with .prev and .next.</span><span class="tprob"><a href="https://leetcode.com/problems/design-browser-history/" target="_blank" rel="noopener">Design Browser History</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Simulation</b><span class="tchip new">Not tried</span></div><span class="twhat">Do exactly what the problem says, carefully.</span><span class="tprob"><a href="https://leetcode.com/problems/spiral-matrix/" target="_blank" rel="noopener">Spiral Matrix</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Divide and Conquer / Merge Sort</b><span class="tchip new">Not tried</span></div><span class="twhat">Split in half, solve both, combine.</span><span class="tprob"><a href="https://leetcode.com/problems/sort-an-array/" target="_blank" rel="noopener">Sort an Array</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Quickselect</b><span class="tchip new">Not tried</span></div><span class="twhat">Find the k-th smallest without a full sort.</span><span class="tprob"><a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" target="_blank" rel="noopener">Kth Largest Element in an Array</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Monotonic Queue</b><span class="tchip new">Not tried</span></div><span class="twhat">Deque kept in order: sliding window max.</span><span class="tprob"><a href="https://leetcode.com/problems/sliding-window-maximum/" target="_blank" rel="noopener">Sliding Window Maximum</a> <span class="diff d-H">Hard</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Data Stream</b><span class="tchip new">Not tried</span></div><span class="twhat">Answer queries as numbers keep arriving.</span><span class="tprob"><a href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank" rel="noopener">Find Median from Data Stream</a> <span class="diff d-H">Hard</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Monotonic Stack</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Stack kept in order: next greater element.</span><span class="tprob"><a href="https://leetcode.com/problems/daily-temperatures/" target="_blank" rel="noopener">Daily Temperatures</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Topological Sort</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Order tasks with prerequisites.</span><span class="tprob"><a href="https://leetcode.com/problems/course-schedule/" target="_blank" rel="noopener">Course Schedule</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Memoization</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Cache recursive results with @lru_cache.</span><span class="tprob"><a href="https://leetcode.com/problems/climbing-stairs/" target="_blank" rel="noopener">Climbing Stairs</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Bit Manipulation</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">&amp;, |, ^, &lt;&lt; on the bits of a number.</span><span class="tprob"><a href="https://leetcode.com/problems/single-number/" target="_blank" rel="noopener">Single Number</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Math</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Digits, modulo, gcd, overflow-free tricks.</span><span class="tprob"><a href="https://leetcode.com/problems/happy-number/" target="_blank" rel="noopener">Happy Number</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-part"><div class="ttop"><b>Line Sweep (intervals)</b><span class="tchip part">Seen, needs practice</span></div><span class="twhat">Sort by start, then sweep left to right.</span><span class="tprob"><a href="https://leetcode.com/problems/non-overlapping-intervals/" target="_blank" rel="noopener">Non-overlapping Intervals</a> <span class="diff d-M">Medium</span></span></li>
+      </ul>
+      <h3 class="tier">Advanced or rare <span class="tcount">17 topics</span></h3>
+      <p class="why">Mostly Hard problems and contests. Fine to leave until much later.</p>
+      <ul class="tmap">
+        <li class="t-new"><div class="ttop"><b>Segment Tree / Binary Indexed Tree</b><span class="tchip new">Not tried</span></div><span class="twhat">Range sums with updates in O(log n).</span><span class="tprob"><a href="https://leetcode.com/problems/range-sum-query-mutable/" target="_blank" rel="noopener">Range Sum Query - Mutable</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Ordered Set</b><span class="tchip new">Not tried</span></div><span class="twhat">A sorted container with fast insert (sortedcontainers).</span><span class="tprob"><a href="https://leetcode.com/problems/contains-duplicate-iii/" target="_blank" rel="noopener">Contains Duplicate III</a> <span class="diff d-H">Hard</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Bitmask</b><span class="tchip new">Not tried</span></div><span class="twhat">Use the bits of an int as a set of choices.</span><span class="tprob"><a href="https://leetcode.com/problems/partition-to-k-equal-sum-subsets/" target="_blank" rel="noopener">Partition to K Equal Sum Subsets</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Number Theory</b><span class="tchip new">Not tried</span></div><span class="twhat">Primes, divisors, modular arithmetic.</span><span class="tprob"><a href="https://leetcode.com/problems/count-primes/" target="_blank" rel="noopener">Count Primes</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Combinatorics</b><span class="tchip new">Not tried</span></div><span class="twhat">Counting arrangements: math.comb.</span><span class="tprob"><a href="https://leetcode.com/problems/unique-paths/" target="_blank" rel="noopener">Unique Paths</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Geometry</b><span class="tchip new">Not tried</span></div><span class="twhat">Points, slopes, areas.</span><span class="tprob"><a href="https://leetcode.com/problems/max-points-on-a-line/" target="_blank" rel="noopener">Max Points on a Line</a> <span class="diff d-H">Hard</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Game Theory</b><span class="tchip new">Not tried</span></div><span class="twhat">Two players playing perfectly.</span><span class="tprob"><a href="https://leetcode.com/problems/nim-game/" target="_blank" rel="noopener">Nim Game</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-new"><div class="ttop"><b>String Matching (KMP)</b><span class="tchip new">Not tried</span></div><span class="twhat">Find a pattern in text in O(n).</span><span class="tprob"><a href="https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/" target="_blank" rel="noopener">Find the Index of the First Occurrence in a String</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Rolling Hash / Hash Function</b><span class="tchip new">Not tried</span></div><span class="twhat">Hash substrings quickly.</span><span class="tprob"><a href="https://leetcode.com/problems/repeated-dna-sequences/" target="_blank" rel="noopener">Repeated DNA Sequences</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Minimum Spanning Tree</b><span class="tchip new">Not tried</span></div><span class="twhat">Connect all nodes at the lowest total cost.</span><span class="tprob"><a href="https://leetcode.com/problems/min-cost-to-connect-all-points/" target="_blank" rel="noopener">Min Cost to Connect All Points</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Eulerian Circuit</b><span class="tchip new">Not tried</span></div><span class="twhat">Use every edge exactly once.</span><span class="tprob"><a href="https://leetcode.com/problems/reconstruct-itinerary/" target="_blank" rel="noopener">Reconstruct Itinerary</a> <span class="diff d-H">Hard</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Strongly Connected / Biconnected</b><span class="tchip new">Not tried</span></div><span class="twhat">Tarjan&#x27;s algorithm: bridges and cycles.</span><span class="tprob"><a href="https://leetcode.com/problems/critical-connections-in-a-network/" target="_blank" rel="noopener">Critical Connections in a Network</a> <span class="diff d-H">Hard</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Bucket / Counting / Radix Sort</b><span class="tchip new">Not tried</span></div><span class="twhat">Sort by putting items into buckets.</span><span class="tprob"><a href="https://leetcode.com/problems/sort-characters-by-frequency/" target="_blank" rel="noopener">Sort Characters By Frequency</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Randomized / Sampling</b><span class="tchip new">Not tried</span></div><span class="twhat">random module, reservoir sampling.</span><span class="tprob"><a href="https://leetcode.com/problems/insert-delete-getrandom-o1/" target="_blank" rel="noopener">Insert Delete GetRandom O(1)</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Iterator</b><span class="tchip new">Not tried</span></div><span class="twhat">Classes with __next__ and has_next.</span><span class="tprob"><a href="https://leetcode.com/problems/peeking-iterator/" target="_blank" rel="noopener">Peeking Iterator</a> <span class="diff d-M">Medium</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Interactive</b><span class="tchip new">Not tried</span></div><span class="twhat">Call a provided API to find the answer.</span><span class="tprob"><a href="https://leetcode.com/problems/guess-number-higher-or-lower/" target="_blank" rel="noopener">Guess Number Higher or Lower</a> <span class="diff d-E">Easy</span></span></li>
+        <li class="t-new"><div class="ttop"><b>Brainteaser</b><span class="tchip new">Not tried</span></div><span class="twhat">A trick or pattern that makes it O(1).</span><span class="tprob"><a href="https://leetcode.com/problems/bulb-switcher/" target="_blank" rel="noopener">Bulb Switcher</a> <span class="diff d-M">Medium</span></span></li>
+      </ul>
     </section>
 
     <!-- 1 -->
@@ -2728,7 +2823,7 @@ import math, sys, string</pre>
     }).join("\n");
   });
 
-  var STUDY = Array.prototype.slice.call(document.querySelectorAll("main section:not(#countdown):not(#cheatsheet)"));
+  var STUDY = Array.prototype.slice.call(document.querySelectorAll("main section:not(#countdown):not(#topics):not(#cheatsheet)"));
   var COUNTDOWN = document.getElementById("countdown");
   var SHEET = document.getElementById("cheatsheet");
   var NUM = {}, BYNUM = {};
@@ -2991,7 +3086,8 @@ import math, sys, string</pre>
     li.innerHTML = '<a href="#' + href + '"' + extra + '><span class="n">' + n + '</span><span class="t">' + esc(title) + '</span></a>';
     toc.appendChild(li);
   }
-  tocLink("countdown", "◷", "Learning path", ' class="rm" style="margin:0 0 6px"');
+  tocLink("countdown", "◷", "Learning path", ' class="rm"');
+  tocLink("topics", "◇", "Topic map", ' class="rm" style="margin:0 0 6px"');
   STUDY.forEach(function (sec, i) {
     tocLink(sec.id, i + 1, sec.dataset.title, ' id="toc-' + sec.id + '"');
     var box = sec.querySelector('.sec-head input[type="checkbox"]');

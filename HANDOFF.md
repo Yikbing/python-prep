@@ -30,7 +30,7 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 | File | What it is |
 |---|---|
 | `index.html` | Home page linking to the two pages below. |
-| `python-prep.html` | **Study page**: a 10-stage learning path, 11 lesson sections with quizzes, and a cheat sheet. |
+| `python-prep.html` | **Study page**: a 10-stage learning path, a topic map, 11 lesson sections with quizzes, and a cheat sheet. |
 | `python-drill-log.html` | **Drill log**: pattern templates, syntax notes, code-review bug patterns, quick-reference tables, and a progress card. |
 | `check_examples.py` | Checks every `>>>` example in the study page gives the output shown. |
 | `HANDOFF.md` | This file. |
@@ -39,10 +39,11 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 
 ### Study page (`python-prep.html`)
 
-- Sections are `<section id="..." data-title="...">`: `countdown` (holds the learning path; the id is kept so saved progress and links still work), `basics`, `strings`, `lists`, `dicts`, `flow`, `stdlib`, `io`, `bigo`, `patterns`, `bugs`, `quiz`, `cheatsheet`.
+- Sections are `<section id="..." data-title="...">`: `countdown` (holds the learning path; the id is kept so saved progress and links still work), `topics` (topic map), `basics`, `strings`, `lists`, `dicts`, `flow`, `stdlib`, `io`, `bigo`, `patterns`, `bugs`, `quiz`, `cheatsheet`.
   - 6 is the standard library (6.8 is itertools/string). 9 is the pattern templates (DP includes climbing stairs, coin change and LIS). 10 is code review with worked examples.
 - Code examples are REPL sessions inside `<pre>`: lines start with `&gt;&gt;&gt; ` or `... `, and output is wrapped in `<span class="out">`. Errors use `<span class="err">`. Template code that later examples rely on goes in `<pre class="tpl">`. Escape `<`, `>`, `&` in HTML.
 - Each section ends with a "Check yourself" quiz: `<div class="quiz">` containing `<details><summary>Q…</summary><pre>code</pre><div class="ans">answer</div></details>`. Passing 75% ticks the section off automatically.
+- **Topic map** (`#topics`): every LeetCode topic tag in three groups (Core, Next step, Advanced or rare), each with a status and one starter problem. It's static HTML: `<li class="t-done|t-part|t-new">` with a matching `<span class="tchip done|part|new">`, sorted not-tried first. **When the learner finishes a topic, update its status here** and the three counts in `.tsum` and the "Still to try in Core" sentence at the top. Like `countdown` and `cheatsheet`, it's excluded from the numbered `STUDY` sections in the script.
 - **Learning path:** the `var DAYS = [...]` array in the script, one object per stage: `{ title, items }`. Items are `["sec", n]` (section n's quiz), `["prob", "leetcode-slug"]` or `["task", "unique-id", "text"]`. Every problem slug must also be in the `PROBS` list above it (slug, title, `E`/`M`/`H`). `SPARE` is the extra-practice list. The first unfinished stage is marked "Up next".
 - **Progress saving:** localStorage key `pyprep-v2` (`{sections, quiz, probs, plan}`), so never rename section ids, problem slugs or task ids that already exist. `readLocal()` returns built-in default progress when nothing is stored. When opened as a claude.ai artifact it also tries `window.claude.use("db")`; elsewhere that's skipped silently.
 - `[hidden] { display: none !important; }` is at the top of the CSS on purpose. Without it the checkpoint pop-up can't be closed. Keep it.
