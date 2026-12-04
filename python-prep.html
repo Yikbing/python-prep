@@ -193,7 +193,7 @@ details.tier > summary { font-family: var(--f-display); font-size: 16px; }
 .cp-list a { color: var(--accent); }
 .cp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 body.modal-open { overflow: hidden; }
-/* countdown */
+/* learning path */
 #countdown { border-top: none; margin-top: 0; padding-top: 0; }
 .cd-big { text-align: right; font-family: var(--f-display); line-height: 1.1; }
 .cd-big b { font-size: 44px; color: var(--accent); display: block; }
@@ -201,7 +201,6 @@ body.modal-open { overflow: hidden; }
 .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 16px 0; }
 .day { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
 .day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.day.oa { background: var(--accent-soft); }
 .day-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .day-date { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .day h3 { margin: 0; font-size: 18px; }
@@ -219,8 +218,6 @@ body.modal-open { overflow: hidden; }
 .ditems li.done .secmark { background: var(--good); border-color: var(--good); color: var(--bg); }
 .ditems .diff { font-size: 11.5px; padding: 1px 7px; }
 .ditems .hint { color: var(--muted); font-size: 12.5px; }
-.oa-tips { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
-.oa-tips li { max-width: none; }
 .cp-today { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
 .spare { margin: 8px 0 16px; }
 .spare h3 { margin-bottom: 2px; }
@@ -235,7 +232,7 @@ nav a[aria-current] .t { color: var(--accent); }
 .earlier > summary { font-family: var(--f-display); font-size: 16px; }
 .earlier .days { margin-top: 8px; }
 .earlier .day { opacity: .85; }
-/* test-day sheet: give code more room than the table */
+/* cheat sheet: give code more room than the table */
 #cheatsheet .cs-top { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 @media (max-width: 1100px) { #cheatsheet .cs-top { grid-template-columns: minmax(0, 1fr); } }
 /* ---- phone layout (iPhone and other narrow screens) ---- */
@@ -292,7 +289,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     <div class="sync" id="sync"></div>
     <ol id="toc"></ol>
     <noscript><ol class="noscript-toc">
-      <li><a href="#countdown"><span class="t">Countdown</span></a></li>
+      <li><a href="#countdown"><span class="t">Learning path</span></a></li>
       <li><a href="#basics"><span class="n">1</span><span class="t">Basics &amp; operators</span></a></li>
       <li><a href="#strings"><span class="n">2</span><span class="t">Strings</span></a></li>
       <li><a href="#lists"><span class="n">3</span><span class="t">Lists</span></a></li>
@@ -302,27 +299,27 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <li><a href="#io"><span class="n">7</span><span class="t">Input / output &amp; classes</span></a></li>
       <li><a href="#bigo"><span class="n">8</span><span class="t">Cost of operations</span></a></li>
       <li><a href="#patterns"><span class="n">9</span><span class="t">Pattern templates</span></a></li>
-      <li><a href="#bugs"><span class="n">10</span><span class="t">Q3 bugs &amp; gotchas</span></a></li>
+      <li><a href="#bugs"><span class="n">10</span><span class="t">Code review &amp; gotchas</span></a></li>
       <li><a href="#quiz"><span class="n">11</span><span class="t">Final quiz</span></a></li>
-      <li><a href="#cheatsheet"><span class="t">Test-day sheet</span></a></li>
+      <li><a href="#cheatsheet"><span class="t">Cheat sheet</span></a></li>
     </ol></noscript>
   </nav>
 
   <main>
     <header class="hero">
-      <div class="eyebrow">Prep for a 2.5-hour Mettl coding test · Python 3</div>
-      <h1>From rusty to test-ready, one section at a time</h1>
-      <p class="lede">Everything you need for the OA, and nothing else. Start with the countdown: it lists what to do each day. For each section, take the quiz first. If you pass, skim the section; if not, read it and type the examples into a Python shell. Sections 1–7 are the Python you'll actually type, 8–10 are what gets you marks (efficiency, patterns, Q3), 11 is a final quiz, and the test-day sheet at the bottom is for the morning of 2 Dec.</p>
+      <div class="eyebrow">Python 3 · data structures and algorithms, at your own pace</div>
+      <h1>From rusty to confident, one section at a time</h1>
+      <p class="lede">A self-paced path through Python and the classic problem-solving patterns. Start with the learning path: it lists what to do in each stage, in order, with no deadline. For each section, take the quiz first. If you pass, skim the section; if not, read it and type the examples into a Python shell. Sections 1–7 are the Python you'll actually type, 8–10 are about writing good solutions (speed, patterns, reviewing code), 11 is a final quiz, and the cheat sheet at the bottom is everything on one screen.</p>
     </header>
 
     <!-- countdown -->
-    <section id="countdown" data-title="Countdown to 2 Dec">
-      <div class="sec-head"><div><div class="eyebrow">Your plan</div><h2>Countdown to the OA</h2><p class="why">Five study days, then the test on Wednesday 2 December.</p></div><div class="cd-big" id="cd-big"></div></div>
+    <section id="countdown" data-title="Learning path">
+      <div class="sec-head"><div><div class="eyebrow">Your plan</div><h2>Learning path</h2><p class="why">Work through the stages in order. There's no deadline: move on when a stage is done.</p></div><div class="cd-big" id="cd-big"></div></div>
       <div class="how"><b>Quiz first.</b> For sections 1–8, take the quiz <i>before</i> reading. If you pass, skim the section in about 10 minutes and move on. If you don't, read it properly and type out the examples. Sections tick themselves off here when you pass their quiz.</div>
-      <noscript><div class="noscript-note"><b>Reading mode.</b> This viewer can't run the page's code, so the day-by-day plan, ticks and quiz scoring are hidden. All the lessons, examples and quiz answers below still work: tap a question to show its answer. For the full page, open it in a browser.</div></noscript>
+      <noscript><div class="noscript-note"><b>Reading mode.</b> This viewer can't run the page's code, so the learning path, ticks and quiz scoring are hidden. All the lessons, examples and quiz answers below still work: tap a question to show its answer. For the full page, open it in a browser.</div></noscript>
       <div class="days" id="days"></div>
       <div id="spare" class="spare"></div>
-      <div class="trap"><b>If you fall behind,</b> cut things in this order: (1) Easy problems beyond the first six, (2) DP (Coin Change, House Robber), (3) heap and topological sort. Protect hash maps, sliding window, two pointers, binary search and BFS. Those are the most likely patterns on the test.</div>
+      <div class="trap"><b>Stuck on a problem for more than 30 minutes?</b> Look at the matching template in section 9, then close it and write the solution yourself. Come back to the same problem a few days later to check it stuck.</div>
     </section>
 
     <!-- 1 -->
@@ -1417,7 +1414,7 @@ inc()</pre><div class="ans"><b>UnboundLocalError</b>. Assigning to <code>total</
 
     <!-- 6 -->
     <section id="stdlib" data-title="Standard library toolbox">
-      <div class="sec-head"><div><h2>6. Standard library toolbox</h2><p class="why">The test is closed book, so memorise these imports and method names.</p></div><label class="check"><input type="checkbox" id="c-stdlib"> Mark done</label></div>
+      <div class="sec-head"><div><h2>6. Standard library toolbox</h2><p class="why">Learn these imports and method names well enough to write them without looking them up.</p></div><label class="check"><input type="checkbox" id="c-stdlib"> Mark done</label></div>
 <pre>from collections import Counter, defaultdict, deque
 import heapq
 from bisect import bisect_left, bisect_right, insort
@@ -1628,48 +1625,11 @@ print(bisect_left(a, 2), bisect_right(a, 2))</pre><div class="ans"><b>1 4</b>. T
 
     <!-- 7 -->
     <section id="io" data-title="Input / output &amp; classes">
-      <div class="sec-head"><div><h2>7. Reading input, and classes</h2><p class="why">Mettl questions may give you a function to fill in, or ask you to read stdin yourself. Read the template before writing anything.</p></div><label class="check"><input type="checkbox" id="c-io"> Mark done</label></div>
+      <div class="sec-head"><div><h2>7. Reading input, and classes</h2><p class="why">Most practice sites give you a function to fill in; some make you read the input yourself. Both are covered here.</p></div><label class="check"><input type="checkbox" id="c-io"> Mark done</label></div>
+
 
       <div class="sub">
-        <h3>7.1 The Mettl class template (cls)</h3>
-        <p>In the mock, Mettl gave a class with the method already written, using <code>cls</code> where LeetCode uses <code>self</code>. You fill in the body and <code>return</code> the answer. You call it on the class itself, without making an object first.</p>
-<pre>&gt;&gt;&gt; from typing import List
-&gt;&gt;&gt; class Solution:
-...     @classmethod
-...     def twoSum(cls, nums: List[int], target: int) -&gt; List[int]:
-...         seen = {}
-...         for i, x in enumerate(nums):
-...             if target - x in seen:
-...                 return [seen[target - x], i]
-...             seen[x] = i
-...         return []
-...
-&gt;&gt;&gt; Solution.twoSum([2, 7, 11, 15], 9)   # how to test it yourself
-<span class="out">[0, 1]</span></pre>
-        <p><b>Watch out for these:</b></p>
-        <ul>
-          <li><b>Keep the template's imports.</b> <code>List[int]</code> needs <code>from typing import List</code>. If you delete that line you get a NameError before your code even runs.</li>
-          <li><b>Calling your own extra method</b> needs <code>cls.</code> in front, like <code>cls.helper(x)</code>. Writing just <code>helper(x)</code> gives a NameError. A function defined <i>inside</i> the method doesn't need <code>cls</code>.</li>
-          <li><b>A nested helper that changes an outer number</b> (like <code>count += 1</code>) needs <code>nonlocal count</code>, see 5.6. Changing a list or set (<code>seen.add(x)</code>) doesn't need it.</li>
-          <li><b>Don't keep answers on <code>cls</code>.</b> Mettl may call your method once for each test case, and anything stored on the class carries over to the next call:</li>
-        </ul>
-<pre>&gt;&gt;&gt; class Bad:
-...     total = 0
-...     @classmethod
-...     def add(cls, nums):
-...         for x in nums:
-...             cls.total += x
-...         return cls.total
-...
-&gt;&gt;&gt; Bad.add([1, 2])
-<span class="out">3</span>
-&gt;&gt;&gt; Bad.add([1, 2])        # the second test starts from 3, not 0
-<span class="out">6</span></pre>
-        <p>Fix: use a local variable (<code>total = 0</code> inside the method). Two more: check every path ends with <code>return</code>, because a missing one returns <code>None</code>. And deep recursion (DFS on a 1000×1000 grid) can hit Python's limit of about 1000 calls, so add <code>sys.setrecursionlimit(10**6)</code> or use BFS.</p>
-      </div>
-
-      <div class="sub">
-        <h3>7.2 Turning a line of input into values</h3>
+        <h3>7.1 Turning a line of input into values</h3>
         <p><code>input()</code> returns one line as a string. Here the strings stand in for what <code>input()</code> would give you, so you can see each step.</p>
 <pre>&gt;&gt;&gt; line = "10 20 30"          # pretend input() returned this
 &gt;&gt;&gt; line.split()
@@ -1692,7 +1652,7 @@ print(bisect_left(a, 2), bisect_right(a, 2))</pre><div class="ans"><b>1 4</b>. T
       </div>
 
       <div class="sub">
-        <h3>7.3 A complete program</h3>
+        <h3>7.2 A complete program</h3>
         <p>Problem: the first line has n, the second has n numbers. Print their sum and their maximum.</p>
         <div class="grid2">
           <div><p class="iolabel">Input</p>
@@ -1716,7 +1676,7 @@ print(max(arr))</pre>
       </div>
 
       <div class="sub">
-        <h3>7.4 Printing results</h3>
+        <h3>7.3 Printing results</h3>
 <pre>&gt;&gt;&gt; arr = [1, 2, 3]
 &gt;&gt;&gt; print(arr)                 # Python list format
 <span class="out">[1, 2, 3]</span>
@@ -1734,7 +1694,7 @@ print(max(arr))</pre>
       </div>
 
       <div class="sub">
-        <h3>7.5 Linked lists</h3>
+        <h3>7.4 Linked lists</h3>
 <pre>&gt;&gt;&gt; class ListNode:
 ...     def __init__(self, val=0, next=None):
 ...         self.val, self.next = val, next
@@ -1763,7 +1723,7 @@ print(max(arr))</pre>
       </div>
 
       <div class="sub">
-        <h3>7.6 Binary trees</h3>
+        <h3>7.5 Binary trees</h3>
 <pre>&gt;&gt;&gt; class TreeNode:
 ...     def __init__(self, val, left=None, right=None):
 ...         self.val, self.left, self.right = val, left, right
@@ -1809,7 +1769,7 @@ print(head.nxt.nxt.v)</pre><div class="ans"><b>3</b>. Two steps along from 1 giv
 
     <!-- 8 -->
     <section id="bigo" data-title="Cost of operations">
-      <div class="sec-head"><div><h2>8. What each operation costs</h2><p class="why">Marks are deducted for slow solutions even when they pass, so check your choices against this table.</p></div><label class="check"><input type="checkbox" id="c-bigo"> Mark done</label></div>
+      <div class="sec-head"><div><h2>8. What each operation costs</h2><p class="why">A correct answer that's too slow still fails on big inputs, so check your choices against this table.</p></div><label class="check"><input type="checkbox" id="c-bigo"> Mark done</label></div>
       <div class="tbl"><table>
         <thead><tr><th>Structure</th><th>Operation</th><th>Cost</th></tr></thead>
         <tbody>
@@ -2181,6 +2141,15 @@ def coin_change(coins, amount):
                 dp[a] = min(dp[a], dp[a - c] + 1)
     return dp[amount] if dp[amount] != INF else -1
 
+# bottom-up: longest increasing subsequence
+def lis(nums):
+    best = [1] * len(nums)      # best[i] = longest run ending at nums[i]
+    for i in range(len(nums)):
+        for j in range(i):      # every earlier number
+            if nums[j] &lt; nums[i]:
+                best[i] = max(best[i], best[j] + 1)
+    return max(best) if nums else 0
+
 # Steps: 1) define dp[i] in words  2) recurrence
 #        3) base cases  4) order of filling  5) answer location</pre>
 <pre>&gt;&gt;&gt; ways(5)                    # 1, 1, 2, 3, 5, 8
@@ -2190,16 +2159,20 @@ def coin_change(coins, amount):
 &gt;&gt;&gt; coin_change([2], 3)        # impossible
 <span class="out">-1</span>
 &gt;&gt;&gt; coin_change([1], 0)
-<span class="out">0</span></pre>
+<span class="out">0</span>
+&gt;&gt;&gt; lis([2, 5, 3, 7])         # 2 5 7 or 2 3 7
+<span class="out">3</span>
+&gt;&gt;&gt; lis([10, 9, 2, 5, 3, 7, 101, 18])
+<span class="out">4</span></pre>
         </div>
       </div>
-      <h3>How to approach a problem in the test</h3>
+      <h3>How to approach a new problem</h3>
       <ol>
         <li>Read the constraints and pick a target complexity from the table in section 8.</li>
         <li>Work through the sample by hand. Then write down edge cases: empty input, one element, all elements equal, negatives, the largest n.</li>
         <li>Match the problem to a pattern above. If none fits, write a correct brute force first so you have something that passes.</li>
-        <li>Write the code, run the sample, then try your edge cases with the custom input box.</li>
-        <li>Optimise, and leave a comment like <code># O(n log n) time, O(n) space</code> for the assessor.</li>
+        <li>Write the code, run the sample, then try your edge cases with your own test inputs.</li>
+        <li>Optimise, and leave a comment like <code># O(n log n) time, O(n) space</code> so you get used to thinking about it.</li>
       </ol>
           <h3>Check yourself: section 9</h3>
       <p>Answer each one before opening it, then mark yourself. Pass mark: 6 of 7. Passing marks the section done.</p>
@@ -2215,8 +2188,8 @@ def coin_change(coins, amount):
     </section>
 
     <!-- 10 -->
-    <section id="bugs" data-title="Q3 bugs &amp; gotchas">
-      <div class="sec-head"><div><h2>10. Q3: bugs and gotchas</h2><p class="why">Go through this list against any snippet you're asked to review. The snippet may not be in Python.</p></div><label class="check"><input type="checkbox" id="c-bugs"> Mark done</label></div>
+    <section id="bugs" data-title="Code review &amp; gotchas">
+      <div class="sec-head"><div><h2>10. Code review: bugs and gotchas</h2><p class="why">Go through this list against any snippet you're asked to review. The snippet may not be in Python.</p></div><label class="check"><input type="checkbox" id="c-bugs"> Mark done</label></div>
       <div class="tbl"><table>
         <thead><tr><th>Category</th><th>What to look for</th></tr></thead>
         <tbody>
@@ -2405,7 +2378,7 @@ def coin_change(coins, amount):
 <span class="out">0</span></pre>
       </div>
       <div class="sub">
-        <p><b>Bugs that only exist in other languages.</b> Q3 might be in Java or C#, so know these too:</p>
+        <p><b>Bugs that only exist in other languages.</b> Code you review might be in Java or C#, so know these too:</p>
 <pre>// Integer overflow: int holds at most 2,147,483,647
 int mid = (lo + hi) / 2;          // lo + hi can overflow and go negative
 int mid = lo + (hi - lo) / 2;     // safe
@@ -2423,7 +2396,7 @@ count++;                          // needs a lock, or AtomicInteger</pre>
         <p>The Python versions: open files with <code>with open(path) as f:</code> so they always close, and protect shared counters with <code>threading.Lock()</code>.</p>
       </div>
 
-      <h3>Example of a good Q3 answer</h3>
+      <h3>Example of a good code review answer</h3>
 <pre class="tpl">def average_positive(nums):
     total = 0
     for n in nums:
@@ -2651,8 +2624,8 @@ print(nums)</pre>
       </div>
     </section>
     <!-- cheatsheet -->
-    <section id="cheatsheet" data-title="Test-day sheet">
-      <div class="sec-head"><div><div class="eyebrow">Reread on 2 Dec</div><h2>Test-day sheet</h2><p class="why">The things worth remembering, on one screen.</p></div></div>
+    <section id="cheatsheet" data-title="Cheat sheet">
+      <div class="sec-head"><div><div class="eyebrow">Quick reference</div><h2>Cheat sheet</h2><p class="why">The things worth remembering, on one screen.</p></div></div>
       <div class="grid2 cs-top">
         <div>
           <h3>Imports</h3>
@@ -2661,22 +2634,7 @@ import heapq
 from bisect import bisect_left, bisect_right
 from functools import lru_cache
 from itertools import combinations, permutations, accumulate
-from typing import List           # if the template uses List[int]
 import math, sys, string</pre>
-          <h3>The Mettl function format</h3>
-          <p>The function is given, LeetCode-style, with <code>cls</code> instead of <code>self</code>. Keep the signature exactly as it is, and <code>return</code> the answer (don't print it).</p>
-<pre># imports go above the class
-from collections import Counter
-
-class Solution:
-    @classmethod
-    def solve(cls, nums):
-        # nested helper: no cls needed
-        def helper(i):
-            ...
-        return answer</pre>
-          <p>Call your own extra method as <code>cls.helper(x)</code>. Keep answers in local variables, never on <code>cls</code>, because that carries over between test cases. Test it with <code>print(Solution.solve([1, 2, 3]))</code>.</p>
-          <p><b>Runs are free; submissions are limited to 10.</b> Before each submit, run the sample, an empty or smallest input, and one awkward case.</p>
         </div>
         <div>
           <h3>Input size → target complexity</h3>
@@ -2730,18 +2688,16 @@ class Solution:
           </ul>
         </div>
         <div>
-          <h3>Q3 answer format</h3>
+          <h3>Code review answer format</h3>
           <p>For each issue, most serious first: <b>what's wrong → an input that breaks it → the fix.</b></p>
           <p>Check for: off-by-one boundaries, empty or single-item input, changing a list while looping over it, bad starting values, a <code>return</code> in the wrong place, <code>/</code> vs <code>//</code>, text vs numbers, slow lookups, unclosed resources and races (Java/C#), and a bare <code>except</code>.</p>
-          <h3>Test strategy</h3>
+          <h3>Solving a problem</h3>
           <ol>
             <li>Read the constraints and pick a target complexity.</li>
             <li>Work the sample by hand and list edge cases.</li>
-            <li>Submit a correct brute force first.</li>
-            <li>Optimise, and add a complexity comment.</li>
-            <li>Run the sample before every submission (10 per question).</li>
-            <li>Leave about 30 minutes for Q3.</li>
-            <li>Stay in the test window: more than 4 switches ends the test.</li>
+            <li>Get a correct brute force working first.</li>
+            <li>Optimise, and note the time and space complexity.</li>
+            <li>Test the sample, an empty or tiny input, and one awkward case.</li>
           </ol>
         </div>
       </div>
@@ -2759,7 +2715,7 @@ class Solution:
     <div id="cp-steps"></div>
     <div class="verdict"><b id="cp-vt"></b><p id="cp-vb"></p></div>
     <div id="cp-unlock"></div>
-    <div class="cp-actions"><button type="button" class="btn primary" id="cp-next"></button><button type="button" class="btn" id="cp-map">See the countdown</button></div>
+    <div class="cp-actions"><button type="button" class="btn primary" id="cp-next"></button><button type="button" class="btn" id="cp-map">See the learning path</button></div>
   </div>
 </div>
 
@@ -2799,27 +2755,44 @@ class Solution:
     ["majority-element", "Majority Element", "E"], ["move-zeroes", "Move Zeroes", "E"], ["merge-two-sorted-lists", "Merge Two Sorted Lists", "E"],
     ["two-sum-ii-input-array-is-sorted", "Two Sum II - Input Array Is Sorted", "M"], ["longest-consecutive-sequence", "Longest Consecutive Sequence", "M"],
     ["minimum-size-subarray-sum", "Minimum Size Subarray Sum", "M"], ["find-minimum-in-rotated-sorted-array", "Find Minimum in Rotated Sorted Array", "M"],
-    ["max-area-of-island", "Max Area of Island", "M"]
+    ["max-area-of-island", "Max Area of Island", "M"],
+    ["min-cost-climbing-stairs", "Min Cost Climbing Stairs", "E"], ["longest-increasing-subsequence", "Longest Increasing Subsequence", "M"],
+    ["longest-continuous-increasing-subsequence", "Longest Continuous Increasing Subsequence", "E"],
+    ["number-of-longest-increasing-subsequence", "Number of Longest Increasing Subsequence", "M"], ["unique-paths", "Unique Paths", "M"],
+    ["invert-binary-tree", "Invert Binary Tree", "E"], ["same-tree", "Same Tree", "E"],
+    ["binary-tree-level-order-traversal", "Binary Tree Level Order Traversal", "M"], ["validate-binary-search-tree", "Validate Binary Search Tree", "M"],
+    ["subsets", "Subsets", "M"], ["permutations", "Permutations", "M"], ["combination-sum", "Combination Sum", "M"],
+    ["generate-parentheses", "Generate Parentheses", "M"], ["find-if-path-exists-in-graph", "Find if Path Exists in Graph", "E"],
+    ["number-of-provinces", "Number of Provinces", "M"]
   ].forEach(function (r) { PROBS[r[0]] = { slug: r[0], title: r[1], diff: r[2] }; });
   var SPARE = ["majority-element", "move-zeroes", "merge-two-sorted-lists", "two-sum-ii-input-array-is-sorted",
                "longest-consecutive-sequence", "minimum-size-subarray-sum", "find-minimum-in-rotated-sorted-array", "max-area-of-island"];
   var DIFF = { E: "Easy", M: "Medium", H: "Hard" };
 
-  // ---- the plan ----
+  // ---- the learning path: stages in order, no dates ----
   var DAYS = [
-    { date: "2026-11-27", label: "Fri 27 Nov", title: "Language, part 1", hours: "about 4 h",
+    { title: "Python basics",
       items: [["sec", 1], ["sec", 2], ["sec", 3], ["sec", 4], ["prob", "two-sum"], ["prob", "contains-duplicate"], ["prob", "valid-anagram"], ["prob", "valid-palindrome"]] },
-    { date: "2026-11-28", label: "Sat 28 Nov", title: "Language, part 2", hours: "about 5 h",
-      items: [["sec", 5], ["sec", 6], ["sec", 7], ["sec", 8], ["prob", "valid-parentheses"], ["prob", "best-time-to-buy-and-sell-stock"], ["prob", "binary-search"], ["prob", "reverse-linked-list"], ["prob", "maximum-depth-of-binary-tree"], ["prob", "climbing-stairs"]] },
-    { date: "2026-11-29", label: "Sun 29 Nov", title: "Patterns, part 1", hours: "about 5 h",
+    { title: "Functions, the library and speed",
+      items: [["sec", 5], ["sec", 6], ["sec", 7], ["sec", 8], ["prob", "valid-parentheses"], ["prob", "best-time-to-buy-and-sell-stock"], ["prob", "binary-search"], ["prob", "reverse-linked-list"]] },
+    { title: "Hash maps, two pointers, sliding window",
       items: [["task", "tpl1", "Write the hash map, two pointers, sliding window and prefix sum templates from memory (section 9)"], ["prob", "group-anagrams"], ["prob", "top-k-frequent-elements"], ["prob", "product-of-array-except-self"], ["prob", "longest-substring-without-repeating-characters"], ["prob", "container-with-most-water"], ["prob", "subarray-sum-equals-k"]] },
-    { date: "2026-11-30", label: "Mon 30 Nov", title: "Patterns, part 2 and Q3", hours: "about 4–5 h",
-      items: [["task", "tpl2", "Write the binary search, stack, intervals and BFS/DFS templates from memory (section 9)"], ["sec", 9], ["prob", "search-in-rotated-sorted-array"], ["prob", "koko-eating-bananas"], ["prob", "daily-temperatures"], ["prob", "number-of-islands"], ["prob", "rotting-oranges"], ["prob", "merge-intervals"], ["sec", 10], ["task", "q3x3", "Review 3 buggy snippets (ask in your study Q&A chat): what's wrong → an input that breaks it → the fix"]] },
-    { date: "2026-12-01", label: "Tue 1 Dec", title: "Mock test", hours: "about 4–5 h",
-      items: [["prob", "coin-change"], ["prob", "house-robber"], ["prob", "kth-largest-element-in-an-array"], ["prob", "course-schedule"], ["task", "mock", "Full timed mock: 2 unseen Mediums + 1 code review in 2.5 hours, no help (ask in your study Q&A chat)"], ["task", "mockrev", "Go over the mock: what slowed you down, what you missed"], ["sec", 11], ["task", "sleep", "Stop early and get a proper night's sleep"]] },
-    { date: "2026-12-02", label: "Wed 2 Dec", title: "OA day", hours: "30 min warm-up", oa: true,
-      items: [["task", "warm", "Reread the test-day sheet at the bottom of this page"], ["task", "easy1", "Solve one Easy problem you've already done"], ["task", "oa", "Take the OA"]] }
+    { title: "Binary search, stacks, intervals, BFS",
+      items: [["task", "tpl2", "Write the binary search, stack, intervals and BFS/DFS templates from memory (section 9)"], ["sec", 9], ["prob", "search-in-rotated-sorted-array"], ["prob", "koko-eating-bananas"], ["prob", "daily-temperatures"], ["prob", "number-of-islands"], ["prob", "rotting-oranges"], ["prob", "merge-intervals"]] },
+    { title: "Reviewing code",
+      items: [["sec", 10], ["task", "q3x3", "Review 3 buggy snippets (ask your tutor chat): what's wrong → an input that breaks it → the fix"]] },
+    { title: "Dynamic programming",
+      items: [["task", "dp1", "Write the climbing stairs, coin change and LIS templates from memory (section 9)"], ["prob", "climbing-stairs"], ["prob", "min-cost-climbing-stairs"], ["prob", "house-robber"], ["prob", "longest-continuous-increasing-subsequence"], ["prob", "longest-increasing-subsequence"], ["prob", "coin-change"], ["prob", "unique-paths"], ["prob", "number-of-longest-increasing-subsequence"]] },
+    { title: "Trees",
+      items: [["prob", "maximum-depth-of-binary-tree"], ["prob", "invert-binary-tree"], ["prob", "same-tree"], ["prob", "binary-tree-level-order-traversal"], ["prob", "validate-binary-search-tree"]] },
+    { title: "Recursion and backtracking",
+      items: [["task", "bt1", "Reread recursion (section 5.8), then write subsets by hand for [1, 2, 3]"], ["prob", "subsets"], ["prob", "permutations"], ["prob", "combination-sum"], ["prob", "generate-parentheses"]] },
+    { title: "Heaps and graphs",
+      items: [["prob", "kth-largest-element-in-an-array"], ["prob", "find-if-path-exists-in-graph"], ["prob", "number-of-provinces"], ["prob", "course-schedule"]] },
+    { title: "Put it all together",
+      items: [["sec", 11], ["task", "mock", "Timed practice: 2 unseen Medium problems in 90 minutes, no help"], ["task", "mockrev", "Go over it: what slowed you down, what you missed"]] }
   ];
+  DAYS.forEach(function (d, i) { d.label = "Stage " + (i + 1); });
   var PLAN_PROBS = [];
   DAYS.forEach(function (d) { d.items.forEach(function (it) { if (it[0] === "prob") PLAN_PROBS.push(it[1]); }); });
 
@@ -2904,7 +2877,7 @@ class Solution:
     return !!state.plan[it[1]];
   }
   function dayStats(d) { return { done: d.items.filter(itemDone).length, total: d.items.length }; }
-  function todayDay() { var t = ymd(new Date()); return DAYS.filter(function (d) { return d.date === t; })[0] || null; }
+  function currentStage() { return DAYS.filter(function (d) { var st = dayStats(d); return st.done < st.total; })[0] || null; }
   function overall() {
     return {
       secs: STUDY.filter(function (s) { return state.sections[s.id]; }).length,
@@ -2930,42 +2903,23 @@ class Solution:
       '<label for="pl-' + it[1] + '">' + esc(it[2]) + '</label></li>';
   }
   function renderCountdown() {
-    var now = new Date(), t = ymd(now);
-    var left = Math.round((Date.UTC(2026, 11, 2) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-    document.getElementById("cd-big").innerHTML = left > 1 ? "<b>" + left + "</b><span>days to the OA</span>" :
-      left === 1 ? "<b>1</b><span>day to the OA</span>" : left === 0 ? "<b>Today</b><span>is OA day. Good luck!</span>" : "<b>Done</b><span>OA finished</span>";
-    // Today and later days come first; past days fold into "Earlier days" so the screen shows what matters now.
-    var current = DAYS.filter(function (d) { return d.date >= t; });
-    var past = DAYS.filter(function (d) { return d.date < t; });
-    if (!current.length) { current = DAYS; past = []; }
-    var pastLeft = past.reduce(function (n, d) { var st = dayStats(d); return n + st.total - st.done; }, 0);
-    var earlier = document.getElementById("earlier");
-    if (!earlier) {
-      earlier = document.createElement("details");
-      earlier.id = "earlier";
-      earlier.className = "earlier";
-      document.getElementById("days").after(earlier);
-    }
-    earlier.hidden = !past.length;
-    var wasOpen = earlier.open;
-    earlier.innerHTML = '<summary>Earlier days <span class="tcount">' + past.length + ' days · ' + pastLeft + ' items not ticked</span></summary>' +
-      '<p class="why">Only go back to these if you have spare time. Today\'s plan comes first.</p><div class="days">' + past.map(dayHtml).join("") + '</div>';
-    earlier.open = wasOpen;
-    document.getElementById("days").innerHTML = current.map(dayHtml).join("");
-    function dayHtml(d) {
-      var st = dayStats(d), complete = st.done === st.total;
-      var chip = complete ? '<span class="chip done">Done</span>' : d.date === t ? '<span class="chip now">Today</span>' :
-        d.date < t ? '<span class="chip later">' + (st.total - st.done) + ' left</span>' : '<span class="chip later">Upcoming</span>';
-      var tips = d.oa ? '<ul class="oa-tips"><li>Read the constraints first and pick a target complexity.</li><li>Submit a correct brute force, then optimise.</li><li>Run the sample input before every submission.</li><li>Add a complexity comment to your code.</li><li>Leave about 30 minutes for Q3.</li><li>Stay in the test window: more than 4 tab-switches ends the test.</li></ul>' : "";
-      return '<div class="day' + (d.date === t ? " today" : "") + (complete ? " complete" : "") + (d.oa ? " oa" : "") + '">' +
+    var all = 0, got = 0;
+    DAYS.forEach(function (d) { var st = dayStats(d); all += st.total; got += st.done; });
+    document.getElementById("cd-big").innerHTML = "<b>" + Math.round(100 * got / all) + "%</b><span>of the path done</span>";
+    var cur = currentStage();
+    document.getElementById("days").innerHTML = DAYS.map(function (d) {
+      var st = dayStats(d), complete = st.done === st.total, now = d === cur;
+      var chip = complete ? '<span class="chip done">Done</span>' : now ? '<span class="chip now">Up next</span>' :
+        '<span class="chip later">' + (st.total - st.done) + ' left</span>';
+      return '<div class="day' + (now ? " today" : "") + (complete ? " complete" : "") + '">' +
         '<div class="day-top"><span class="day-date">' + d.label + '</span>' + chip + '</div>' +
-        '<h3>' + esc(d.title) + '</h3><div class="day-meta">' + d.hours + ' · ' + st.done + ' of ' + st.total + ' done</div>' +
+        '<h3>' + esc(d.title) + '</h3><div class="day-meta">' + st.done + ' of ' + st.total + ' done</div>' +
         '<div class="bar"><i style="width:' + Math.round(100 * st.done / st.total) + '%"></i></div>' +
-        '<ul class="ditems">' + d.items.map(itemHtml).join("") + '</ul>' + tips + '</div>';
-    }
+        '<ul class="ditems">' + d.items.map(itemHtml).join("") + '</ul></div>';
+    }).join("");
     var spareDone = SPARE.filter(function (s) { return state.probs[s]; }).length;
-    document.getElementById("spare").innerHTML = '<h3>Spare time <span class="tcount">' + spareDone + ' / ' + SPARE.length + '</span></h3>' +
-      '<p class="why">Only if you finish a day early. Same patterns, different twist.</p><ul class="ditems spare-list">' + SPARE.map(function (s) { return probItem(s, "sp"); }).join("") + '</ul>';
+    document.getElementById("spare").innerHTML = '<h3>Extra practice <span class="tcount">' + spareDone + ' / ' + SPARE.length + '</span></h3>' +
+      '<p class="why">Same patterns, different twist. Try these whenever you want more.</p><ul class="ditems spare-list">' + SPARE.map(function (s) { return probItem(s, "sp"); }).join("") + '</ul>';
   }
 
   // ---- quizzes: self-graded, pass mark 75% ----
@@ -3037,7 +2991,7 @@ class Solution:
     li.innerHTML = '<a href="#' + href + '"' + extra + '><span class="n">' + n + '</span><span class="t">' + esc(title) + '</span></a>';
     toc.appendChild(li);
   }
-  tocLink("countdown", "◷", "Countdown to 2 Dec", ' class="rm" style="margin:0 0 6px"');
+  tocLink("countdown", "◷", "Learning path", ' class="rm" style="margin:0 0 6px"');
   STUDY.forEach(function (sec, i) {
     tocLink(sec.id, i + 1, sec.dataset.title, ' id="toc-' + sec.id + '"');
     var box = sec.querySelector('.sec-head input[type="checkbox"]');
@@ -3048,7 +3002,7 @@ class Solution:
       if (box.checked) showCheckpoint(sec);
     });
   });
-  tocLink("cheatsheet", "★", "Test-day sheet", ' class="rm"');
+  tocLink("cheatsheet", "★", "Cheat sheet", ' class="rm"');
 
   function render() {
     var n = 0;
@@ -3084,24 +3038,24 @@ class Solution:
     return '<li class="step' + (done >= total ? " done" : "") + '"><div class="step-name">' + label + '</div><div class="bar"><i style="width:' + Math.round(100 * done / total) + '%"></i></div><div class="step-count">' + done + ' / ' + total + '</div></li>';
   }
   function showCheckpoint(sec) {
-    var n = NUM[sec.id], o = overall(), td = todayDay();
+    var n = NUM[sec.id], o = overall(), td = currentStage();
     document.getElementById("cp-title").textContent = "Section " + n + " done: " + sec.dataset.title;
-    var boxes = statBox("Sections", o.secs, STUDY.length) + statBox("Plan problems", o.probs, PLAN_PROBS.length);
-    if (td) { var ds = dayStats(td); boxes = statBox("Today (" + td.label + ")", ds.done, ds.total) + boxes; }
+    var boxes = statBox("Sections", o.secs, STUDY.length) + statBox("Path problems", o.probs, PLAN_PROBS.length);
+    if (td) { var ds = dayStats(td); boxes = statBox(td.label + ": " + td.title, ds.done, ds.total) + boxes; }
     document.getElementById("cp-steps").innerHTML = '<ol class="steps compact">' + boxes + '</ol>';
     var left = STUDY.length - o.secs, msg, body;
     if (td) {
       var todays = td.items.filter(function (it) { return !itemDone(it); });
-      if (!todays.length) { msg = "That's everything on today's plan"; body = "Nice work. Rest, or try a spare-time problem from the countdown."; }
+      if (!todays.length) { msg = "That's this stage done"; body = "Nice work. Move on to the next stage when you're ready."; }
       else {
-        msg = todays.length + (todays.length === 1 ? " thing" : " things") + " left on today's plan";
+        msg = todays.length + (todays.length === 1 ? " thing" : " things") + " left in " + td.label;
         body = "Next up: " + todays.slice(0, 3).map(function (it) {
           return it[0] === "sec" ? "section " + it[1] : it[0] === "prob" ? PROBS[it[1]].title : it[2].split(" (")[0];
         }).join(", ") + (todays.length > 3 ? ", …" : "") + ".";
       }
     } else {
       msg = left ? left + (left === 1 ? " section" : " sections") + " to go" : "All sections done";
-      body = left ? "Keep going in order." : "Reread the test-day sheet and work through the problems.";
+      body = left ? "Keep going in order." : "Try the extra practice problems, or reread the cheat sheet.";
     }
     document.getElementById("cp-vt").textContent = msg;
     document.getElementById("cp-vb").textContent = body;
@@ -3113,7 +3067,7 @@ class Solution:
       nextBtn.textContent = "Continue to section " + NUM[nextSec.id] + ": " + nextSec.dataset.title;
       nextAction = function () { scrollToEl(nextSec); };
     } else {
-      nextBtn.textContent = "Open the test-day sheet";
+      nextBtn.textContent = "Open the cheat sheet";
       nextAction = function () { scrollToEl(SHEET); };
     }
     lastFocus = document.activeElement;

@@ -145,7 +145,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <li><a href="#lists-2d-grid-and-comprehensions">Lists: 2D grid and comprehensions</a></li>
       <li><a href="#sorting-and-lambda">Sorting and lambda</a></li>
       <li><a href="#built-ins">Built-ins</a></li>
-      <li class="nav-group">Code review (Q3)</li>
+      <li class="nav-group">Code review</li>
       <li><a href="#bugs-to-check-first">Bugs to check first</a></li>
       <li><a href="#code-review-checklist">Code review checklist</a></li>
       <li><a href="#bug-patterns-with-fixes">Bug patterns with fixes</a></li>
@@ -407,7 +407,7 @@ def lastStoneWeight(self, stones):
             l += 1                           # need a bigger sum
         else:
             r -= 1                           # need a smaller sum</pre>
-    <p class="note">For a palindrome check: compare <code>s[l]</code> with <code>s[r]</code>, then <code>l += 1</code> and <code>r -= 1</code>. A dict version of Two Sum also works and is fine on the test.</p>
+    <p class="note">For a palindrome check: compare <code>s[l]</code> with <code>s[r]</code>, then <code>l += 1</code> and <code>r -= 1</code>. A dict version of Two Sum also works and is fine too.</p>
   </section>
 
   <section class="card" id="binary-tree">
@@ -568,7 +568,7 @@ sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
     <p class="note">"Sorted" or "neighbours" in a problem means sort first, then compare <code>nums[i]</code> with <code>nums[i - 1]</code>.</p>
   </section>
 
-  <h2 class="group" id="g-code-review-q3">Code review (Q3)</h2>
+  <h2 class="group" id="g-code-review">Code review</h2>
 
   <section class="card" id="bugs-to-check-first">
     <div class="head"><h2>Bugs to check first</h2><span class="pill todo">For code review</span></div>
@@ -785,7 +785,7 @@ def merge_sorted(a, b):
       <tr><td><code>isinstance(x, int)</code></td><td>type check</td></tr>
       <tr><td><code>list(map(int, items))</code>, <code>list(filter(f, items))</code></td><td>convert each item, keep the ones where f is true</td></tr>
     </table></div>
-    <p class="note">Always add the import line at the top of your code. A missing import is a NameError, and nothing will add it for you in a closed-book test.</p>
+    <p class="note">Always add the import line at the top of your code. A missing import is a NameError, and nothing will add it for you.</p>
   </section>
 </main>
 </div>
