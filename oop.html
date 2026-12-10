@@ -10,7 +10,7 @@
 :root {
   --bg: #f6f8f8; --surface: #ffffff; --fg: #172224; --muted: #5a6b6e; --line: #d7e0e1;
   --accent: #0f6f74; --accent-soft: #e0f0f0; --warn: #9a5b00; --warn-soft: #fbf0dc;
-  --code-bg: #eef3f3; --comment: #6f8285;
+  --code-bg: #eef3f3; --comment: #566a6d;
   --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
@@ -614,6 +614,8 @@ class Playlist:                       # aggregation
         self.balance = 0
 
     def deposit(self, amount):
+        if amount &lt; 0:
+            raise ValueError("no negatives")
         self.balance += amount
 
     def describe(self):
@@ -639,6 +641,10 @@ class SavingsAccount(Account):
     }
 
     void deposit(int amount) {
+        if (amount &lt; 0) {
+            throw new IllegalArgumentException(
+                "no negatives");
+        }
         balance += amount;
     }
 
@@ -671,7 +677,9 @@ class SavingsAccount extends Account {
 &gt;&gt;&gt; s.describe()            # overridden
 <span class="out">'Savings, Ana: $210'</span>
 &gt;&gt;&gt; isinstance(s, Account)
-<span class="out">True</span></pre>
+<span class="out">True</span>
+&gt;&gt;&gt; s.deposit(-50)          # the class protects its data
+<span class="err">ValueError: no negatives</span></pre>
 
       <h3>Overriding vs overloading</h3>
       <div class="tbl"><table>
