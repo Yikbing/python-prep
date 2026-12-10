@@ -443,7 +443,7 @@ def top_k_heap(nums, k):
 <pre>&gt;&gt;&gt; nums = [1, 1, 1, 2, 2, 3]
 &gt;&gt;&gt; sorted(top_k_heap(nums, 2))
 <span class="out">[1, 2]</span></pre>
-        <div class="l c"><span class="who">C</span><p>The heap's order isn't sorted, which is fine since any order is allowed. I'd pick the heap if the data came as a stream, since it only keeps k items. The bucket version needs all the counts at once.</p></div>
+        <div class="l c"><span class="who">C</span><p>The heap's order isn't sorted, which is fine since any order is allowed. Both versions count everything first, so both use O(n) space for the counts. The bucket trick only works because counts are whole numbers between 1 and n. The heap works for any score, like "the k closest points" or "the k largest values", so it's the one to reach for when the buckets idea doesn't fit.</p></div>
         <div class="note"><b>Trade-offs:</b> knowing when each solution is the better choice is worth saying, not just which is fastest.</div>
       </div>
 
@@ -451,7 +451,7 @@ def top_k_heap(nums, k):
       <div class="quiz">
         <details><summary>Why did the candidate ask about the array size?</summary><div class="ans">It decides what's fast enough. 10⁵ elements rules out O(n²) (10¹⁰ steps) but allows O(n log n) or O(n).</div></details>
         <details><summary>Why does the bucket list have <code>n + 1</code> buckets?</summary><div class="ans">A number can appear anywhere from 1 to n times, and bucket <code>c</code> is at index <code>c</code>. So indexes 0 to n are needed: n + 1 buckets. (Bucket 0 is never used.)</div></details>
-        <details><summary>When is the heap version better than the bucket version?</summary><div class="ans">When <b>k is small</b> and you want to keep memory down, or when the numbers <b>arrive as a stream</b>: the heap only ever holds k items.</div></details>
+        <details><summary>When is the heap version better than the bucket version?</summary><div class="ans">When the scores <b>aren't small whole numbers</b> you can use as list indexes, e.g. the k largest values or the k closest points: buckets need one slot per possible score. The heap only ever holds k items, and it's O(n log k), close to linear when k is small.</div></details>
       </div>
     </section>
 
