@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden] { display: none !important; }</style>
+<title>Object-Oriented Programming</title>
+<meta name="theme-color" content="#f6f8f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1617" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky contents sidebar + one reading column, same look as the study page. */
+:root {
+  --bg: #f6f8f8; --surface: #ffffff; --fg: #172224; --muted: #5a6b6e; --line: #d7e0e1;
+  --accent: #0f6f74; --accent-soft: #e0f0f0; --warn: #9a5b00; --warn-soft: #fbf0dc;
+  --code-bg: #eef3f3; --comment: #6f8285;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+    --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+    --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+  --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+  --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 80px;
+}
+.wrap { max-width: 1180px; margin: 32px auto 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+.toc { position: sticky; top: calc(var(--navh, 0px) + 24px); align-self: start; font-size: 14px; }
+@media (max-width: 900px) { .toc { position: static; } }
+.toc .brand { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+@media (max-width: 900px) { .toc ol { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
+.toc a { color: var(--fg); text-decoration: none; display: flex; gap: 8px; padding: 4px 8px; border-radius: 6px; }
+.toc a:hover, .toc a:focus-visible { background: var(--accent-soft); outline: none; }
+.toc a[aria-current] { color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+.toc a .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+main { min-width: 0; }
+header.hero { margin-bottom: 40px; max-width: 70ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 26px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 18px; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
+.lede { color: var(--muted); font-size: 17px; }
+section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--navh, 0px) + 16px); }
+.oneline { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+.how { background: var(--accent-soft); border-radius: 8px; padding: 12px 16px; margin: 16px 0; max-width: 78ch; font-size: 15px; }
+.how code { background: var(--surface); }
+.trap { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 78ch; }
+.trap b { color: var(--warn); }
+.trap code { background: var(--surface); }
+pre {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono);
+  font-size: 13.5px; line-height: 1.55; margin: 12px 0; tab-size: 4;
+}
+code { font-family: var(--f-mono); font-size: .9em; }
+p code, li code, td code, summary code, .ans code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.out { color: var(--accent); font-weight: 500; }
+.err { color: var(--warn); font-weight: 500; }
+.tbl { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+/* Python and Java side by side; stacks on narrow screens */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 0 14px; margin: 12px 0; }
+.pair > div { min-width: 0; display: flex; flex-direction: column; }
+.pair pre { margin: 4px 0 8px; flex: 1; }
+.lang { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* diagrams */
+.dg { display: block; width: 100%; max-width: 520px; height: auto; margin: 18px 0; }
+.dg text { font-family: var(--f-body); font-size: 13px; fill: var(--fg); }
+.dg text.s { font-size: 11.5px; fill: var(--muted); }
+.dg text.t { font-family: var(--f-display); font-size: 14px; font-weight: 700; }
+.dg text.m { font-family: var(--f-mono); font-size: 11.5px; }
+.dg text.u { text-decoration: underline; }
+.dg text.i { font-style: italic; }
+.dg .box { fill: var(--surface); stroke: var(--muted); stroke-width: 1.3; }
+.dg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.dg .ln { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.dg .dl { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 6 4; }
+.mk-open { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.mk-hollow { fill: var(--bg); stroke: var(--muted); stroke-width: 1.3; }
+.mk-solid { fill: var(--muted); stroke: var(--muted); stroke-width: 1.3; }
+.cap { font-size: 13.5px; color: var(--muted); margin: -10px 0 16px; }
+/* self-check quiz */
+.quiz { display: grid; gap: 10px; margin-top: 12px; max-width: 78ch; }
+.quiz-h { margin-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; min-width: 0; }
+details pre { margin: 4px 0 8px; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 500; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.ans { border-top: 1px dashed var(--line); padding: 8px 0 10px; }
+.ans b { color: var(--accent); }
+/* SOLID cards */
+.letter { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; margin: 24px 0; }
+.letter h3 { margin: 0 0 4px; }
+.letter p { margin: 4px 0; }
+/* ---- phone layout ---- */
+@media (max-width: 700px) {
+  html { scroll-padding-top: calc(var(--navh, 0px) + 96px); }
+  .wrap { gap: 8px; margin-top: 0; }
+  .toc { position: sticky; top: calc(var(--navh, 0px) - 1px); z-index: 20; background: var(--bg); margin: 0 -16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .toc .brand { font-size: 16px; margin: 0; }
+  .toc ol { display: flex; grid-template-columns: none; gap: 6px; overflow-x: auto; margin: 8px -16px 0; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc li { flex: none; max-width: none; }
+  .toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 13.5px; }
+  .toc a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+  section { scroll-margin-top: 16px; padding-top: 28px; margin-top: 28px; }
+  header.hero { margin: 20px 0 28px; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 23px; }
+  .lede, .oneline { font-size: 16px; }
+  pre { font-size: 12.5px; padding: 12px; margin-left: -4px; margin-right: -4px; }
+  .pair pre { margin-left: -4px; margin-right: -4px; }
+  table { font-size: 13.5px; }
+  th, td { padding: 7px 6px; }
+  summary { padding: 10px 0; }
+}
+</style>
+</head>
+<body>
+<!-- site-nav start: made by sync_nav.py; edit it there, not here -->
+<style>
+:root { --navh: calc(45px + env(safe-area-inset-top, 0px)); }
+.sitenav { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+.sitenav-in { position: relative; max-width: var(--nav-max, 1180px); margin: 0 auto; height: 44px; display: flex; gap: 2px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.sitenav-in::-webkit-scrollbar { display: none; }
+.sitenav-in.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.sitenav-in.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+.sitenav-in.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+.sitenav a { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 10px; min-width: 44px; justify-content: center;
+  color: var(--muted); text-decoration: none; font: inherit; font-size: 14.5px; font-weight: 500; line-height: 1; white-space: nowrap;
+  border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
+.sitenav a:first-child { padding-left: 0; justify-content: flex-start; }
+.sitenav a:last-child { padding-right: 0; }
+.sitenav a:hover { color: var(--fg); }
+.sitenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.sitenav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; border-radius: 8px; }
+.sitenav svg { width: 17px; height: 17px; flex: none; }
+@media (max-width: 480px) { .sitenav a { padding: 0 8px; font-size: 14px; } }
+</style>
+<div class="sitenav" role="navigation" aria-label="Site pages"><div class="sitenav-in">
+  <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+  <a href="python-prep.html">Study</a>
+  <a href="python-drill-log.html">Drill log</a>
+  <a href="architecture.html">Architecture</a>
+  <a href="apis.html">APIs</a>
+  <a href="oop.html" aria-current="page">OOP</a>
+</div></div>
+<script>
+// Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
+(function () {
+  var bar = document.querySelector(".sitenav-in");
+  if (!bar) return;
+  function edges() {
+    bar.classList.toggle("more-left", bar.scrollLeft > 4);
+    bar.classList.toggle("more-right", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4);
+  }
+  var cur = bar.querySelector('[aria-current="page"]');
+  if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+  edges();
+  bar.addEventListener("scroll", edges, { passive: true });
+  window.addEventListener("resize", edges);
+})();
+</script>
+<!-- site-nav end -->
+
+<!-- arrowheads shared by every diagram below -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="open" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path class="mk-open" d="M1,1 L11,6 L1,11"/></marker>
+    <marker id="tri" markerUnits="userSpaceOnUse" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" orient="auto"><path class="mk-hollow" d="M1,1 L15,8 L1,15 z"/></marker>
+    <marker id="dsolid" markerUnits="userSpaceOnUse" viewBox="0 0 20 12" refX="1" refY="6" markerWidth="20" markerHeight="12" orient="auto"><path class="mk-solid" d="M1,6 L10,1 L19,6 L10,11 z"/></marker>
+    <marker id="dhollow" markerUnits="userSpaceOnUse" viewBox="0 0 20 12" refX="1" refY="6" markerWidth="20" markerHeight="12" orient="auto"><path class="mk-hollow" d="M1,6 L10,1 L19,6 L10,11 z"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Topics">
+    <div class="brand">OOP recap</div>
+    <ol id="toc">
+      <li><a href="#what"><span class="n">1</span><span>What OOP is</span></a></li>
+      <li><a href="#objects"><span class="n">2</span><span>Objects</span></a></li>
+      <li><a href="#classes"><span class="n">3</span><span>Classes</span></a></li>
+      <li><a href="#links"><span class="n">4</span><span>How classes connect</span></a></li>
+      <li><a href="#inheritance"><span class="n">5</span><span>Inheritance</span></a></li>
+      <li><a href="#interfaces"><span class="n">6</span><span>Interfaces &amp; abstract</span></a></li>
+      <li><a href="#polymorphism"><span class="n">7</span><span>Polymorphism</span></a></li>
+      <li><a href="#python"><span class="n">8</span><span>Python specifics</span></a></li>
+      <li><a href="#composition"><span class="n">9</span><span>Composition vs inheritance</span></a></li>
+      <li><a href="#solid"><span class="n">10</span><span>SOLID</span></a></li>
+      <li><a href="#cheatsheet"><span class="n">·</span><span>Cheat sheet</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Recap · Python first, Java beside it</div>
+      <h1>Object-oriented programming, one idea at a time</h1>
+      <p class="lede">For when you've learned it before and need it back. Each part has a plain explanation, a short example and a few questions to check yourself.</p>
+    </header>
+
+    <!-- ===================================================== 1 WHAT -->
+    <section id="what">
+      <h2>1. What OOP is</h2>
+      <p class="oneline">A way of organising a program as <b>objects</b> that each hold their own data and the actions on that data.</p>
+      <p>In <b>procedural</b> code, data sits in one place and functions that change it sit somewhere else. In <b>object-oriented</b> code, you bundle them together.</p>
+
+      <div class="pair">
+        <div><span class="lang">Procedural</span>
+<pre class="tpl">account = {"balance": 100}
+
+def deposit(acc, amount):
+    acc["balance"] += amount
+
+deposit(account, 50)</pre></div>
+        <div><span class="lang">Object-oriented</span>
+<pre class="tpl">class Wallet:
+    def __init__(self, balance):
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+
+wallet = Wallet(100)
+wallet.deposit(50)</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; account["balance"]
+<span class="out">150</span>
+&gt;&gt;&gt; wallet.balance
+<span class="out">150</span></pre>
+      <p>Same result. The difference is who is in charge: on the left, any code can poke the dictionary. On the right, the wallet looks after its own balance.</p>
+
+      <p>OOP is one <b>paradigm</b> (style of programming) among several:</p>
+      <div class="tbl"><table>
+        <tr><th>Paradigm</th><th>You think in terms of</th><th>Example language</th></tr>
+        <tr><td>Procedural</td><td>Steps and functions</td><td>C</td></tr>
+        <tr><td>Object-oriented</td><td>Objects talking to each other</td><td>Java</td></tr>
+        <tr><td>Functional</td><td>Functions that don't change data</td><td>Haskell</td></tr>
+        <tr><td>Logic</td><td>Facts and rules</td><td>Prolog</td></tr>
+      </table></div>
+      <p>Python lets you mix the first three.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>What's the main difference between procedural and object-oriented code?</summary><div class="ans">Procedural code keeps <b>data and functions apart</b>. OOP <b>bundles them</b> into objects.</div></details>
+        <details><summary>Is Python an object-oriented language?</summary><div class="ans"><b>Yes, but not only.</b> You can write plain functions too. Java pushes you to put everything in classes.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 2 OBJECTS -->
+    <section id="objects">
+      <h2>2. Objects</h2>
+      <p class="oneline">An object has <b>state</b> (what it knows) and <b>behaviour</b> (what it can do).</p>
+      <p>A music player knows its volume and current song. It can play, pause and turn up. An OOP program is a group of objects like this, asking each other to do things.</p>
+
+      <h3>Abstraction: hide the detail you don't need</h3>
+      <p>You ask a member for their age. You don't care that it stores a birth year and does a subtraction.</p>
+<pre class="tpl">class Member:
+    def __init__(self, name, birth_year):
+        self.name = name
+        self._birth_year = birth_year
+
+    def age(self, this_year):
+        return this_year - self._birth_year</pre>
+<pre>&gt;&gt;&gt; ana = Member("Ana", 2004)
+&gt;&gt;&gt; ana.age(2026)
+<span class="out">22</span></pre>
+      <div class="how">The <b>interface</b> is what others can use (<code>age()</code>). The <b>implementation</b> is how it works inside (the birth year and the maths). You can change the inside without breaking anyone who only uses the outside.</div>
+
+      <h3>Encapsulation: bundle it, then protect it</h3>
+      <p>Two ideas in one word:</p>
+      <ol>
+        <li><b>Packaging:</b> data and the methods that use it live in the same object.</li>
+        <li><b>Information hiding:</b> outside code goes through the methods, not straight to the data.</li>
+      </ol>
+      <div class="pair">
+        <div><span class="lang">Python</span>
+<pre class="tpl">class Tank:
+    def __init__(self):
+        self._litres = 0      # "_" = hands off
+
+    def fill(self, amount):
+        if amount &gt; 0:
+            self._litres += amount
+
+    def level(self):
+        return self._litres</pre></div>
+        <div><span class="lang">Java</span>
+<pre class="java">class Tank {
+    private int litres = 0;   // enforced
+
+    void fill(int amount) {
+        if (amount &gt; 0) {
+            litres += amount;
+        }
+    }
+
+    int level() {
+        return litres;
+    }
+}</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; tank = Tank()
+&gt;&gt;&gt; tank.fill(30)
+&gt;&gt;&gt; tank.fill(-500)
+&gt;&gt;&gt; tank.level()
+<span class="out">30</span></pre>
+      <div class="trap"><b>Python doesn't enforce privacy.</b> A leading <code>_</code> is only an agreement between programmers: <code>tank._litres = -1</code> still runs. Java's <code>private</code> is checked by the compiler.</div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>A <code>Car</code> object has a colour, a speed and a <code>brake()</code> method. Which are state and which are behaviour?</summary><div class="ans">Colour and speed are <b>state</b>. <code>brake()</code> is <b>behaviour</b>.</div></details>
+        <details><summary>You change <code>Member</code> to store a full birth date instead of a year. <code>age()</code> still takes and returns the same things. Does the calling code need to change?</summary><div class="ans"><b>No.</b> Only the implementation changed, not the interface. That's what abstraction buys you.</div></details>
+        <details><summary>What are the two halves of encapsulation?</summary><div class="ans"><b>Packaging</b> data with behaviour, and <b>information hiding</b>.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 3 CLASSES -->
+    <section id="classes">
+      <h2>3. Classes</h2>
+      <p class="oneline">A class is the blueprint. An object (or <b>instance</b>) is one thing built from it.</p>
+
+      <div class="pair">
+        <div><span class="lang">Python</span>
+<pre class="tpl">class Dog:
+    def __init__(self, name):   # constructor
+        self.name = name        # attribute
+
+    def bark(self):             # method
+        return self.name + " says woof"</pre></div>
+        <div><span class="lang">Java</span>
+<pre class="java">class Dog {
+    private String name;      // attribute
+
+    Dog(String name) {        // constructor
+        this.name = name;
+    }
+
+    String bark() {           // method
+        return name + " says woof";
+    }
+}</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; rex = Dog("Rex")
+&gt;&gt;&gt; fido = Dog("Fido")
+&gt;&gt;&gt; rex.bark()
+<span class="out">'Rex says woof'</span>
+&gt;&gt;&gt; fido.bark()
+<span class="out">'Fido says woof'</span></pre>
+      <p>One class, two objects, each with its own <code>name</code>. <code>self</code> means "the object this method was called on" (Java calls it <code>this</code>).</p>
+
+      <h3>Class-level (static) members</h3>
+      <p>Some things belong to the <b>class itself</b>, shared by every object. For example, a count of how many tickets exist.</p>
+      <div class="pair">
+        <div><span class="lang">Python</span>
+<pre class="tpl">class Ticket:
+    sold = 0                  # shared by all
+
+    def __init__(self, seat):
+        self.seat = seat      # one per object
+        Ticket.sold += 1
+
+    @classmethod
+    def total(cls):
+        return cls.sold</pre></div>
+        <div><span class="lang">Java</span>
+<pre class="java">class Ticket {
+    private static int sold = 0;
+    private String seat;
+
+    Ticket(String seat) {
+        this.seat = seat;
+        sold++;
+    }
+
+    static int total() {
+        return sold;
+    }
+}</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; a = Ticket("A1")
+&gt;&gt;&gt; b = Ticket("A2")
+&gt;&gt;&gt; Ticket.total()
+<span class="out">2</span>
+&gt;&gt;&gt; a.seat, b.seat
+<span class="out">('A1', 'A2')</span></pre>
+      <p>Python also has <code>@staticmethod</code>, for a plain function kept inside a class that needs neither the object nor the class.</p>
+      <div class="trap"><b>A list written at class level is shared.</b> <code>items = []</code> under <code>class</code> gives every object the <em>same</em> list. For one list each, write <code>self.items = []</code> inside <code>__init__</code>.</div>
+
+      <h3>Enumerations (enums)</h3>
+      <p>An enum is a type with a <b>fixed set of named values</b>. It stops typos like <code>"meduim"</code> from sneaking in.</p>
+      <div class="pair">
+        <div><span class="lang">Python</span>
+<pre class="tpl">from enum import Enum
+
+class Size(Enum):
+    SMALL = 1
+    MEDIUM = 2
+    LARGE = 3</pre></div>
+        <div><span class="lang">Java</span>
+<pre class="java">enum Size {
+    SMALL, MEDIUM, LARGE
+}</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; order = Size.MEDIUM
+&gt;&gt;&gt; order == Size.MEDIUM
+<span class="out">True</span>
+&gt;&gt;&gt; order.name
+<span class="out">'MEDIUM'</span>
+&gt;&gt;&gt; Size.HUGE
+<span class="err">AttributeError: type object 'Size' has no attribute 'HUGE'</span></pre>
+
+      <h3>Drawing a class (UML)</h3>
+      <p>A class is drawn as a box with three parts. <b>UML</b> is the standard set of symbols for these drawings.</p>
+      <svg class="dg" viewBox="0 0 400 150" role="img" aria-label="A class box for Ticket: name on top, attributes sold and seat in the middle, method total at the bottom.">
+        <rect class="box" x="20" y="10" width="200" height="130" rx="3"/>
+        <path class="ln" d="M20,42 H220 M20,100 H220"/>
+        <text class="t" x="120" y="31" text-anchor="middle">Ticket</text>
+        <text class="m u" x="32" y="65">- sold: int</text>
+        <text class="m" x="32" y="86">- seat: str</text>
+        <text class="m u" x="32" y="125">+ total(): int</text>
+        <text class="s" x="236" y="31">class name</text>
+        <text class="s" x="236" y="76">attributes</text>
+        <text class="s" x="236" y="125">methods</text>
+      </svg>
+      <p class="cap"><code>+</code> public, <code>-</code> private. <u>Underlined</u> means class-level.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>What's the difference between a class and an object?</summary><div class="ans">The class is the <b>blueprint</b>. An object is <b>one thing made from it</b>, with its own values.</div></details>
+        <details><summary>In <code>rex.bark()</code>, what is <code>self</code>?</summary><div class="ans"><b><code>rex</code></b>. Python passes it in for you.</div></details>
+        <details><summary>What does this print?
+          </summary><pre class="plain">class Team:
+    members = []
+    def add(self, name):
+        self.members.append(name)
+
+red, blue = Team(), Team()
+red.add("Ana")
+print(blue.members)</pre><div class="ans"><b><code>['Ana']</code></b>. <code>members</code> is class-level, so both teams share one list.</div></details>
+        <details><summary>Should "number of players online" be an instance attribute or a class attribute of <code>Player</code>?</summary><div class="ans"><b>Class attribute.</b> It's one fact about all players, not about any single one.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 4 LINKS -->
+    <section id="links">
+      <h2>4. How classes connect</h2>
+      <p class="oneline">Objects are useful together. These words describe <em>how</em> two classes are linked.</p>
+
+      <h3>Association: one object keeps hold of another</h3>
+      <p>A <code>Driver</code> has a <code>Car</code>. In code, an association is just an <b>attribute that stores the other object</b>. The link can change over time.</p>
+<pre class="tpl">class Car:
+    def __init__(self, plate):
+        self.plate = plate
+
+class Driver:
+    def __init__(self):
+        self.car = None       # may have no car yet</pre>
+<pre>&gt;&gt;&gt; sam = Driver()
+&gt;&gt;&gt; sam.car = Car("SGX1234")
+&gt;&gt;&gt; sam.car.plate
+<span class="out">'SGX1234'</span></pre>
+
+      <h3>Navigability: who knows about whom</h3>
+      <p>Above, the driver can find the car, but the car can't find its driver. That's <b>one-way</b>. If both stored each other it would be <b>two-way</b>, and you'd have to keep both sides in step.</p>
+
+      <h3>Multiplicity: how many</h3>
+      <div class="tbl"><table>
+        <tr><th>Written</th><th>Means</th><th>In code</th></tr>
+        <tr><td><code>0..1</code></td><td>None or one</td><td>An attribute that can be <code>None</code></td></tr>
+        <tr><td><code>1</code></td><td>Exactly one</td><td>An attribute always set in <code>__init__</code></td></tr>
+        <tr><td><code>*</code></td><td>Any number</td><td>A list, set or dict</td></tr>
+      </table></div>
+      <svg class="dg" viewBox="0 0 400 130" role="img" aria-label="Driver points to Car with multiplicity zero or one. Library points to Book with multiplicity many.">
+        <rect class="box" x="10" y="12" width="110" height="36" rx="3"/><text class="t" x="65" y="35" text-anchor="middle">Driver</text>
+        <rect class="box" x="280" y="12" width="110" height="36" rx="3"/><text class="t" x="335" y="35" text-anchor="middle">Car</text>
+        <path class="ln" d="M120,30 H279" marker-end="url(#open)"/>
+        <text class="s" x="244" y="22">0..1</text>
+        <text class="s" x="200" y="50" text-anchor="middle">drives</text>
+        <rect class="box" x="10" y="80" width="110" height="36" rx="3"/><text class="t" x="65" y="103" text-anchor="middle">Library</text>
+        <rect class="box" x="280" y="80" width="110" height="36" rx="3"/><text class="t" x="335" y="103" text-anchor="middle">Book</text>
+        <path class="ln" d="M120,98 H279" marker-end="url(#open)"/>
+        <text class="s" x="258" y="90">*</text>
+        <text class="s" x="200" y="118" text-anchor="middle">holds</text>
+      </svg>
+      <p class="cap">The arrow shows navigability. The number sits at the end it counts.</p>
+
+      <h3>Dependency: uses it, but doesn't keep it</h3>
+      <p>A printer needs a document to print, but doesn't store it afterwards. It's a weaker, short-lived link, drawn as a <b>dashed arrow</b>.</p>
+<pre class="tpl">class Document:
+    def __init__(self, text):
+        self.text = text
+
+class Printer:
+    def print_out(self, doc):     # used, not stored
+        return "Printing: " + doc.text</pre>
+<pre>&gt;&gt;&gt; Printer().print_out(Document("hello"))
+<span class="out">'Printing: hello'</span></pre>
+
+      <h3>Composition and aggregation: whole and parts</h3>
+      <p>Both mean "this is made of those". The test is: <b>if the whole is deleted, do the parts still make sense?</b></p>
+      <div class="tbl"><table>
+        <tr><th></th><th>Composition</th><th>Aggregation</th></tr>
+        <tr><td>Parts without the whole?</td><td>No, they go with it</td><td>Yes, they live on</td></tr>
+        <tr><td>Example</td><td>A house and its rooms</td><td>A playlist and its songs</td></tr>
+        <tr><td>Symbol (on the whole's end)</td><td>Filled diamond ◆</td><td>Empty diamond ◇</td></tr>
+      </table></div>
+      <svg class="dg" viewBox="0 0 400 130" role="img" aria-label="House is composed of Rooms, shown with a filled diamond. Playlist aggregates Songs, shown with an empty diamond.">
+        <rect class="box" x="10" y="12" width="110" height="36" rx="3"/><text class="t" x="65" y="35" text-anchor="middle">House</text>
+        <rect class="box" x="280" y="12" width="110" height="36" rx="3"/><text class="t" x="335" y="35" text-anchor="middle">Room</text>
+        <path class="ln" d="M120,30 H280" marker-start="url(#dsolid)"/>
+        <text class="s" x="266" y="22">*</text>
+        <text class="s" x="200" y="50" text-anchor="middle">composition</text>
+        <rect class="box" x="10" y="80" width="110" height="36" rx="3"/><text class="t" x="65" y="103" text-anchor="middle">Playlist</text>
+        <rect class="box" x="280" y="80" width="110" height="36" rx="3"/><text class="t" x="335" y="103" text-anchor="middle">Song</text>
+        <path class="ln" d="M120,98 H280" marker-start="url(#dhollow)"/>
+        <text class="s" x="266" y="90">*</text>
+        <text class="s" x="200" y="118" text-anchor="middle">aggregation</text>
+      </svg>
+<pre class="tpl">class Room:
+    def __init__(self, name):
+        self.name = name
+
+class House:                          # composition
+    def __init__(self, names):
+        self.rooms = [Room(n) for n in names]   # makes its own
+
+class Playlist:                       # aggregation
+    def __init__(self, songs):
+        self.songs = songs            # handed in from outside</pre>
+<pre>&gt;&gt;&gt; home = House(["kitchen", "bedroom"])
+&gt;&gt;&gt; [r.name for r in home.rooms]
+<span class="out">['kitchen', 'bedroom']</span>
+&gt;&gt;&gt; library = ["Song A", "Song B"]
+&gt;&gt;&gt; mix = Playlist(library)
+&gt;&gt;&gt; del mix
+&gt;&gt;&gt; library
+<span class="out">['Song A', 'Song B']</span></pre>
+
+      <h3>Association class: the link has its own data</h3>
+      <p>A member borrows a book. Where does the <b>due date</b> go? It isn't a fact about the member or the book alone, only about that borrowing. So make a class for the link.</p>
+      <svg class="dg" viewBox="0 0 400 130" role="img" aria-label="Member and Book are linked. A dashed line from that link goes to the class Loan, which holds the due date.">
+        <rect class="box" x="10" y="12" width="110" height="36" rx="3"/><text class="t" x="65" y="35" text-anchor="middle">Member</text>
+        <rect class="box" x="280" y="12" width="110" height="36" rx="3"/><text class="t" x="335" y="35" text-anchor="middle">Book</text>
+        <path class="ln" d="M120,30 H280"/>
+        <path class="dl" d="M200,30 V68"/>
+        <rect class="acc" x="135" y="68" width="130" height="54" rx="3"/>
+        <text class="t" x="200" y="89" text-anchor="middle">Loan</text>
+        <path class="ln" d="M135,97 H265"/>
+        <text class="m" x="200" y="113" text-anchor="middle">due_date</text>
+      </svg>
+<pre class="tpl">class Loan:
+    def __init__(self, member, book, due_date):
+        self.member = member
+        self.book = book
+        self.due_date = due_date</pre>
+<pre>&gt;&gt;&gt; loan = Loan("Ana", "Dune", "14 Jan")
+&gt;&gt;&gt; loan.book, loan.due_date
+<span class="out">('Dune', '14 Jan')</span></pre>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary><code>def pay(self, card): card.charge(5)</code> and the card is never saved. Association or dependency?</summary><div class="ans"><b>Dependency.</b> The card is used and forgotten.</div></details>
+        <details><summary>A university has departments. Close the university and the departments are gone. Composition or aggregation?</summary><div class="ans"><b>Composition.</b></div></details>
+        <details><summary>A football team and its players?</summary><div class="ans"><b>Aggregation.</b> Players still exist if the team folds.</div></details>
+        <details><summary>A student takes many courses and gets a grade in each. Where should the grade live?</summary><div class="ans">In an <b>association class</b>, e.g. <code>Enrolment(student, course, grade)</code>.</div></details>
+        <details><summary>A <code>Person</code> may or may not have a passport. What's the multiplicity at the passport end?</summary><div class="ans"><b>0..1</b></div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 5 INHERITANCE -->
+    <section id="inheritance">
+      <h2>5. Inheritance</h2>
+      <p class="oneline">A new class starts with everything an existing class has, then adds or changes things.</p>
+      <p>The existing one is the <b>superclass</b> (parent, base). The new one is the <b>subclass</b> (child). It should pass the <b>"is a"</b> test: a savings account <em>is an</em> account.</p>
+      <svg class="dg" viewBox="0 0 400 140" role="img" aria-label="SavingsAccount and JointAccount both inherit from Account, shown with hollow triangle arrows pointing up to Account.">
+        <rect class="box" x="140" y="8" width="120" height="36" rx="3"/><text class="t" x="200" y="31" text-anchor="middle">Account</text>
+        <rect class="box" x="30" y="94" width="140" height="36" rx="3"/><text class="t" x="100" y="117" text-anchor="middle">SavingsAccount</text>
+        <rect class="box" x="230" y="94" width="140" height="36" rx="3"/><text class="t" x="300" y="117" text-anchor="middle">JointAccount</text>
+        <path class="ln" d="M100,94 V70 H200 V45" marker-end="url(#tri)"/>
+        <path class="ln" d="M300,94 V70 H200"/>
+      </svg>
+      <p class="cap">A hollow triangle points at the parent.</p>
+
+      <div class="pair">
+        <div><span class="lang">Python</span>
+<pre class="tpl">class Account:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def describe(self):
+        return f"{self.owner}: ${self.balance}"
+
+class SavingsAccount(Account):
+    def __init__(self, owner, rate):
+        super().__init__(owner)
+        self.rate = rate
+
+    def add_interest(self):
+        self.deposit(self.balance * self.rate // 100)
+
+    def describe(self):              # override
+        return "Savings, " + super().describe()</pre></div>
+        <div><span class="lang">Java</span>
+<pre class="java">class Account {
+    protected String owner;
+    protected int balance = 0;
+
+    Account(String owner) {
+        this.owner = owner;
+    }
+
+    void deposit(int amount) {
+        balance += amount;
+    }
+
+    String describe() {
+        return owner + ": $" + balance;
+    }
+}
+
+class SavingsAccount extends Account {
+    private int rate;
+
+    SavingsAccount(String owner, int rate) {
+        super(owner);
+        this.rate = rate;
+    }
+
+    void addInterest() {
+        deposit(balance * rate / 100);
+    }
+
+    @Override
+    String describe() {
+        return "Savings, " + super.describe();
+    }
+}</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; s = SavingsAccount("Ana", 5)
+&gt;&gt;&gt; s.deposit(200)          # inherited
+&gt;&gt;&gt; s.add_interest()        # new
+&gt;&gt;&gt; s.describe()            # overridden
+<span class="out">'Savings, Ana: $210'</span>
+&gt;&gt;&gt; isinstance(s, Account)
+<span class="out">True</span></pre>
+
+      <h3>Overriding vs overloading</h3>
+      <div class="tbl"><table>
+        <tr><th></th><th>Overriding</th><th>Overloading</th></tr>
+        <tr><td>What</td><td>A subclass <b>replaces</b> a parent's method</td><td>Several methods share a name but take <b>different parameters</b></td></tr>
+        <tr><td>Parameters</td><td>Same</td><td>Different types or number</td></tr>
+        <tr><td>Where</td><td>Parent and child</td><td>Usually one class</td></tr>
+        <tr><td>In Python?</td><td>Yes</td><td>No: use default values</td></tr>
+      </table></div>
+      <div class="pair">
+        <div><span class="lang">Python: one method, a default</span>
+<pre class="tpl">class Greeter:
+    def greet(self, name, greeting="Hi"):
+        return f"{greeting}, {name}"</pre></div>
+        <div><span class="lang">Java: two methods, one name</span>
+<pre class="java">class Greeter {
+    String greet(String name) {
+        return "Hi, " + name;
+    }
+    String greet(String name, String greeting) {
+        return greeting + ", " + name;
+    }
+}</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; Greeter().greet("Ana")
+<span class="out">'Hi, Ana'</span>
+&gt;&gt;&gt; Greeter().greet("Ana", "Yo")
+<span class="out">'Yo, Ana'</span></pre>
+      <div class="trap"><b>In Python a second <code>def</code> with the same name silently replaces the first.</b> You don't get two versions.</div>
+
+      <h3>Multiple inheritance</h3>
+      <p>A class with two parents. <b>Python allows it. Java doesn't</b> (Java lets you implement many interfaces instead, next section).</p>
+<pre class="tpl">class Camera:
+    def snap(self):
+        return "click"
+
+class Phone:
+    def call(self):
+        return "ring"
+
+class SmartPhone(Phone, Camera):
+    pass</pre>
+<pre>&gt;&gt;&gt; p = SmartPhone()
+&gt;&gt;&gt; p.call(), p.snap()
+<span class="out">('ring', 'click')</span>
+&gt;&gt;&gt; [c.__name__ for c in SmartPhone.__mro__]
+<span class="out">['SmartPhone', 'Phone', 'Camera', 'object']</span></pre>
+      <p>If both parents had the same method, Python searches in that order (the <b>MRO</b>, method resolution order) and uses the first it finds.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Should <code>Engine</code> be a subclass of <code>Car</code>?</summary><div class="ans"><b>No.</b> An engine isn't a car. A car <em>has an</em> engine, so it's composition.</div></details>
+        <details><summary>What does <code>super().__init__(owner)</code> do?</summary><div class="ans">Runs the <b>parent's constructor</b>, so the parent's attributes get set up.</div></details>
+        <details><summary>A subclass defines <code>area(self)</code> and so does its parent. Overriding or overloading?</summary><div class="ans"><b>Overriding.</b></div></details>
+        <details><summary>What does this print?</summary><pre class="plain">class A:
+    def hello(self): return "A"
+class B(A):
+    pass
+class C(B):
+    def hello(self): return "C" + super().hello()
+
+print(C().hello())</pre><div class="ans"><b>CA</b>. <code>super()</code> looks in <code>B</code>, finds nothing, then uses <code>A</code>'s.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 6 INTERFACES -->
+    <section id="interfaces">
+      <h2>6. Interfaces and abstract classes</h2>
+      <p class="oneline">Ways to say "any class of this kind <b>must have these methods</b>".</p>
+
+      <h3>Interface: a promise, with no code</h3>
+      <p>An interface lists method names. A class that <b>implements</b> it promises to write them all. Code that uses it only needs to trust the promise.</p>
+      <div class="pair">
+        <div><span class="lang">Python (Protocol)</span>
+<pre class="tpl">from typing import Protocol
+
+class Payable(Protocol):
+    def pay(self) -&gt; int: ...
+
+class Freelancer:          # no need to name it
+    def pay(self):
+        return 300
+
+def payroll(people: list[Payable]):
+    return sum(p.pay() for p in people)</pre></div>
+        <div><span class="lang">Java</span>
+<pre class="java">interface Payable {
+    int pay();
+}
+
+class Freelancer implements Payable {
+    public int pay() {
+        return 300;
+    }
+}</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; payroll([Freelancer(), Freelancer()])
+<span class="out">600</span></pre>
+      <div class="how"><b>Duck typing:</b> Python only cares that the object has a <code>pay()</code> method when you call it. <code>Protocol</code> writes that expectation down so editors and type checkers can catch mistakes. Java insists on <code>implements</code>.</div>
+
+      <h3>Abstract class: a half-built class</h3>
+      <p>It can hold real code <em>and</em> leave some methods blank for subclasses. You <b>can't create an object</b> from it directly.</p>
+      <div class="pair">
+        <div><span class="lang">Python</span>
+<pre class="tpl">from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):            # blank
+        pass
+
+    def describe(self):        # shared code
+        return f"area {self.area()}"
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side ** 2</pre></div>
+        <div><span class="lang">Java</span>
+<pre class="java">abstract class Shape {
+    abstract int area();       // blank
+
+    String describe() {        // shared code
+        return "area " + area();
+    }
+}
+
+class Square extends Shape {
+    private int side;
+
+    Square(int side) {
+        this.side = side;
+    }
+
+    int area() {
+        return side * side;
+    }
+}</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; Square(4).describe()
+<span class="out">'area 16'</span>
+&gt;&gt;&gt; Shape()
+<span class="err">TypeError: Can't instantiate abstract class Shape without an implementation for abstract method 'area'</span></pre>
+
+      <svg class="dg" viewBox="0 0 400 150" role="img" aria-label="Square extends the abstract class Shape with a solid line. Freelancer implements the interface Payable with a dashed line.">
+        <rect class="acc" x="20" y="8" width="150" height="44" rx="3"/><text class="t i" x="95" y="35" text-anchor="middle">Shape</text>
+        <rect class="acc" x="230" y="8" width="150" height="44" rx="3"/>
+        <text class="s" x="305" y="25" text-anchor="middle">«interface»</text><text class="t" x="305" y="43" text-anchor="middle">Payable</text>
+        <rect class="box" x="20" y="104" width="150" height="36" rx="3"/><text class="t" x="95" y="127" text-anchor="middle">Square</text>
+        <rect class="box" x="230" y="104" width="150" height="36" rx="3"/><text class="t" x="305" y="127" text-anchor="middle">Freelancer</text>
+        <path class="ln" d="M95,104 V53" marker-end="url(#tri)"/>
+        <path class="dl" d="M305,104 V53" marker-end="url(#tri)"/>
+        <text class="s" x="104" y="82">extends</text>
+        <text class="s" x="314" y="82">implements</text>
+      </svg>
+      <p class="cap">Solid line for extending a class, dashed for implementing an interface. Abstract names are in <em>italics</em>.</p>
+
+      <h3>Which is which</h3>
+      <div class="tbl"><table>
+        <tr><th></th><th>Interface</th><th>Abstract class</th><th>Normal class</th></tr>
+        <tr><td>Says what methods exist</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Provides the code</td><td>No*</td><td>Some of it</td><td>All of it</td></tr>
+        <tr><td>Can create objects</td><td>No</td><td>No</td><td>Yes</td></tr>
+        <tr><td>How many can a Java class take?</td><td>Many</td><td>One</td><td>One</td></tr>
+      </table></div>
+      <p class="cap" style="margin-top:0">*Newer Java allows <code>default</code> methods with code in an interface.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Why can't you write <code>Shape()</code>?</summary><div class="ans"><code>Shape</code> is abstract: <b><code>area()</code> has no code</b>, so the object would be incomplete.</div></details>
+        <details><summary>You add <code>class Circle(Shape)</code> but forget to write <code>area</code>. What happens at <code>Circle()</code>?</summary><div class="ans"><b>TypeError.</b> It still has an unfilled abstract method.</div></details>
+        <details><summary>A bird and a plane share no code, but both can <code>fly()</code>. Interface or abstract class?</summary><div class="ans"><b>Interface.</b> They share a promise, not code.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 7 POLYMORPHISM -->
+    <section id="polymorphism">
+      <h2>7. Polymorphism</h2>
+      <p class="oneline">One call, different behaviour depending on which object receives it. The word means "many forms".</p>
+      <div class="pair">
+        <div><span class="lang">Python</span>
+<pre class="tpl">class Notice:
+    def send(self, msg):
+        return "?"
+
+class Email(Notice):
+    def send(self, msg):
+        return "email: " + msg
+
+class Text(Notice):
+    def send(self, msg):
+        return "SMS: " + msg
+
+def alert_all(notices, msg):
+    return [n.send(msg) for n in notices]</pre></div>
+        <div><span class="lang">Java</span>
+<pre class="java">class Notice {
+    String send(String msg) {
+        return "?";
+    }
+}
+
+class Email extends Notice {
+    String send(String msg) {
+        return "email: " + msg;
+    }
+}
+
+class Text extends Notice {
+    String send(String msg) {
+        return "SMS: " + msg;
+    }
+}
+
+// inside some method:
+for (Notice n : notices) {
+    System.out.println(n.send("hi"));
+}</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; alert_all([Email(), Text()], "hi")
+<span class="out">['email: hi', 'SMS: hi']</span></pre>
+      <p><code>alert_all</code> has no <code>if</code> checking the type. Add a <code>Push</code> class tomorrow and it works unchanged. That's the payoff.</p>
+
+      <h3>The three things that make it work</h3>
+      <ol>
+        <li><b>Substitutability:</b> a subclass object can be used wherever the superclass is expected. An <code>Email</code> is a <code>Notice</code>. (Not the other way round.)</li>
+        <li><b>Overriding:</b> each subclass writes its own <code>send</code>.</li>
+        <li><b>Dynamic binding:</b> which <code>send</code> runs is decided <b>while the program runs</b>, by the object's real type.</li>
+      </ol>
+
+      <h3>Static vs dynamic binding</h3>
+      <div class="tbl"><table>
+        <tr><th></th><th>Static (early)</th><th>Dynamic (late)</th></tr>
+        <tr><td>Decided</td><td>When compiling</td><td>When running</td></tr>
+        <tr><td>Based on</td><td>The <b>declared</b> type</td><td>The object's <b>real</b> type</td></tr>
+        <tr><td>Used for</td><td>Overloaded methods</td><td>Overridden methods</td></tr>
+      </table></div>
+      <p>Java does both. Here the variable is declared as <code>Notice</code> but really holds an <code>Email</code>:</p>
+<pre class="java">static String kind(Notice n) { return "some notice"; }
+static String kind(Email e)  { return "an email"; }
+
+Notice n = new Email();
+n.send("hi");   // "email: hi"    dynamic: real type is Email
+kind(n);        // "some notice"  static: declared type is Notice</pre>
+      <p>Python only does the dynamic kind, since variables have no declared type that matters at run time.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>In Java, is <code>Notice n = new Email();</code> allowed? What about <code>Email e = new Notice();</code>?</summary><div class="ans">The first is <b>allowed</b>. The second is <b>not</b>: every email is a notice, but not every notice is an email.</div></details>
+        <details><summary><code>Notice n = new Text(); n.send("x");</code> Which <code>send</code> runs?</summary><div class="ans"><b><code>Text</code>'s.</b> Overridden methods use the real type.</div></details>
+        <details><summary>What three ideas combine to give polymorphism?</summary><div class="ans"><b>Substitutability, overriding, dynamic binding.</b></div></details>
+        <details><summary>You see <code>if type(x) == Circle: ... elif type(x) == Square: ...</code> What would OOP do instead?</summary><div class="ans">Give each class an <code>area()</code> method and just call <b><code>x.area()</code></b>.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 8 PYTHON -->
+    <section id="python">
+      <h2>8. Python specifics</h2>
+      <p class="oneline">Four things Python does its own way.</p>
+
+      <h3>Dunder methods: plug into built-in syntax</h3>
+      <p>"Dunder" = double underscore. Python calls these for you.</p>
+<pre class="tpl">class Money:
+    def __init__(self, cents):
+        self.cents = cents
+
+    def __str__(self):             # print(m)
+        return f"${self.cents / 100:.2f}"
+
+    def __eq__(self, other):       # m == n
+        return self.cents == other.cents
+
+    def __lt__(self, other):       # m &lt; n, and sorting
+        return self.cents &lt; other.cents
+
+    def __add__(self, other):      # m + n
+        return Money(self.cents + other.cents)</pre>
+<pre>&gt;&gt;&gt; coffee, cake = Money(450), Money(300)
+&gt;&gt;&gt; print(coffee + cake)
+<span class="out">$7.50</span>
+&gt;&gt;&gt; coffee == Money(450)
+<span class="out">True</span>
+&gt;&gt;&gt; print(min(coffee, cake))
+<span class="out">$3.00</span></pre>
+      <div class="tbl"><table>
+        <tr><th>Method</th><th>Runs when you write</th></tr>
+        <tr><td><code>__init__</code></td><td><code>Money(450)</code></td></tr>
+        <tr><td><code>__str__</code></td><td><code>print(m)</code>, <code>str(m)</code></td></tr>
+        <tr><td><code>__repr__</code></td><td>Showing <code>m</code> in the REPL or inside a list</td></tr>
+        <tr><td><code>__eq__</code></td><td><code>m == n</code></td></tr>
+        <tr><td><code>__lt__</code></td><td><code>m &lt; n</code>, <code>sorted()</code>, <code>heapq</code></td></tr>
+        <tr><td><code>__len__</code></td><td><code>len(m)</code></td></tr>
+      </table></div>
+
+      <h3>@property: looks like an attribute, runs a method</h3>
+      <p>Java classes often have <code>getX()</code> and <code>setX()</code>. In Python, start with a plain attribute. If you later need a check, add a property and callers don't change.</p>
+<pre class="tpl">class Thermostat:
+    def __init__(self, temp):
+        self.temp = temp               # goes through the setter
+
+    @property
+    def temp(self):
+        return self._temp
+
+    @temp.setter
+    def temp(self, value):
+        if value &gt; 30:
+            raise ValueError("too hot")
+        self._temp = value</pre>
+<pre>&gt;&gt;&gt; t = Thermostat(22)
+&gt;&gt;&gt; t.temp = 25
+&gt;&gt;&gt; t.temp
+<span class="out">25</span>
+&gt;&gt;&gt; t.temp = 99
+<span class="err">ValueError: too hot</span></pre>
+
+      <h3>@dataclass: less typing for data-holding classes</h3>
+      <p>It writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> for you.</p>
+<pre class="tpl">from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: int
+    y: int</pre>
+<pre>&gt;&gt;&gt; Point(1, 2)
+<span class="out">Point(x=1, y=2)</span>
+&gt;&gt;&gt; Point(1, 2) == Point(1, 2)
+<span class="out">True</span></pre>
+
+      <h3>abc and Protocol</h3>
+      <p>Both are in <a href="#interfaces" style="color:var(--accent)">section 6</a>: use <code>ABC</code> when subclasses should share code, <code>Protocol</code> when you only care which methods exist.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Which method makes <code>len(playlist)</code> work?</summary><div class="ans"><b><code>__len__</code></b></div></details>
+        <details><summary>Without <code>__eq__</code>, what does <code>Money(5) == Money(5)</code> give?</summary><div class="ans"><b>False.</b> By default <code>==</code> asks whether they're the very same object.</div></details>
+        <details><summary>With a <code>@property</code> called <code>temp</code>, do you write <code>t.temp</code> or <code>t.temp()</code>?</summary><div class="ans"><b><code>t.temp</code></b>, no brackets.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 9 COMPOSITION VS INHERITANCE -->
+    <section id="composition">
+      <h2>9. Composition vs inheritance</h2>
+      <p class="oneline">Two ways to reuse code: <b>be</b> a thing (inherit) or <b>have</b> a thing (compose). When unsure, compose.</p>
+      <p>Say you want a stack, and a list already does most of the work.</p>
+      <div class="pair">
+        <div><span class="lang">Inheritance: leaks</span>
+<pre class="tpl">class LeakyStack(list):
+    def push(self, x):
+        self.append(x)</pre></div>
+        <div><span class="lang">Composition: only what you allow</span>
+<pre class="tpl">class Stack:
+    def __init__(self):
+        self._items = []
+
+    def push(self, x):
+        self._items.append(x)
+
+    def pop(self):
+        return self._items.pop()</pre></div>
+      </div>
+<pre>&gt;&gt;&gt; bad = LeakyStack()
+&gt;&gt;&gt; bad.push(1)
+&gt;&gt;&gt; bad.push(2)
+&gt;&gt;&gt; bad.insert(0, 99)       # not a stack move!
+&gt;&gt;&gt; bad
+<span class="out">[99, 1, 2]</span>
+&gt;&gt;&gt; good = Stack()
+&gt;&gt;&gt; good.push(1)
+&gt;&gt;&gt; good.insert(0, 99)
+<span class="err">AttributeError: 'Stack' object has no attribute 'insert'</span></pre>
+      <div class="tbl"><table>
+        <tr><th>Use inheritance when</th><th>Use composition when</th></tr>
+        <tr><td>"B is an A" is really true</td><td>"B has an A" or "B uses an A"</td></tr>
+        <tr><td>B should support <em>everything</em> A does</td><td>You only want some of what A does</td></tr>
+        <tr><td>The relationship won't change</td><td>You may want to swap the part later</td></tr>
+      </table></div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>A <code>Car</code> and an <code>Engine</code>?</summary><div class="ans"><b>Composition.</b> A car has an engine.</div></details>
+        <details><summary>A <code>Manager</code> who can do everything an <code>Employee</code> can, plus approve leave?</summary><div class="ans"><b>Inheritance</b> fits. But if people get promoted and demoted, a <code>role</code> attribute (composition) is easier to change.</div></details>
+        <details><summary>What's the problem with <code>class LeakyStack(list)</code>?</summary><div class="ans">It inherits <b>every list method</b>, including ones that break the stack rule.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 10 SOLID -->
+    <section id="solid">
+      <h2>10. SOLID, in brief</h2>
+      <p class="oneline">Five rules of thumb for classes that are easy to change.</p>
+
+      <div class="letter">
+        <h3>S · Single responsibility</h3>
+        <p>A class should have <b>one job</b>.</p>
+<pre class="plain"># Instead of one Report class that does everything:
+class Report: ...         # holds the figures
+class ReportPrinter: ...  # lays them out
+class ReportSaver: ...    # writes the file</pre>
+      </div>
+
+      <div class="letter">
+        <h3>O · Open/closed</h3>
+        <p>Add new behaviour by <b>adding code, not editing</b> code that already works.</p>
+<pre class="plain"># Section 7: a new Push notice is a new class.
+# alert_all() doesn't change.
+class Push(Notice):
+    def send(self, msg):
+        return "push: " + msg</pre>
+      </div>
+
+      <div class="letter">
+        <h3>L · Liskov substitution</h3>
+        <p>A subclass must work <b>anywhere its parent works</b>, without surprises.</p>
+<pre class="plain">class Bird:
+    def fly(self): ...
+
+class Penguin(Bird):
+    def fly(self):
+        raise Exception("can't!")   # breaks code that expects a Bird</pre>
+      </div>
+
+      <div class="letter">
+        <h3>I · Interface segregation</h3>
+        <p><b>Several small interfaces</b> beat one big one. Don't force a class to write methods it can't use.</p>
+<pre class="plain"># Not: Machine with print(), scan() and fax()
+# But: Printer, Scanner, Fax
+class OldPrinter(Printer):          # only has to print
+    ...</pre>
+      </div>
+
+      <div class="letter">
+        <h3>D · Dependency inversion</h3>
+        <p>Depend on <b>"something that can do X"</b>, not on one particular class.</p>
+<pre class="plain">class Signup:
+    def __init__(self, notice):     # any Notice will do
+        self.notice = notice
+
+Signup(Email())
+Signup(Text())                      # no change to Signup</pre>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>A <code>User</code> class stores user data, sends emails and draws the profile page. Which rule does it break?</summary><div class="ans"><b>Single responsibility.</b></div></details>
+        <details><summary>A <code>ReadOnlyFile</code> subclass of <code>File</code> crashes when you call <code>write()</code>. Which rule?</summary><div class="ans"><b>Liskov substitution.</b></div></details>
+        <details><summary>Every new payment type means adding another <code>elif</code> to <code>checkout()</code>. Which rule?</summary><div class="ans"><b>Open/closed.</b> Give each payment type its own class with a <code>pay()</code> method.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== CHEAT SHEET -->
+    <section id="cheatsheet">
+      <h2>Cheat sheet</h2>
+      <div class="tbl"><table>
+        <tr><th>Word</th><th>In one line</th></tr>
+        <tr><td>Object</td><td>State plus behaviour</td></tr>
+        <tr><td>Class</td><td>Blueprint for objects</td></tr>
+        <tr><td>Abstraction</td><td>Show what it does, hide how</td></tr>
+        <tr><td>Encapsulation</td><td>Bundle data with methods, protect the data</td></tr>
+        <tr><td>Class-level / static</td><td>Belongs to the class, shared by all objects</td></tr>
+        <tr><td>Enum</td><td>A fixed set of named values</td></tr>
+        <tr><td>Inheritance</td><td>Subclass gets the parent's attributes and methods</td></tr>
+        <tr><td>Overriding</td><td>Subclass replaces a parent method</td></tr>
+        <tr><td>Overloading</td><td>Same name, different parameters</td></tr>
+        <tr><td>Interface</td><td>Method names a class promises to have</td></tr>
+        <tr><td>Abstract class</td><td>Partly written class you can't create directly</td></tr>
+        <tr><td>Polymorphism</td><td>Same call, behaviour depends on the object</td></tr>
+        <tr><td>Dynamic binding</td><td>Method chosen at run time by real type</td></tr>
+      </table></div>
+
+      <h3>UML arrows</h3>
+      <svg class="dg" viewBox="0 0 400 220" role="img" aria-label="Key: solid line with open arrow is association. Dashed with open arrow is dependency. Solid with hollow triangle is inheritance. Dashed with hollow triangle is implements. Filled diamond is composition. Empty diamond is aggregation.">
+        <path class="ln" d="M10,20 H150" marker-end="url(#open)"/><text x="170" y="24">Association (keeps a reference)</text>
+        <path class="dl" d="M10,56 H150" marker-end="url(#open)"/><text x="170" y="60">Dependency (uses briefly)</text>
+        <path class="ln" d="M10,92 H150" marker-end="url(#tri)"/><text x="170" y="96">Inherits from</text>
+        <path class="dl" d="M10,128 H150" marker-end="url(#tri)"/><text x="170" y="132">Implements an interface</text>
+        <path class="ln" d="M10,164 H150" marker-start="url(#dsolid)"/><text x="170" y="168">Composition (◆ on the whole)</text>
+        <path class="ln" d="M10,200 H150" marker-start="url(#dhollow)"/><text x="170" y="204">Aggregation (◇ on the whole)</text>
+      </svg>
+
+      <h3>Python ↔ Java</h3>
+      <div class="tbl"><table>
+        <tr><th>Idea</th><th>Python</th><th>Java</th></tr>
+        <tr><td>Constructor</td><td><code>__init__</code></td><td>Class name</td></tr>
+        <tr><td>This object</td><td><code>self</code></td><td><code>this</code></td></tr>
+        <tr><td>Private</td><td><code>_name</code> (agreement)</td><td><code>private</code></td></tr>
+        <tr><td>Shared by class</td><td>Class attribute</td><td><code>static</code></td></tr>
+        <tr><td>Inherit</td><td><code>class B(A)</code></td><td><code>class B extends A</code></td></tr>
+        <tr><td>Parent's method</td><td><code>super().f()</code></td><td><code>super.f()</code></td></tr>
+        <tr><td>Interface</td><td><code>Protocol</code></td><td><code>interface</code></td></tr>
+        <tr><td>Abstract</td><td><code>ABC</code>, <code>@abstractmethod</code></td><td><code>abstract</code></td></tr>
+      </table></div>
+      <p style="color:var(--muted);font-size:14px">Topic order follows the OOP chapter of the NUS CS2113 <a href="https://nus-cs2113-ay2627-s1.github.io/website/se-book-adapted/chapters/oop.html" style="color:var(--accent)">software engineering textbook</a>. Explanations and examples here are rewritten.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+// Highlight the section being read in the contents list; on phones, keep its chip in view.
+(function () {
+  var list = document.getElementById("toc");
+  var links = [].slice.call(list.querySelectorAll("a"));
+  var secs = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  var current = -1, waiting = false;
+  function update() {
+    waiting = false;
+    var line = window.innerHeight * 0.3, found = 0;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].getBoundingClientRect().top <= line) found = i;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) found = secs.length - 1;
+    if (found === current) return;
+    current = found;
+    links.forEach(function (a, i) {
+      if (i === found) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    if (list.scrollWidth > list.clientWidth) {
+      var a = links[found];
+      list.scrollLeft += a.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - a.offsetWidth) / 2;
+    }
+  }
+  window.addEventListener("scroll", function () {
+    if (!waiting) { waiting = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+</body>
+</html>
