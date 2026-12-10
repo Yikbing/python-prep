@@ -94,7 +94,7 @@ All three share the architecture page's look and layout: the same colour tokens,
 
 - **APIs** (`apis.html`). Sections: `basics`, `methods`, `status`, `json`, `rest`, `auth`, `errors`, `calling`, `building`, `cheatsheet`. Python and JavaScript versions sit next to each other, each headed by a `<div class="lang">`. The code is shown as plain `<pre>` blocks, not `>>>` sessions, and **the request/response examples were not run** (they would need a real server). So `check_examples.py` has nothing to check here: read new examples carefully by hand.
 - **SQL** (`sql.html`). Sections 1–9: `tables`, `select`, `null`, `changes`, `groups`, `joins`, `subqueries`, `python`, `practice` (after an unnumbered `start`). Then an "Extras" group: `windows`, `normalise`, `indexes`, `transactions`, `nosql`. Every example uses the same small school database, shown in `#start`. Queries are `<pre class="sql">` with `<span class="kw">` keywords, and each result is a `<div class="res">` table under its query. **The results came from real SQLite runs**: if you change a query or the sample data, run it again in SQLite (the Python setup in `#python` builds the database) and paste in the real output.
-- **OOP** (`oop.html`). Sections: `what`, `objects`, `classes`, `links`, `inheritance`, `interfaces`, `polymorphism`, `python`, `composition`, `solid`, `cheatsheet`. Python comes first, with Java beside it (two columns that stack on phones). The Python examples are checked REPL sessions (`<pre>` with `>>>`, setup code in `<pre class="tpl">`): `check_examples.py oop.html` runs **65 examples**. Java blocks are `<pre class="java">` and aren't run.
+- **OOP** (`oop.html`). Sections: `what`, `objects`, `classes`, `links`, `inheritance`, `interfaces`, `polymorphism`, `python`, `composition`, `solid`, `cheatsheet`. Python comes first, with Java beside it (two columns that stack on phones). The Python examples are checked REPL sessions (`<pre>` with `>>>`, setup code in `<pre class="tpl">`): `check_examples.py oop.html` runs **66 examples**. Java blocks are `<pre class="java">` and aren't run.
 
 ### Layout on different screens (all pages)
 
@@ -107,7 +107,7 @@ All three share the architecture page's look and layout: the same colour tokens,
 
 ## 4. How to check changes
 
-1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html` and `oop.html`. Each must end `failed: 0` (638, 33 and 65 examples as of this handoff). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
+1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html` and `oop.html`. Each must end `failed: 0` (638, 33 and 66 examples as of this handoff). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
 2. JS syntax: extract the `<script>` contents of each page and run `node --check` on them.
 3. Navbar: `python sync_nav.py` should say every page is "already up to date". If it rewrites one, a page was hand-edited inside the markers.
 4. Look at it: from this folder run `python -m http.server 8765`, open `http://localhost:8765/`, and check desktop and phone widths (375px) in light and dark mode. Add `?v=2` etc. to the URL to dodge browser caching.
