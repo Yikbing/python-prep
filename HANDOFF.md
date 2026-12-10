@@ -29,13 +29,23 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 
 | File | What it is |
 |---|---|
-| `index.html` | Home page linking to the two pages below. |
+| `index.html` | Home page with one link card per page below. |
 | `python-prep.html` | **Study page**: a 10-stage learning path, a topic map, 11 lesson sections with quizzes, and a cheat sheet. |
 | `python-drill-log.html` | **Drill log**: pattern templates, syntax notes, code-review bug patterns, quick-reference tables, and a progress card. |
-| `check_examples.py` | Checks every `>>>` example in the study page gives the output shown. |
+| `architecture.html` | **Architecture page**: software architecture beyond LeetCode (client-server, layers/MVC, monolith vs microservices, queues and pub/sub, building blocks, P2P, serverless, a worked example), with diagrams and quizzes. |
+| `check_examples.py` | Checks every `>>>` example in a page gives the output shown (works on the study page and the architecture page). |
 | `HANDOFF.md` | This file. |
 
 All pages are single self-contained HTML files: inline CSS and JS, no build step, no frameworks. Only Google Fonts load from the web; they fall back to system fonts offline.
+
+### Site navbar (every page)
+
+- A slim sticky bar at the very top of all four pages: **Home · Study · Drill log · Architecture**. The current page's link has `aria-current="page"` (accent colour and underline).
+- Markup: `<div class="sitenav" role="navigation" aria-label="Site pages"><div class="sitenav-in">` with plain `<a>` links, placed straight after the `<style>` block (first thing in `<body>` on `index.html`). It's deliberately a `div`, not a `<nav>`: the study page styles every bare `nav`.
+- CSS: one identical block, marked `/* ---- site navbar ... */`, at the end of each page's `<style>`. It uses only the shared token names (`--bg`, `--fg`, `--muted`, `--line`, `--accent`), so it picks up each page's own light/dark colours. `index.html` sets `--nav-max: 640px` so the links line up with its narrow column.
+- `--navh` (45px + the iPhone safe-area inset) is the bar's height. The sidebars (`top: calc(var(--navh) + 24px)`), the phone chip bars (`top: calc(var(--navh) - 1px)`, overlapping by 1px so no content peeks through) and the `scroll-padding`/`scroll-margin` values all add it, so jumps land below both bars.
+- The bar replaces the body's top padding, so each page puts its old top gap on the main wrapper instead (`.wrap`/`.layout` `margin-top`, 0 on phones).
+- **When adding a page:** copy the navbar markup and CSS block from any page, add the new link to the navbar on every page, and add a card to `index.html`. All four links fit at 375px (44px-tall tap targets); the bar scrolls sideways on its own if more are ever added.
 
 ### Study page (`python-prep.html`)
 
@@ -57,18 +67,26 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 - Progress items: `<div class="prog-item done|part|todo|skip">` with a matching `<span class="chip ...">`.
 - Update the "Last updated" date in the header when you change it.
 
-### Layout on different screens (both pages)
+### Architecture page (`architecture.html`)
 
+- Same look and tokens as the study page. Sidebar `<nav class="toc">` (static list, so it works without JS) + `<main>`; at ≤700px it becomes a sticky chip bar under the navbar, like the study page.
+- Sections: `start`, `client-server`, `layers`, `monolith`, `events`, `blocks`, `p2p`, `serverless`, `example`, `cheatsheet`. Each topic has: a one-line summary, an inline SVG diagram, why/how, a "Use it when / Avoid when" pair (`<div class="uw">`), real examples (`.ex`), and a quiz. Small Python REPL snippets tie ideas to things the learner knows (cache = dict, queue = deque, pub/sub = dict of lists); they use the same `<pre>` format as the study page and are checked by `check_examples.py` (33 examples).
+- **Diagrams:** `<svg class="dg" viewBox="0 0 400 H">`, coloured only through classes (`.box`, `.acc`, `.dash`, `.ln`, `.lna`, text `.s` small / `.t` title) so they follow light/dark. Arrowheads are the shared markers `url(#arr)` and `url(#arra)` defined once at the top of `<body>`. Keep the viewBox 400 wide so text stays readable at 375px, and check labels don't overlap boxes.
+- **Quizzes:** `section[data-quiz]` contains `<div class="quiz">` with `<div class="mcq" data-a="N">` (N = 0-based index of the right button), a `.q`, `.opts` buttons and a `.why` explanation shown once answered right. Getting all of a section's questions right marks it done (✓ in the sidebar). Progress is saved under localStorage key `arch-v1` (`{done: {sectionId: true}}`), so don't rename section ids. Non-HTTP code blocks use `<pre class="http">` / `<pre class="plain">` so the checker skips them.
+
+### Layout on different screens (all pages)
+
+- All pages: the site navbar sticks to the top; everything else sticks below it.
 - Desktop: sticky sidebar contents list with scroll highlighting.
-- ≤980px (drill log) / ≤700px (study page): the sidebar becomes a sticky top bar with sideways-scrolling chips; the current chip auto-scrolls into view.
+- ≤980px (drill log) / ≤700px (study and architecture pages): the sidebar becomes a sticky top bar with sideways-scrolling chips; the current chip auto-scrolls into view.
 - ≤700px: smaller code text, tables fit the screen, bigger tap targets.
 - Light and dark mode via CSS variables on `:root` (`prefers-color-scheme`).
 - The page must never scroll sideways at 375px wide.
 
 ## 4. How to check changes
 
-1. Examples (study page): `python check_examples.py python-prep.html` → must end `failed: 0` (638 examples as of this handoff).
-2. JS syntax: extract the `<script>` contents and run `node --check` on them.
+1. Examples: `python check_examples.py python-prep.html` and `python check_examples.py architecture.html` → both must end `failed: 0` (638 and 33 examples as of this handoff).
+2. JS syntax: extract the `<script>` contents of each page and run `node --check` on them.
 3. Look at it: from this folder run `python -m http.server 8765`, open `http://localhost:8765/`, and check desktop and phone widths (375px) in light and dark mode. Add `?v=2` etc. to the URL to dodge browser caching.
 
 ## 5. Publishing (git)
