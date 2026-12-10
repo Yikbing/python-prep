@@ -148,3 +148,25 @@ The APIs, SQL and OOP pages save nothing.
 - Workflow: edit → run the checks above → `git add <the files you changed>` → `git commit -m "..."` → `git push`. Ask the learner before pushing if they haven't said to.
 - Each device keeps its own ticks and quiz marks (localStorage), so phone and laptop progress don't sync by themselves. Copy progress / Paste progress on the Plan page moves them by hand.
 - Older claude.ai artifact copies of both pages exist but are out of date. This repo is the source of truth.
+
+### Branches and the cloud pages (in progress)
+
+- Only `main` is published. Work that isn't approved yet lives on other branches and is merged into `main` only after the learner says so.
+- Four cloud sessions are building on their own branches (none merged yet):
+
+| Branch | Adds |
+|---|---|
+| `cloud/pattern-templates` | Backtracking, Greedy, Union Find, Dijkstra and Trie templates in section 9 of `python-prep.html`, plus cheat-sheet rows and quiz questions |
+| `cloud/interview-page` | `interview.html`: problem-solving communication, mock transcript, STAR behavioural answers, online assessment tips |
+| `cloud/git-page` | `git.html`: Git and GitHub recap |
+| `cloud/testing-page` | `testing.html`: pytest and debugging |
+
+- `integrate-cloud-pages` is the branch that pulls them together. `sync_nav.py` already lists `interview.html`, `git.html` and `testing.html`; links appear only once each file exists.
+- **To integrate**, on `integrate-cloud-pages`:
+  1. `git fetch origin`, then merge each `cloud/*` branch that's ready (by full ref, e.g. `git merge origin/cloud/git-page`).
+  2. Run `python sync_nav.py` (this replaces each new page's `<!-- site-nav goes here -->` placeholder).
+  3. Add an `index.html` card for each new page.
+  4. Give each new page a section in this handoff and add it to the files table.
+  5. Run all checks (section 4), including `check_examples.py` on `python-prep.html`.
+  6. Ask the learner before merging into `main`.
+- Once everything is merged, delete this subsection.
