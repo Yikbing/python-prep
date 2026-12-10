@@ -668,8 +668,8 @@ and have 1 and 1 different commits each, respectively.</pre>
 Successfully rebased and updated refs/heads/main.
 <span class="c">$ git push</span>
 To ../remote.git
-   2b86e2d..933b84d  main -&gt; main</pre>
-      <p><code>--rebase</code> is fine here: it only rewrites <b>your</b> commit that nobody else has yet. If you run plain <code>git pull</code> on diverged branches, recent versions of Git stop with "Need to specify how to reconcile divergent branches" and lists the options. Pick one once with <code>git config --global pull.rebase false</code> (merge) or <code>true</code> (rebase).</p>
+   933b84d..0f39e5a  main -&gt; main</pre>
+      <p>The push goes from your teammate's commit (<code>933b84d</code>) to your rebased one: the rebase gave your commit a new ID. <code>--rebase</code> is fine here: it only rewrites <b>your</b> commit that nobody else has yet. If you run plain <code>git pull</code> on diverged branches, recent versions of Git stop with "Need to specify how to reconcile divergent branches" and list the options. Pick one once with <code>git config --global pull.rebase false</code> (merge) or <code>true</code> (rebase).</p>
 
       <div class="trap"><b>Common mistakes</b>
         <ul>
@@ -861,7 +861,7 @@ Dropped refs/stash@{0} (040fad2559ff82100593d3f05256e5cdbccfab52)</pre>
       <p>Stash ignores untracked files unless you add <code>-u</code>. Don't let stashes pile up: they're easy to forget.</p>
 
       <h3><code>reflog</code>: the safety net</h3>
-      <p>Git records every place HEAD has been, in your local repo only. By default entries are kept for weeks (at least 30 days for commits no branch points at). If a reset or rebase "lost" commits, they're still in there.</p>
+      <p>Git records every place HEAD has been, in your local repo only. By default entries are kept for 90 days (30 days for commits no branch points at), and only cleared when Git tidies up, so usually longer. If a reset or rebase "lost" commits, they're still in there.</p>
 <pre><span class="c">$ git reflog -3</span>
 b682849 HEAD@{0}: reset: moving to HEAD~1
 0c81eec HEAD@{1}: commit: Add export idea
