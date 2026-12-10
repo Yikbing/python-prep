@@ -605,6 +605,7 @@ class Playlist:                       # aggregation
         <path class="ln" d="M300,94 V70 H200"/>
       </svg>
       <p class="cap">A hollow triangle points at the parent.</p>
+      <p>In this example, amounts are whole dollars. Java's <code>int</code> enforces that for you; Python has to check.</p>
 
       <div class="pair">
         <div><span class="lang">Python</span>
@@ -614,8 +615,8 @@ class Playlist:                       # aggregation
         self.balance = 0
 
     def deposit(self, amount):
-        if amount &lt; 0:
-            raise ValueError("no negatives")
+        if type(amount) is not int or amount &lt; 0:
+            raise ValueError("whole dollars, 0 or more")
         self.balance += amount
 
     def describe(self):
@@ -643,7 +644,7 @@ class SavingsAccount(Account):
     void deposit(int amount) {
         if (amount &lt; 0) {
             throw new IllegalArgumentException(
-                "no negatives");
+                "whole dollars, 0 or more");
         }
         balance += amount;
     }
@@ -679,7 +680,9 @@ class SavingsAccount extends Account {
 &gt;&gt;&gt; isinstance(s, Account)
 <span class="out">True</span>
 &gt;&gt;&gt; s.deposit(-50)          # the class protects its data
-<span class="err">ValueError: no negatives</span></pre>
+<span class="err">ValueError: whole dollars, 0 or more</span>
+&gt;&gt;&gt; s.deposit(1.5)
+<span class="err">ValueError: whole dollars, 0 or more</span></pre>
 
       <h3>Overriding vs overloading</h3>
       <div class="tbl"><table>
