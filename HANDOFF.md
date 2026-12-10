@@ -170,3 +170,15 @@ The APIs, SQL and OOP pages save nothing.
   5. Run all checks (section 4), including `check_examples.py` on `python-prep.html`.
   6. Ask the learner before merging into `main`.
 - Once everything is merged, delete this subsection.
+
+#### Integration status (orchestrator, 2026-12-10)
+
+- **Nothing merged yet.** Pushing to `Yikbing/python-prep` was refused with a 403 for every cloud session, this one included (the Claude GitHub App needs reconnecting or installing). So no `cloud/*` branch reached GitHub, and `integrate-cloud-pages` couldn't be pushed either.
+- Each page is committed only inside its own cloud session, based on `main` `b927c29`:
+  - `cloud/pattern-templates`: commit `8de2357`, `python-prep.html` only (+203/-1). Section 9 gets Backtracking, Greedy, Union Find, Dijkstra and Trie; quiz Q8–Q12 (pass mark 9 of 12); 5 Pattern signals rows. The session reports `check_examples.py` 658 examples, 0 failed (when merged, update this handoff's 638 to 658).
+  - `cloud/testing-page`: commit `8eea4bb`, `testing.html`. The session reports 33 examples, 0 failed; `node --check` OK; no sideways scroll at 375px.
+  - `cloud/git-page`: `git.html` (10 sections). Commit not confirmed.
+  - `cloud/interview-page`: `interview.html` (8 sections). Commit not confirmed.
+- Sending the work across as a git bundle in session messages was blocked by a permission check, so nothing was copied here.
+- Baseline checks on `integrate-cloud-pages` all pass: 638 / 33 / 66 examples with 0 failed; `node --check` on all 17 scripts OK; `sync_nav.py` reports every page up to date; 375px and desktop show no sideways scroll in light or dark.
+- **Next:** fix GitHub access, have each page session push its branch, then follow "To integrate" above.
