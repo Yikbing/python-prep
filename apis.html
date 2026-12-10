@@ -15,7 +15,7 @@
   --warn: #9a5b00;
   --warn-soft: #fbf0dc;
   --code-bg: #eef3f3;
-  --comment: #6f8285;
+  --comment: #566a6d;
   --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
@@ -256,7 +256,7 @@ Content-Type: application/json
       <div class="quiz">
         <details><summary>Q1. In <code>/users/7?sort=name</code>, which part is the path parameter and which is the query parameter?</summary><div class="ans"><b><code>7</code></b> is the path parameter (which user). <b><code>sort=name</code></b> is a query parameter (an option).</div></details>
         <details><summary>Q2. Where would you say "the body I'm sending is JSON"?</summary><div class="ans">In a header: <code>Content-Type: application/json</code>.</div></details>
-        <details><summary>Q3. Can one request get two responses?</summary><div class="ans"><b>No.</b> In plain HTTP, one request gets exactly one response.</div></details>
+        <details><summary>Q3. Can one request get two responses?</summary><div class="ans"><b>No.</b> One request gets one final response (it can be preceded by informational 1xx responses).</div></details>
       </div>
     </section>
 
@@ -436,7 +436,8 @@ const text = JSON.stringify(data);             <span class="cm">// object → te
         <tr><td><b>API key</b></td><td>A long secret string you send with each request.</td><td>Your server calling a service (maps, weather, AI).</td></tr>
         <tr><td><b>Session cookie</b></td><td>You log in, the server remembers you and gives your browser an ID. The browser sends it back automatically.</td><td>Ordinary websites.</td></tr>
         <tr><td><b>Token (often JWT)</b></td><td>You log in and get a signed token. You send it each time; the server checks the signature.</td><td>Mobile apps and APIs.</td></tr>
-        <tr><td><b>OAuth</b></td><td>"Sign in with Google." Another service confirms it's you, and your password never reaches the app.</td><td>Letting one app use your account on another.</td></tr>
+        <tr><td><b>OAuth</b></td><td>You let an app do something on another service for you. It gets a limited token, never your password.</td><td>"Let this app read my calendar."</td></tr>
+        <tr><td><b>OpenID Connect</b></td><td>An extra layer on top of OAuth that tells the app who you are.</td><td>"Sign in with Google."</td></tr>
       </table></div>
 
       <h3>The token flow</h3>
@@ -454,6 +455,7 @@ const text = JSON.stringify(data);             <span class="cm">// object → te
         <text x="200" y="171" text-anchor="middle">4. token is valid, here's your data</text>
         <line class="ln" x1="348" y1="180" x2="52" y2="180" marker-end="url(#arr)"/>
       </svg>
+      <p>In short: OAuth is about <b>access</b> (authorization). OpenID Connect is about <b>identity</b> (authentication).</p>
       <p>The token goes in a header:</p>
 <pre>Authorization: Bearer eyJhbGciOi...</pre>
       <div class="how"><b>A JWT is signed, not secret.</b> Anyone holding it can read what's inside. The signature only stops them <i>changing</i> it. So never put a password in one, and give it an expiry time.</div>
@@ -499,8 +501,12 @@ const text = JSON.stringify(data);             <span class="cm">// object → te
         <li>Be careful retrying a POST (see <a href="#methods">idempotent</a>).</li>
       </ul>
 
-      <h3>CORS</h3>
-      <p>If your web page calls an API on a <b>different</b> address and the console says <i>"blocked by CORS policy"</i>: the browser is stopping your page from reading the reply, because the API hasn't said your site is allowed. The fix is on the <b>server</b> (it adds an <code>Access-Control-Allow-Origin</code> header). Python and curl don't have this rule, which is why the same call works there.</p>
+      <h3 id="cors">CORS</h3>
+      <p>An <b>origin</b> is the first part of an address: scheme, host and port. So <code>http://localhost:8765</code> and <code>http://localhost:8000</code> are two <b>different</b> origins.</p>
+      <p>By default, a browser won't let a page from one origin read replies from another. Otherwise any website you visit could quietly read your data from other sites you're logged in to.</p>
+      <p><b>CORS</b> is how a server makes an exception. It adds a header saying "pages from this origin may read my replies":</p>
+<pre>Access-Control-Allow-Origin: http://localhost:8765</pre>
+      <p>Without it, the console says <i>"blocked by CORS policy"</i>. The fix is on the <b>server</b>. Only browsers have this rule, so Python, Node and curl aren't affected.</p>
 
       <div class="quiz">
         <details><summary>Q1. You get a 400. Should your code retry it three times?</summary><div class="ans"><b>No.</b> The request itself is wrong. Fix it first.</div></details>
@@ -513,7 +519,14 @@ const text = JSON.stringify(data);             <span class="cm">// object → te
     <section id="calling">
       <h2>8. Calling an API</h2>
       <p class="oneline">Same request, in Python, JavaScript and the terminal.</p>
-      <p>These call the small book server from <a href="#building">section 9</a>, running on your own computer at <code>localhost:8000</code>.</p>
+      <p>These call the small book server from <a href="#building">section 9</a>, running on your own computer at <code>localhost:8000</code>. Start that first and leave it running.</p>
+      <div class="tbl"><table>
+        <tr><th>Snippet</th><th>Where it runs</th><th>How</th></tr>
+        <tr><td>Python</td><td>Your terminal</td><td>Save as <code>client.py</code>, then <code>python client.py</code></td></tr>
+        <tr><td>JavaScript</td><td>Node (in the terminal)</td><td>Save as <code>client.js</code>, then <code>node client.js</code> (Node 18 or newer)</td></tr>
+        <tr><td>JavaScript</td><td>A browser</td><td>Put it in a web page: see below</td></tr>
+        <tr><td>curl</td><td>Your terminal</td><td>Paste the command</td></tr>
+      </table></div>
 
       <h3>GET</h3>
       <div class="lang">Python · pip install requests</div>
@@ -524,7 +537,7 @@ print(r.status_code)     <span class="cm"># 200</span>
 r.raise_for_status()     <span class="cm"># raise an error on 4xx / 5xx</span>
 book = r.json()          <span class="cm"># JSON → dict</span>
 print(book["title"])     <span class="cm"># Dune</span></pre>
-      <div class="lang">JavaScript · fetch is built in</div>
+      <div class="lang">JavaScript · Node or browser · fetch is built in</div>
 <pre>async function showBook() {
   const r = await fetch("http://localhost:8000/books/1");
   console.log(r.status);                  <span class="cm">// 200</span>
@@ -555,6 +568,18 @@ print(r.status_code)           <span class="cm"># 201</span></pre>
 }
 
 addBook();</pre>
+
+      <h3>Running it in a browser</h3>
+      <p>Save this in a new folder as <code>page.html</code>:</p>
+      <div class="lang">page.html</div>
+<pre>&lt;script&gt;
+  fetch("http://localhost:8000/books/1")
+    .then(r =&gt; r.json())
+    .then(book =&gt; document.body.append(book.title));
+&lt;/script&gt;</pre>
+      <p>In that folder, open a <b>second</b> terminal and run:</p>
+<pre>python -m http.server 8765</pre>
+      <p>Visit <code>http://localhost:8765/page.html</code> and you'll see <b>Dune</b>. The page comes from port 8765 and the API is on port 8000, so the server has to allow it with <a href="#cors">CORS</a>. Both servers in section 9 already do. Type <code>localhost</code>, not <code>127.0.0.1</code>: the browser counts them as different origins.</p>
 
       <h3>Query parameters and headers</h3>
       <div class="lang">Python</div>
@@ -599,12 +624,21 @@ curl.exe -i -X POST http://localhost:8000/books -H "Content-Type: application/js
       <p class="oneline">A tiny book API: list, get one, add one. First in Python, then the same in JavaScript.</p>
       <p>A server is a list of <b>routes</b>. Each route says: "when this method and path arrive, run this function."</p>
 
+      <p>Both servers allow web pages from <code>http://localhost:8765</code> to call them (<a href="#cors">CORS</a>).</p>
+
       <h3>Python with FastAPI</h3>
       <div class="lang">main.py</div>
 <pre>from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 app = FastAPI()
+app.add_middleware(                <span class="cm"># CORS: let our web page call us</span>
+    CORSMiddleware,
+    allow_origins=["http://localhost:8765"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 books = {1: {"id": 1, "title": "Dune"}}
 
 class NewBook(BaseModel):          <span class="cm"># what a POST body must look like</span>
@@ -633,7 +667,9 @@ fastapi dev main.py</pre>
       <h3>JavaScript with Express</h3>
       <div class="lang">server.js</div>
 <pre>const express = require("express");
+const cors = require("cors");
 const app = express();
+app.use(cors({ origin: "http://localhost:8765" }));  <span class="cm">// CORS</span>
 app.use(express.json());          <span class="cm">// lets us read JSON bodies</span>
 
 const books = [{ id: 1, title: "Dune" }];
@@ -660,7 +696,7 @@ app.post("/books", (req, res) =&gt; {
 
 app.listen(8000, () =&gt; console.log("http://localhost:8000"));</pre>
       <div class="lang">Run it</div>
-<pre>npm install express
+<pre>npm install express cors
 node server.js</pre>
 
       <div class="how">The books live in memory, so they reset when you restart. A real app would save them in a <b>database</b>.</div>
