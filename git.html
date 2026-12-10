@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f8f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1617" media="(prefers-color-scheme: dark)">
+<title>Git and GitHub</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+[hidden] { display: none !important; }
+:root {
+  --bg: #f6f8f8; --surface: #ffffff; --fg: #172224; --muted: #5a6b6e; --line: #d7e0e1;
+  --accent: #0f6f74; --accent-soft: #e0f0f0; --warn: #9a5b00; --warn-soft: #fbf0dc;
+  --code-bg: #eef3f3; --comment: #566a6d;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  --navh: 0px; /* fallback until sync_nav.py adds the bar (its CSS sets the real height) */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+    --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+    --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+  --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+  --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 80px;
+}
+a { color: var(--accent); }
+.wrap { max-width: 1180px; margin: 32px auto 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
+.toc { position: sticky; top: calc(var(--navh) + 24px); align-self: start; font-size: 14px; max-height: calc(100vh - var(--navh) - 48px); overflow-y: auto; }
+.toc .brand { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.toc a { color: var(--fg); text-decoration: none; display: flex; gap: 8px; padding: 3px 8px; border-radius: 6px; }
+.toc a:hover, .toc a:focus-visible { background: var(--accent-soft); outline: none; }
+.toc a[aria-current] { color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+.toc a .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+@media (max-width: 900px) and (min-width: 701px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .toc { position: static; max-height: none; }
+  .toc ol { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+}
+main { min-width: 0; }
+header.hero { margin-bottom: 40px; max-width: 70ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 26px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 18px; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
+.lede { color: var(--muted); font-size: 17px; }
+section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--navh) + 16px); }
+.oneline { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+.how { background: var(--accent-soft); border-radius: 8px; padding: 12px 16px; margin: 16px 0; max-width: 78ch; font-size: 15px; }
+.how code { background: var(--surface); }
+.trap { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 78ch; }
+.trap b { color: var(--warn); }
+.trap ul { margin: 4px 0 0; padding-left: 1.2em; } .trap li { margin: 4px 0; }
+pre {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono);
+  font-size: 13.5px; line-height: 1.55; margin: 12px 0; tab-size: 4; max-width: 78ch;
+}
+code { font-family: var(--f-mono); font-size: .9em; }
+p code, li code, td code, summary code, .ans code, .how code, .trap code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+/* terminal sessions: the command you type is .c, Git's answer is plain text */
+.c { color: var(--accent); font-weight: 500; }
+.cm { color: var(--comment); font-style: italic; }
+.add { color: var(--accent); }
+.del { color: var(--warn); }
+.mk { color: var(--warn); font-weight: 500; }
+/* tables */
+.tbl { overflow-x: auto; margin: 12px 0; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; max-width: 78ch; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+td code { white-space: nowrap; }
+/* quiz */
+.quiz { display: grid; gap: 10px; margin-top: 12px; max-width: 78ch; }
+.quiz-h { margin-top: 28px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; max-width: 78ch; min-width: 0; }
+details pre { margin: 8px 0; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 500; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.ans { border-top: 1px dashed var(--line); padding: 8px 0 10px; }
+.ans b { color: var(--accent); }
+/* diagrams */
+.dg { display: block; width: 100%; max-width: 520px; height: auto; margin: 14px 0; }
+.dg text { font-family: var(--f-body); font-size: 13px; fill: var(--fg); }
+.dg text.s { font-size: 11.5px; fill: var(--muted); }
+.dg text.t { font-family: var(--f-display); font-size: 14px; font-weight: 700; }
+.dg text.ci { font-family: var(--f-mono); font-size: 12px; font-weight: 500; }
+.dg text.tg { font-family: var(--f-mono); font-size: 11.5px; fill: var(--bg); font-weight: 500; }
+.dg text.hd { font-family: var(--f-mono); font-size: 11.5px; fill: var(--warn); font-weight: 500; }
+.dg .box { fill: var(--surface); stroke: var(--muted); stroke-width: 1.3; }
+.dg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.dg .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.dg .ln { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.dg .lna { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.dg .cmt { fill: var(--surface); stroke: var(--muted); stroke-width: 2; }
+.dg .cmn { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.dg .cmg { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .6; }
+.dg .edge { fill: none; stroke: var(--muted); stroke-width: 2; }
+.dg .tag { fill: var(--accent); }
+.dg .htag { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.3; }
+.ah { fill: var(--muted); }
+.aha { fill: var(--accent); }
+/* ---- phone layout ---- */
+@media (max-width: 700px) {
+  html { scroll-padding-top: calc(var(--navh) + 96px); }
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 0; }
+  .toc { position: sticky; top: calc(var(--navh) - 1px); z-index: 20; background: var(--bg); margin: 0 -16px; padding: 10px 16px; border-bottom: 1px solid var(--line); max-height: none; overflow: visible; min-width: 0; }
+  .toc .brand { font-size: 16px; margin: 0; }
+  .toc ol { display: flex; gap: 6px; overflow-x: auto; margin: 8px -16px 0; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc li { flex: none; max-width: none; }
+  .toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 13.5px; }
+  .toc a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+  section { scroll-margin-top: 16px; padding-top: 28px; margin-top: 28px; }
+  header.hero { margin: 20px 0 28px; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 23px; }
+  .lede, .oneline { font-size: 16px; }
+  pre { font-size: 12.5px; padding: 12px; }
+  table { font-size: 13.5px; }
+  th, td { padding: 7px 6px; }
+  td code { white-space: normal; }
+  summary { padding: 11px 0; }
+}
+</style>
+</head>
+<body>
+<!-- site-nav goes here -->
+
+<!-- arrowheads shared by every diagram below -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Topics">
+    <div class="brand">Git recap</div>
+    <ol id="toc">
+      <li><a href="#what"><span class="n">1</span>What Git is</a></li>
+      <li><a href="#everyday"><span class="n">2</span>Everyday commands</a></li>
+      <li><a href="#branches"><span class="n">3</span>Branches and HEAD</a></li>
+      <li><a href="#merging"><span class="n">4</span>Merging and conflicts</a></li>
+      <li><a href="#rebase"><span class="n">5</span>Rebase vs merge</a></li>
+      <li><a href="#remotes"><span class="n">6</span>Remotes</a></li>
+      <li><a href="#github"><span class="n">7</span>GitHub workflow</a></li>
+      <li><a href="#undo"><span class="n">8</span>Undoing safely</a></li>
+      <li><a href="#habits"><span class="n">9</span>Good habits</a></li>
+      <li><a href="#cheatsheet"><span class="n">10</span>Cheat sheet</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">A recap for people who use Git a little</div>
+      <h1>Git and GitHub, without the panic</h1>
+      <p class="lede">Most people learn <code>add</code>, <code>commit</code> and <code>push</code>, then get stuck the first time something goes wrong. This page builds the picture Git has in its head, so the other commands make sense too.</p>
+      <div class="how">Every command on this page was run in a small practice repo (a "notes app" with a few Python files). The output shown is what Git 2.43 printed. Your commit IDs and dates will be different. Lines starting with <code>$</code> are what you type. Lines in <span class="cm">grey italics</span> are notes, not output.</div>
+    </header>
+
+    <!-- ===================================================== 1 WHAT -->
+    <section id="what">
+      <h2>1. What Git is</h2>
+      <p class="oneline">Git takes snapshots of your project folder and remembers every one of them.</p>
+      <p>Each snapshot is a <b>commit</b>. A commit records what every tracked file looked like at that moment, plus who made it, when, a message, and which commit came before it (its <b>parent</b>). Following the parents back gives you the project's whole history.</p>
+      <p>Git keeps all of this in a hidden <code>.git</code> folder inside your project. Nothing needs a server: Git works fully offline, and GitHub is just a website that hosts copies of Git repos.</p>
+
+      <h3>Three places your work can be</h3>
+      <svg class="dg" viewBox="0 0 400 170" role="img" aria-label="Working folder, staging area and repository side by side. git add copies changes from the working folder to the staging area; git commit saves the staging area as a new commit in the repository. git restore goes the other way.">
+        <rect class="box" x="4" y="30" width="112" height="70" rx="8"/><text x="60" y="58" text-anchor="middle" class="t">Working</text><text x="60" y="76" text-anchor="middle" class="t">folder</text>
+        <rect class="acc" x="144" y="30" width="112" height="70" rx="8"/><text x="200" y="58" text-anchor="middle" class="t">Staging</text><text x="200" y="76" text-anchor="middle" class="t">area</text>
+        <rect class="box" x="284" y="30" width="112" height="70" rx="8"/><text x="340" y="58" text-anchor="middle" class="t">Repository</text><text x="340" y="76" text-anchor="middle" class="s">(.git, commits)</text>
+        <path class="lna" d="M116 50 L142 50" marker-end="url(#arra)"/><text x="130" y="22" text-anchor="middle" class="s">git add</text>
+        <path class="lna" d="M256 50 L282 50" marker-end="url(#arra)"/><text x="270" y="22" text-anchor="middle" class="s">git commit</text>
+        <path class="ln" d="M142 82 L118 82" marker-end="url(#arr)"/>
+        <path class="ln" d="M282 82 L258 82" marker-end="url(#arr)"/>
+        <text x="200" y="124" text-anchor="middle" class="s">grey arrows: git restore (undo, see section 8)</text>
+        <text x="60" y="150" text-anchor="middle" class="s">files you edit</text>
+        <text x="200" y="150" text-anchor="middle" class="s">next commit, ready</text>
+        <text x="340" y="150" text-anchor="middle" class="s">saved history</text>
+      </svg>
+      <ul>
+        <li><b>Working folder</b> (also called the working tree): the files you see and edit.</li>
+        <li><b>Staging area</b> (also called the index): a draft of the next commit. You choose what goes in with <code>git add</code>.</li>
+        <li><b>Repository</b>: the commits saved in <code>.git</code>. Once something is committed, it's very hard to lose.</li>
+      </ul>
+      <p>Why the middle step? You might change five files but want two separate commits: "fix the login bug" and "update the README". Staging lets you build each commit on purpose.</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>Thinking Git and GitHub are the same thing. Git is the tool on your computer; GitHub is one place to store and share repos.</li>
+          <li>Thinking a commit stores only the changes. Conceptually it's a full snapshot (Git saves space behind the scenes by reusing unchanged files).</li>
+          <li>Editing a file after <code>git add</code> and expecting the new edit to be committed. Only what was staged goes in. Run <code>git add</code> again.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>What are the three places a change can be?</summary><div class="ans">The <b>working folder</b> (edited), the <b>staging area</b> (added, waiting) and the <b>repository</b> (committed).</div></details>
+        <details><summary>Does Git need the internet to make a commit?</summary><div class="ans"><b>No.</b> Commits are saved in the local <code>.git</code> folder. You only need a network to talk to a remote like GitHub.</div></details>
+        <details><summary>What does a commit point back to?</summary><div class="ans">Its <b>parent</b> commit (the one before it). A merge commit has two parents.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 2 EVERYDAY -->
+    <section id="everyday">
+      <h2>2. Everyday commands</h2>
+      <p class="oneline">Seven commands cover most days: <code>init</code>, <code>clone</code>, <code>status</code>, <code>add</code>, <code>commit</code>, <code>log</code>, <code>diff</code>.</p>
+
+      <h3>Start a repo: <code>init</code> or <code>clone</code></h3>
+      <p><code>git init</code> turns the current folder into a new, empty repo. <code>git clone</code> downloads an existing repo, with its whole history, into a new folder.</p>
+<pre><span class="c">$ git init</span>
+Initialized empty Git repository in /home/sam/demo/.git/
+
+<span class="c">$ git clone https://github.com/someone/notes-app.git</span>
+Cloning into 'notes-app'...
+done.</pre>
+      <p class="cm">Clone output shortened: over the network Git also prints counting and download progress lines.</p>
+
+      <h3>See what's going on: <code>status</code></h3>
+      <p>Run <code>git status</code> all the time. It tells you which branch you're on and where each changed file is.</p>
+<pre><span class="c">$ git status</span>
+On branch main
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git restore &lt;file&gt;..." to discard changes in working directory)
+	modified:   app.py
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+	README.md
+
+no changes added to commit (use "git add" and/or "git commit -a")</pre>
+      <p><b>Untracked</b> means Git has never seen the file. <b>Modified</b> means a tracked file changed since the last commit. Notice that Git's hints tell you the next command.</p>
+
+      <h3>Stage and save: <code>add</code> and <code>commit</code></h3>
+<pre><span class="c">$ git add app.py</span>
+<span class="c">$ git commit -m "Say bye at the end"</span>
+[main 57ed41e] Say bye at the end
+ 1 file changed, 1 insertion(+)</pre>
+      <p><code>57ed41e</code> is the start of the commit's ID (a hash). Short IDs like this are enough to name a commit in most commands. <code>git add .</code> stages everything in the current folder; check <code>git status</code> first so you don't add junk.</p>
+
+      <h3>See history: <code>log</code></h3>
+<pre><span class="c">$ git log</span>
+commit d1a6ef30db13833fbb2e99cc99e0ada5b4a0f66d
+Author: Sam Student &lt;sam@example.com&gt;
+Date:   Thu Dec 10 09:28:45 2026 +0000
+
+    Add README
+
+commit 57ed41e1afec7286e562920363fce1ffa1ed7adf
+<span class="cm">... (older commits)</span>
+
+<span class="c">$ git log --oneline</span>
+d1a6ef3 Add README
+57ed41e Say bye at the end
+2aa2ee9 Add hello script</pre>
+      <p>Newest first. Add <code>--graph --all</code> to draw branches as ASCII art (used a lot below). If the log fills the screen, press <code>q</code> to get back to the prompt.</p>
+
+      <h3>See changes: <code>diff</code></h3>
+      <p><code>git diff</code> shows changes you <b>haven't staged</b>. <code>git diff --staged</code> shows what <b>is staged</b>, which is exactly what the next commit will contain.</p>
+<pre><span class="c">$ git diff</span>
+diff --git a/app.py b/app.py
+index 11b15b1..36af514 100644
+--- a/app.py
++++ b/app.py
+@@ -1 +1,2 @@
+ print("hello")
+<span class="add">+print("bye")</span>
+
+<span class="c">$ git add app.py</span>
+<span class="c">$ git diff</span>
+<span class="cm">(nothing: the change is staged now)</span>
+<span class="c">$ git diff --staged</span>
+<span class="cm">(the same diff as above)</span></pre>
+      <p>Lines starting <code>+</code> were added, <code>-</code> removed. <code>@@ -1 +1,2 @@</code> means "line 1 in the old file becomes lines 1 to 2 in the new one".</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>Running <code>git init</code> inside a folder that's already in a repo (or in your home folder). You end up with a repo inside a repo. Check with <code>git status</code> first.</li>
+          <li>Panicking when <code>git diff</code> shows nothing. Your changes are probably staged: try <code>git diff --staged</code>.</li>
+          <li>Using <code>git commit -am</code> and expecting it to include new files. <code>-a</code> only stages files Git already tracks.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>You made a new file <code>notes.py</code>. What does <code>git status</code> call it?</summary><div class="ans"><b>Untracked</b>, until you <code>git add</code> it.</div></details>
+        <details><summary>Which command shows exactly what your next commit will contain?</summary><div class="ans"><code>git diff --staged</code></div></details>
+        <details><summary><code>clone</code> or <code>init</code>: you want to work on a project that's already on GitHub.</summary><div class="ans"><b><code>git clone &lt;url&gt;</code></b>. It copies the history and sets up the link to GitHub (called <code>origin</code>).</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 3 BRANCHES -->
+    <section id="branches">
+      <h2>3. Branches and HEAD</h2>
+      <p class="oneline">A branch is just a label that points at a commit. HEAD says which label you're on.</p>
+      <p>Making a branch doesn't copy any files. Git writes a tiny file containing one commit ID. When you commit on a branch, the label moves forward to the new commit. That's why branches are cheap: make one for every feature or fix.</p>
+      <p><b>HEAD</b> means "where you are now". Usually it points at a branch name, and the branch points at a commit.</p>
+
+      <svg class="dg" viewBox="0 0 400 160" role="img" aria-label="Commits A, B and C in a row. The main label points at C. A new commit D comes after C; the add-greeting label points at D, and HEAD points at add-greeting.">
+        <path class="edge" d="M50 100 L120 100 M120 100 L190 100 M190 100 L260 50"/>
+        <circle class="cmt" cx="50" cy="100" r="14"/><text class="ci" x="50" y="104" text-anchor="middle">A</text>
+        <circle class="cmt" cx="120" cy="100" r="14"/><text class="ci" x="120" y="104" text-anchor="middle">B</text>
+        <circle class="cmt" cx="190" cy="100" r="14"/><text class="ci" x="190" y="104" text-anchor="middle">C</text>
+        <circle class="cmn" cx="260" cy="50" r="14"/><text class="ci" x="260" y="54" text-anchor="middle">D</text>
+        <rect class="tag" x="166" y="124" width="48" height="20" rx="10"/><text class="tg" x="190" y="138" text-anchor="middle">main</text>
+        <rect class="tag" x="284" y="40" width="104" height="20" rx="10"/><text class="tg" x="336" y="54" text-anchor="middle">add-greeting</text>
+        <rect class="htag" x="308" y="6" width="56" height="20" rx="4"/><text class="hd" x="336" y="20" text-anchor="middle">HEAD</text>
+        <path class="ln" d="M336 26 L336 38" marker-end="url(#arr)"/>
+        <text x="50" y="150" class="s">letters = commits, time goes left to right</text>
+      </svg>
+
+<pre><span class="c">$ git switch -c add-greeting</span>          <span class="cm"># create a branch and move onto it</span>
+Switched to a new branch 'add-greeting'
+<span class="c">$ git add greet.py</span>
+<span class="c">$ git commit -m "Add greet function"</span>
+[add-greeting ee057be] Add greet function
+ 1 file changed, 2 insertions(+)
+ create mode 100644 greet.py
+
+<span class="c">$ git branch</span>                           <span class="cm"># list branches, * = current</span>
+* add-greeting
+  main
+
+<span class="c">$ git log --oneline --decorate --all</span>
+ee057be (HEAD -&gt; add-greeting) Add greet function
+d1a6ef3 (main) Add README
+57ed41e Say bye at the end
+2aa2ee9 Add hello script
+
+<span class="c">$ cat .git/HEAD</span>                       <span class="cm"># HEAD really is just a pointer</span>
+ref: refs/heads/add-greeting</pre>
+      <p><code>(HEAD -&gt; add-greeting)</code> reads "HEAD points at add-greeting, which points at this commit". <code>main</code> stayed behind on <code>d1a6ef3</code>.</p>
+      <p>To move between branches use <code>git switch &lt;name&gt;</code>. Git swaps the files in your working folder to match that branch. (Older tutorials use <code>git checkout</code>, which still works: <code>switch</code> and <code>restore</code> were added in 2019 to split up its many jobs.)</p>
+
+      <h3>Detached HEAD</h3>
+      <p>If you switch to a commit instead of a branch, HEAD points straight at the commit. That's "detached HEAD". It's fine for looking around, but new commits made there belong to no branch and are easy to lose.</p>
+<pre><span class="c">$ git switch --detach 933b84d</span>
+HEAD is now at 933b84d Ignore cache and .env
+<span class="c">$ git status</span>
+HEAD detached at 933b84d
+nothing to commit, working tree clean</pre>
+      <p>To keep work made there, give it a branch: <code>git switch -c rescue-work</code>. To leave, <code>git switch main</code>.</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>Committing on <code>main</code> when you meant to be on a feature branch. Check <code>git status</code> (first line) before committing. If it happens, see the fix in the quiz below.</li>
+          <li>Thinking deleting a branch deletes its work. <code>git branch -d</code> removes only the label, and refuses if the commits aren't merged anywhere. (<code>-D</code> forces it: careful.)</li>
+          <li>Switching branches with unsaved changes. Git either carries them along or refuses if they'd be overwritten. Commit or stash first (section 8).</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>What is a branch, physically?</summary><div class="ans">A <b>label holding one commit ID</b>. It moves forward each time you commit on it.</div></details>
+        <details><summary>What does <code>HEAD -&gt; main</code> mean in the log?</summary><div class="ans">You're <b>on the main branch</b>, and main points at this commit. Your next commit will move main forward.</div></details>
+        <details><summary>You made one commit on <code>main</code> by mistake (not pushed yet). How do you move it to a new branch?</summary><div class="ans"><pre>git branch my-feature      <span class="cm"># label the commit</span>
+git reset --hard HEAD~1    <span class="cm"># move main back one</span>
+git switch my-feature</pre>The commit now lives on <b>my-feature</b> only. Make sure you have no uncommitted changes first, because <code>--hard</code> throws them away (section 8).</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 4 MERGING -->
+    <section id="merging">
+      <h2>4. Merging and merge conflicts</h2>
+      <p class="oneline">Merging brings another branch's commits into the branch you're on.</p>
+      <p>You always merge <b>into the current branch</b>: switch to the branch that should receive the work, then name the branch to bring in.</p>
+
+      <h3>Fast-forward: nothing to combine</h3>
+      <p>If <code>main</code> hasn't moved since the branch started, Git just slides the <code>main</code> label forward. No new commit is made.</p>
+      <svg class="dg" viewBox="0 0 400 150" role="img" aria-label="Before: main points at C, feature points at D which comes after C. After a fast-forward merge, main simply moves to D.">
+        <text x="4" y="16" class="t">Before</text>
+        <path class="edge" d="M30 50 L90 50 L150 50"/>
+        <circle class="cmt" cx="30" cy="50" r="13"/><text class="ci" x="30" y="54" text-anchor="middle">B</text>
+        <circle class="cmt" cx="90" cy="50" r="13"/><text class="ci" x="90" y="54" text-anchor="middle">C</text>
+        <circle class="cmn" cx="150" cy="50" r="13"/><text class="ci" x="150" y="54" text-anchor="middle">D</text>
+        <rect class="tag" x="66" y="72" width="48" height="20" rx="10"/><text class="tg" x="90" y="86" text-anchor="middle">main</text>
+        <rect class="tag" x="122" y="100" width="56" height="20" rx="10"/><text class="tg" x="150" y="114" text-anchor="middle">feature</text>
+        <path class="ln" d="M150 98 L150 66" marker-end="url(#arr)"/>
+        <text x="214" y="16" class="t">After git merge feature</text>
+        <path class="edge" d="M240 50 L300 50 L360 50"/>
+        <circle class="cmt" cx="240" cy="50" r="13"/><text class="ci" x="240" y="54" text-anchor="middle">B</text>
+        <circle class="cmt" cx="300" cy="50" r="13"/><text class="ci" x="300" y="54" text-anchor="middle">C</text>
+        <circle class="cmn" cx="360" cy="50" r="13"/><text class="ci" x="360" y="54" text-anchor="middle">D</text>
+        <rect class="tag" x="336" y="72" width="48" height="20" rx="10"/><text class="tg" x="360" y="86" text-anchor="middle">main</text>
+        <rect class="tag" x="332" y="100" width="56" height="20" rx="10"/><text class="tg" x="360" y="114" text-anchor="middle">feature</text>
+        <text x="200" y="144" text-anchor="middle" class="s">main just moves forward: no new commit</text>
+      </svg>
+<pre><span class="c">$ git switch main</span>
+<span class="c">$ git merge add-greeting</span>
+Updating d1a6ef3..ee057be
+Fast-forward
+ greet.py | 2 ++
+ 1 file changed, 2 insertions(+)
+ create mode 100644 greet.py
+
+<span class="c">$ git branch -d add-greeting</span>          <span class="cm"># done with the label</span>
+Deleted branch add-greeting (was ee057be).</pre>
+
+      <h3>Merge commit: both sides moved</h3>
+      <p>If <code>main</code> got new commits while you worked on the branch, the histories have split. Git makes a new <b>merge commit</b> with two parents that joins them.</p>
+      <svg class="dg" viewBox="0 0 400 130" role="img" aria-label="main has commit E, the branch has commit D, both after C. Merging makes a new commit M whose two parents are E and D. main now points at M.">
+        <path class="edge" d="M40 70 L110 70 L190 30 L290 70 M110 70 L190 100 L290 70"/>
+        <circle class="cmt" cx="40" cy="70" r="13"/><text class="ci" x="40" y="74" text-anchor="middle">B</text>
+        <circle class="cmt" cx="110" cy="70" r="13"/><text class="ci" x="110" y="74" text-anchor="middle">C</text>
+        <circle class="cmt" cx="190" cy="30" r="13"/><text class="ci" x="190" y="34" text-anchor="middle">D</text>
+        <circle class="cmt" cx="190" cy="100" r="13"/><text class="ci" x="190" y="104" text-anchor="middle">E</text>
+        <circle class="cmn" cx="290" cy="70" r="15"/><text class="ci" x="290" y="74" text-anchor="middle">M</text>
+        <text x="212" y="22" class="s">add-tests</text>
+        <text x="212" y="122" class="s">main</text>
+        <rect class="tag" x="316" y="60" width="48" height="20" rx="10"/><text class="tg" x="340" y="74" text-anchor="middle">main</text>
+        <text x="290" y="108" text-anchor="middle" class="s">M has 2 parents</text>
+      </svg>
+<pre><span class="c">$ git merge add-tests</span>
+Merge made by the 'ort' strategy.
+ test_greet.py | 2 ++
+ 1 file changed, 2 insertions(+)
+ create mode 100644 test_greet.py
+
+<span class="c">$ git log --oneline --graph --all</span>
+*   729b57c (HEAD -&gt; main) Merge branch 'add-tests'
+|\
+| * 526f4a7 (add-tests) Add a test for greet
+* | 3fb0fb4 Describe the project
+|/
+* ee057be Add greet function</pre>
+      <p class="cm">Without <code>-m</code>, Git opens your editor with the message "Merge branch 'add-tests'" filled in. Save and close it to finish.</p>
+
+      <h3>Merge conflicts, step by step</h3>
+      <p>Git combines changes line by line. If both branches changed <b>the same lines</b> differently, it can't guess which one you want, so it stops and asks. That's a conflict. It's normal, not an error.</p>
+      <p>Here <code>main</code> changed the greeting to capitalise the name, and the <code>friendly</code> branch changed the same line to say "Hello":</p>
+<pre><span class="c">$ git merge friendly</span>
+Auto-merging greet.py
+CONFLICT (content): Merge conflict in greet.py
+Automatic merge failed; fix conflicts and then commit the result.</pre>
+      <p><b>Step 1. See which files conflict.</b></p>
+<pre><span class="c">$ git status</span>
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add &lt;file&gt;..." to mark resolution)
+	both modified:   greet.py</pre>
+      <p><b>Step 2. Open the file and find the markers.</b></p>
+<pre>def greet(name):
+<span class="mk">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+    return "Hi " + name.title()
+<span class="mk">=======</span>
+    return "Hello, " + name + "!"
+<span class="mk">&gt;&gt;&gt;&gt;&gt;&gt;&gt; friendly</span></pre>
+      <ul>
+        <li>Between <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code>=======</code>: your current branch's version (main).</li>
+        <li>Between <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; friendly</code>: the incoming branch's version.</li>
+      </ul>
+      <p><b>Step 3. Edit it to what you actually want</b>, and delete all three marker lines. You can keep one side, the other, or combine them. Here both ideas are good, so combine:</p>
+<pre>def greet(name):
+    return "Hello, " + name.title() + "!"</pre>
+      <p><b>Step 4. Mark it fixed with <code>git add</code>, then commit.</b></p>
+<pre><span class="c">$ git add greet.py</span>
+<span class="c">$ git status</span>
+On branch main
+All conflicts fixed but you are still merging.
+  (use "git commit" to conclude merge)
+
+Changes to be committed:
+	modified:   greet.py
+
+<span class="c">$ git commit --no-edit</span>                <span class="cm"># keep the default merge message</span>
+[main da85c8e] Merge branch 'friendly'</pre>
+      <p>Changed your mind halfway? <code>git merge --abort</code> puts everything back to how it was before the merge.</p>
+      <div class="how">VS Code and other editors highlight conflicts and give buttons like "Accept Current", "Accept Incoming" and "Accept Both". They do the same edit as step 3. Always run the code or tests afterwards: a merge with no conflict can still be broken.</div>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>Committing the file with the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> markers still in it. Search the file for <code>&lt;&lt;&lt;</code> before <code>git add</code>.</li>
+          <li>Merging the wrong way round. <code>git merge X</code> brings X <b>into the branch you're on</b>.</li>
+          <li>Not testing after a merge. Git checks lines, not meaning.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>When does a merge fast-forward?</summary><div class="ans">When the current branch has <b>no new commits</b> since the other branch split off. Git just moves the label; no merge commit.</div></details>
+        <details><summary>In a conflict, which side is between <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code>=======</code>?</summary><div class="ans">The <b>current branch</b> (the one you're merging into).</div></details>
+        <details><summary>You fixed the conflict markers in the file. What two commands finish the merge?</summary><div class="ans"><code>git add &lt;file&gt;</code> then <code>git commit</code>.</div></details>
+        <details><summary>How do you give up on a merge that's going badly?</summary><div class="ans"><code>git merge --abort</code></div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 5 REBASE -->
+    <section id="rebase">
+      <h2>5. Rebase vs merge</h2>
+      <p class="oneline">Both bring work together. Merge joins histories; rebase rewrites yours so it looks like it started later.</p>
+      <p>Say you branched <code>search</code> off <code>main</code> and made two commits, and meanwhile <code>main</code> got a new commit. <code>git rebase main</code> takes your two commits and <b>replays them on top of the new main</b>, one by one, as if you'd started your branch today.</p>
+
+      <svg class="dg" viewBox="0 0 400 236" role="img" aria-label="Before: main is at E, search has D1 and D2 after C. After merge: a merge commit M joins E and D2. After rebase: copies D1-prime and D2-prime sit after E in a straight line, and the old D1 and D2 are left behind.">
+        <text x="4" y="16" class="t">Before</text>
+        <path class="edge" d="M30 52 L90 52 L150 30 L210 30 M90 52 L150 74"/>
+        <circle class="cmt" cx="30" cy="52" r="12"/><text class="ci" x="30" y="56" text-anchor="middle">B</text>
+        <circle class="cmt" cx="90" cy="52" r="12"/><text class="ci" x="90" y="56" text-anchor="middle">C</text>
+        <circle class="cmt" cx="150" cy="30" r="12"/><text class="ci" x="150" y="34" text-anchor="middle">D1</text>
+        <circle class="cmt" cx="210" cy="30" r="12"/><text class="ci" x="210" y="34" text-anchor="middle">D2</text>
+        <circle class="cmt" cx="150" cy="74" r="12"/><text class="ci" x="150" y="78" text-anchor="middle">E</text>
+        <text x="228" y="34" class="s">search</text><text x="168" y="78" class="s">main</text>
+
+        <text x="4" y="118" class="t">Merge</text>
+        <path class="edge" d="M30 156 L90 156 L150 134 L210 134 L270 156 M90 156 L150 178 L270 156"/>
+        <circle class="cmt" cx="30" cy="156" r="12"/><text class="ci" x="30" y="160" text-anchor="middle">B</text>
+        <circle class="cmt" cx="90" cy="156" r="12"/><text class="ci" x="90" y="160" text-anchor="middle">C</text>
+        <circle class="cmt" cx="150" cy="134" r="12"/><text class="ci" x="150" y="138" text-anchor="middle">D1</text>
+        <circle class="cmt" cx="210" cy="134" r="12"/><text class="ci" x="210" y="138" text-anchor="middle">D2</text>
+        <circle class="cmt" cx="150" cy="178" r="12"/><text class="ci" x="150" y="182" text-anchor="middle">E</text>
+        <circle class="cmn" cx="270" cy="156" r="13"/><text class="ci" x="270" y="160" text-anchor="middle">M</text>
+        <text x="270" y="194" text-anchor="middle" class="s">history kept as it was</text>
+
+        <text x="268" y="16" class="t">Rebase</text>
+        <path class="edge" d="M256 52 L292 52 L332 52 L374 52"/>
+        <circle class="cmt" cx="256" cy="52" r="11"/><text class="ci" x="256" y="56" text-anchor="middle">C</text>
+        <circle class="cmt" cx="292" cy="52" r="11"/><text class="ci" x="292" y="56" text-anchor="middle">E</text>
+        <circle class="cmn" cx="332" cy="52" r="16"/><text class="ci" x="332" y="56" text-anchor="middle">D1′</text>
+        <circle class="cmn" cx="374" cy="52" r="16"/><text class="ci" x="374" y="56" text-anchor="middle">D2′</text>
+        <text x="374" y="28" text-anchor="middle" class="s">search</text><text x="292" y="80" text-anchor="middle" class="s">main</text>
+        <text x="318" y="100" text-anchor="middle" class="s">straight line,</text>
+        <text x="318" y="114" text-anchor="middle" class="s">new copies (new IDs)</text>
+        <text x="200" y="226" text-anchor="middle" class="s">′ = a rewritten copy of the commit</text>
+      </svg>
+
+<pre><span class="c">$ git log --oneline --graph --all -5</span>
+* 5a47ee4 (main) Print version
+| * ca43c75 (HEAD -&gt; search) Make search ignore case
+| * f402fdb Add search
+|/
+*   da85c8e Merge branch 'friendly'
+
+<span class="c">$ git rebase main</span>
+Successfully rebased and updated refs/heads/search.
+
+<span class="c">$ git log --oneline --graph --all -5</span>
+* bebcdba (HEAD -&gt; search) Make search ignore case
+* 5c8588d Add search
+* 5a47ee4 (main) Print version
+*   da85c8e Merge branch 'friendly'</pre>
+      <p>Look at the IDs: <code>f402fdb</code> became <code>5c8588d</code>, and <code>ca43c75</code> became <code>bebcdba</code>. Same changes, same messages, but they are <b>new commits</b>, because a commit's ID depends on its parent. Now <code>git switch main</code> then <code>git merge search</code> is a fast-forward.</p>
+      <p>If a replayed commit conflicts, Git stops partway. Fix the file as in section 4, <code>git add</code> it, then <code>git rebase --continue</code> (or <code>git rebase --abort</code> to go back).</p>
+
+      <h3>Which to use</h3>
+      <div class="tbl"><table>
+        <tr><th></th><th>Merge</th><th>Rebase</th></tr>
+        <tr><td>History</td><td>True story, with branches and merge commits</td><td>Tidy straight line</td></tr>
+        <tr><td>Changes existing commits?</td><td>No</td><td>Yes: makes new copies</td></tr>
+        <tr><td>Safe on shared branches?</td><td>Yes</td><td><b>No</b></td></tr>
+        <tr><td>Good for</td><td>Bringing a finished branch into main</td><td>Updating your own unpushed (or only-you) branch</td></tr>
+      </table></div>
+
+      <h3>The golden rule: don't rebase shared branches</h3>
+      <p>If teammates already have your commits (you pushed them and others pulled or built on them), rebasing replaces those commits with new ones. Your history and theirs no longer match. Git then refuses your push unless you force it, and forcing it throws away anything they pushed in the meantime. When they next pull, the old and new copies get tangled into duplicate commits.</p>
+      <p>Rebasing <b>your own</b> feature branch that nobody else is working on is fine, even after pushing it, as long as you push with <code>git push --force-with-lease</code>. That refuses to overwrite the remote if someone else pushed there since you last fetched. Never force-push <code>main</code>.</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>Rebasing <code>main</code> (or any branch others use) and force-pushing it.</li>
+          <li>Using plain <code>--force</code> instead of <code>--force-with-lease</code>.</li>
+          <li>Thinking rebase "moves" commits. It makes copies with new IDs; the originals are still reachable for a while through the reflog (section 8).</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Why do commit IDs change after a rebase?</summary><div class="ans">A commit's ID is a hash of its contents <b>including its parent</b>. Rebasing gives each commit a new parent, so it gets a new ID.</div></details>
+        <details><summary>Your teammate is working on <code>shared-feature</code> too. Merge or rebase to bring in main?</summary><div class="ans"><b>Merge.</b> Rebasing would rewrite commits your teammate already has.</div></details>
+        <details><summary>A rebase stopped with a conflict and you've fixed the file. What next?</summary><div class="ans"><code>git add &lt;file&gt;</code> then <code>git rebase --continue</code>. (Not <code>git commit</code>.)</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 6 REMOTES -->
+    <section id="remotes">
+      <h2>6. Remotes: fetch, pull, push</h2>
+      <p class="oneline">A remote is another copy of the repo, usually on GitHub. You sync with it on purpose; it never happens by itself.</p>
+      <p>When you clone, Git names the original <code>origin</code>. Your repo also keeps <b>remote-tracking branches</b> like <code>origin/main</code>: a read-only bookmark of where <code>main</code> was on GitHub the last time you talked to it.</p>
+
+      <svg class="dg" viewBox="0 0 400 190" role="img" aria-label="Your computer holds main and origin/main. GitHub holds main. git fetch downloads into origin/main. git pull is fetch then merge into your main. git push uploads your main to GitHub.">
+        <rect class="box" x="4" y="20" width="168" height="130" rx="8"/><text x="88" y="42" text-anchor="middle" class="t">Your computer</text>
+        <rect class="acc" x="20" y="56" width="136" height="30" rx="6"/><text x="88" y="76" text-anchor="middle">main</text>
+        <rect class="box" x="20" y="104" width="136" height="30" rx="6" style="stroke-dasharray:4 3"/><text x="88" y="124" text-anchor="middle">origin/main</text>
+        <rect class="box" x="276" y="20" width="120" height="130" rx="8"/><text x="336" y="42" text-anchor="middle" class="t">GitHub</text><text x="336" y="58" text-anchor="middle" class="s">(origin)</text>
+        <rect class="acc" x="292" y="72" width="88" height="30" rx="6"/><text x="336" y="92" text-anchor="middle">main</text>
+        <path class="lna" d="M158 66 L290 80" marker-end="url(#arra)"/><text x="224" y="62" text-anchor="middle" class="s">push</text>
+        <path class="ln" d="M290 94 L158 118" marker-end="url(#arr)"/><text x="224" y="122" text-anchor="middle" class="s">fetch</text>
+        <path class="ln" d="M52 104 L52 88" marker-end="url(#arr)"/><text x="58" y="99" class="s">merge</text>
+        <text x="200" y="176" text-anchor="middle" class="s">pull = fetch + merge (or + rebase)</text>
+      </svg>
+
+      <ul>
+        <li><b><code>git fetch</code></b> downloads new commits and updates <code>origin/main</code>. It <b>never touches your files or your branches</b>, so it's always safe.</li>
+        <li><b><code>git pull</code></b> is <code>fetch</code> followed by merging <code>origin/main</code> into your <code>main</code>.</li>
+        <li><b><code>git push</code></b> uploads your commits and moves GitHub's branch to match yours.</li>
+      </ul>
+      <p class="cm">In the runs below, <code>origin</code> was a local folder standing in for GitHub, so the paths look like <code>../remote.git</code>. With GitHub you'd see a URL instead; the rest of the output is the same.</p>
+
+      <h3>Tracking branches and the first push</h3>
+<pre><span class="c">$ git remote -v</span>
+origin	../remote.git (fetch)
+origin	../remote.git (push)
+
+<span class="c">$ git push -u origin main</span>
+To ../remote.git
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.
+
+<span class="c">$ git branch -vv</span>
+* main bebcdba [origin/main] Make search ignore case</pre>
+      <p><code>-u</code> (short for <code>--set-upstream</code>) links your <code>main</code> to <code>origin/main</code>. You only need it the first time; after that plain <code>git push</code> and <code>git pull</code> know where to go, and <code>git status</code> can tell you if you're ahead or behind.</p>
+
+      <h3>Behind: someone else pushed</h3>
+<pre><span class="c">$ git fetch</span>
+From ../remote
+   2b86e2d..933b84d  main       -&gt; origin/main
+<span class="c">$ git status</span>
+On branch main
+Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+<span class="c">$ git pull</span>
+Updating 2b86e2d..933b84d
+Fast-forward
+ .gitignore | 2 ++
+ 1 file changed, 2 insertions(+)
+ create mode 100644 .gitignore</pre>
+
+      <h3>Rejected push: both sides have new commits</h3>
+      <p>The most common surprise. A teammate pushed while you were committing locally:</p>
+<pre><span class="c">$ git push</span>
+To ../remote.git
+ ! [rejected]        main -&gt; main (fetch first)
+error: failed to push some refs to '../remote.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+
+<span class="c">$ git fetch</span>
+<span class="c">$ git status</span>
+On branch main
+Your branch and 'origin/main' have diverged,
+and have 1 and 1 different commits each, respectively.</pre>
+      <p>Git won't push because that would delete your teammate's commit from GitHub. Bring their work in first, then push:</p>
+<pre><span class="c">$ git pull --rebase</span>               <span class="cm"># or: git pull --no-rebase (makes a merge commit)</span>
+Successfully rebased and updated refs/heads/main.
+<span class="c">$ git push</span>
+To ../remote.git
+   2b86e2d..933b84d  main -&gt; main</pre>
+      <p><code>--rebase</code> is fine here: it only rewrites <b>your</b> commit that nobody else has yet. If you run plain <code>git pull</code> on diverged branches, recent versions of Git stop with "Need to specify how to reconcile divergent branches" and lists the options. Pick one once with <code>git config --global pull.rebase false</code> (merge) or <code>true</code> (rebase).</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>"Fixing" a rejected push with <code>git push --force</code>. That deletes your teammate's work from GitHub. Pull first.</li>
+          <li>Thinking <code>origin/main</code> is live. It's only as fresh as your last fetch.</li>
+          <li>Pulling with uncommitted changes. Commit or stash first so a conflict doesn't get mixed up with half-finished work.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Fetch vs pull in one sentence?</summary><div class="ans"><b>Fetch</b> only downloads and updates <code>origin/…</code> bookmarks. <b>Pull</b> fetches and then merges (or rebases) into your branch.</div></details>
+        <details><summary>What does <code>-u</code> in <code>git push -u origin feature</code> do?</summary><div class="ans">Sets <b>origin/feature as the upstream</b> (tracking branch), so later <code>git push</code>/<code>git pull</code> need no arguments.</div></details>
+        <details><summary>Your push was rejected with "fetch first". What do you do?</summary><div class="ans"><code>git pull</code> (or <code>git pull --rebase</code>), fix any conflicts, run the tests, then <code>git push</code>. <b>Not</b> <code>--force</code>.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 7 GITHUB -->
+    <section id="github">
+      <h2>7. GitHub workflow</h2>
+      <p class="oneline">Branch, push, open a pull request, get it reviewed, merge. Nobody pushes straight to main.</p>
+
+      <h3>Fork or branch?</h3>
+      <svg class="dg" viewBox="0 0 400 200" role="img" aria-label="Upstream repo on GitHub. A fork is your own copy on GitHub. You clone your fork to your laptop, push branches to your fork, and open a pull request from your fork to upstream.">
+        <rect class="acc" x="4" y="20" width="150" height="54" rx="8"/><text x="79" y="44" text-anchor="middle" class="t">Original repo</text><text x="79" y="62" text-anchor="middle" class="s">"upstream" on GitHub</text>
+        <rect class="box" x="246" y="20" width="150" height="54" rx="8"/><text x="321" y="44" text-anchor="middle" class="t">Your fork</text><text x="321" y="62" text-anchor="middle" class="s">"origin" on GitHub</text>
+        <rect class="box" x="246" y="136" width="150" height="50" rx="8"/><text x="321" y="166" text-anchor="middle" class="t">Your laptop</text>
+        <path class="ln" d="M156 36 L244 36" marker-end="url(#arr)"/><text x="200" y="30" text-anchor="middle" class="s">fork (copy)</text>
+        <path class="ln" d="M300 76 L300 134" marker-end="url(#arr)"/><text x="294" y="110" text-anchor="end" class="s">clone</text>
+        <path class="lna" d="M342 134 L342 76" marker-end="url(#arra)"/><text x="348" y="110" class="s">push</text>
+        <path class="lna" d="M244 60 L156 60" marker-end="url(#arra)"/><text x="200" y="88" text-anchor="middle" class="s">pull request</text>
+      </svg>
+      <ul>
+        <li><b>Branch</b>: you have write access to the repo (your own project, a team or internship repo). Make a branch in the same repo and open a pull request from it. This is what you'll do at work.</li>
+        <li><b>Fork</b>: you don't have write access (open source). A fork is your own copy of the repo on GitHub. You push branches to your fork and open a pull request back to the original, which is usually called <code>upstream</code>.</li>
+      </ul>
+
+      <h3>A pull request, start to finish</h3>
+<pre><span class="c">$ git switch main</span>
+<span class="c">$ git pull</span>                             <span class="cm"># start from the latest main</span>
+<span class="c">$ git switch -c fix-typo</span>
+<span class="cm"># ...edit, git add, git commit (as many small commits as you like)...</span>
+<span class="c">$ git push -u origin fix-typo</span>
+To ../remote.git
+ * [new branch]      fix-typo -&gt; fix-typo
+branch 'fix-typo' set up to track 'origin/fix-typo'.</pre>
+      <p>When you push a new branch to GitHub, it also prints a link to open a pull request. Then on github.com:</p>
+      <ol>
+        <li><b>Open the pull request</b> (PR): choose the base branch (<code>main</code>) and your branch. Write a title and a short description: what changed, why, and how you tested it. Link the issue if there is one. Open it as a <b>draft</b> if it isn't ready yet.</li>
+        <li><b>Checks run</b>: many repos run tests automatically (CI). Fix anything red.</li>
+        <li><b>Code review</b>: teammates comment on lines, ask questions or request changes. Answer each comment, and push more commits to the same branch: the PR updates by itself. Don't take requests personally; reviews are how teams catch bugs and share knowledge.</li>
+        <li><b>Merge</b>: once approved, someone clicks Merge. GitHub offers a merge commit, <b>squash</b> (all your commits become one) or rebase. Then delete the branch.</li>
+      </ol>
+      <div class="how">When you review someone else's PR: read the description first, run it if you can, ask questions rather than give orders ("Could this be empty?" beats "Wrong"), and say what's good too.</div>
+
+      <h3>Keeping your branch up to date</h3>
+      <p>If <code>main</code> moves on while your PR is open, bring those changes into your branch so you can fix any conflicts yourself:</p>
+<pre><span class="c">$ git switch fix-typo</span>
+<span class="c">$ git fetch origin</span>
+<span class="c">$ git merge origin/main</span>               <span class="cm"># safe even if others use the branch</span>
+<span class="c">$ git push</span>
+
+<span class="cm"># or, if only you work on this branch:</span>
+<span class="c">$ git rebase origin/main</span>
+<span class="c">$ git push --force-with-lease</span></pre>
+      <p>On a fork, add the original once with <code>git remote add upstream &lt;url&gt;</code>, then use <code>git fetch upstream</code> and <code>upstream/main</code> instead of <code>origin/main</code>.</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>One giant PR that does five things. Small PRs get reviewed faster and more carefully.</li>
+          <li>Opening a new PR for every round of feedback. Push to the same branch instead.</li>
+          <li>Starting a new branch from an old, stale <code>main</code>. Pull first.</li>
+          <li>Working on your fork's <code>main</code>. Keep it clean and use branches, so syncing with upstream stays easy.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>You're an intern with write access to the team repo. Fork or branch?</summary><div class="ans"><b>Branch</b> in the team repo, then open a pull request.</div></details>
+        <details><summary>A reviewer asks for a change. How do you update the PR?</summary><div class="ans">Commit the change on the <b>same branch</b> and <code>git push</code>. The PR picks it up automatically.</div></details>
+        <details><summary>What's a squash merge?</summary><div class="ans">All the PR's commits are <b>combined into one commit</b> on main. It keeps main's history short.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 8 UNDO -->
+    <section id="undo">
+      <h2>8. Undoing things safely</h2>
+      <p class="oneline">Pick the tool by where the mistake is: in your files, in the staging area, or in a commit.</p>
+
+      <div class="tbl"><table>
+        <tr><th>Situation</th><th>Command</th><th>Safe?</th></tr>
+        <tr><td>Throw away edits to a file</td><td><code>git restore file</code></td><td>Loses those edits</td></tr>
+        <tr><td>Unstage a file (keep the edits)</td><td><code>git restore --staged file</code></td><td>Yes</td></tr>
+        <tr><td>Fix the last commit's message or add a forgotten file</td><td><code>git commit --amend</code></td><td>Only if not pushed</td></tr>
+        <tr><td>Undo local commits</td><td><code>git reset</code></td><td>Only if not pushed</td></tr>
+        <tr><td>Undo a commit that's already pushed</td><td><code>git revert</code></td><td>Yes</td></tr>
+        <tr><td>Put work aside for a moment</td><td><code>git stash</code></td><td>Yes</td></tr>
+        <tr><td>Find something you "lost"</td><td><code>git reflog</code></td><td>Yes (read only)</td></tr>
+      </table></div>
+
+      <h3><code>restore</code>: files and staging</h3>
+<pre><span class="c">$ echo 'oops' &gt;&gt; app.py</span>
+<span class="c">$ git status --short</span>
+ M app.py
+<span class="c">$ git restore app.py</span>               <span class="cm"># back to the last committed version</span>
+<span class="c">$ git status --short</span>
+<span class="cm">(nothing: clean)</span>
+
+<span class="c">$ git add app.py</span>                   <span class="cm"># (after another edit)</span>
+<span class="c">$ git status --short</span>
+M  app.py
+<span class="c">$ git restore --staged app.py</span>      <span class="cm"># unstage, edit stays in the file</span>
+<span class="c">$ git status --short</span>
+ M app.py</pre>
+      <p>In <code>--short</code> output the first column is the staging area and the second is the working folder: <code>M␣</code> = staged, <code>␣M</code> = changed but not staged. <code>git restore file</code> can't be undone: Git never saved those edits.</p>
+
+      <h3><code>reset</code>: move the branch back</h3>
+      <p><code>git reset &lt;commit&gt;</code> moves your current branch label back to an earlier commit, so the later commits drop off the branch. The three modes differ only in what happens to <b>the changes from those commits</b>:</p>
+      <svg class="dg" viewBox="0 0 400 110" role="img" aria-label="Commits A, B, C with main at C. After git reset HEAD~1, main points at B and C is no longer on the branch.">
+        <path class="edge" d="M60 50 L150 50"/><path class="dash" d="M150 50 L240 50"/>
+        <circle class="cmt" cx="60" cy="50" r="14"/><text class="ci" x="60" y="54" text-anchor="middle">A</text>
+        <circle class="cmt" cx="150" cy="50" r="14"/><text class="ci" x="150" y="54" text-anchor="middle">B</text>
+        <circle class="cmg" cx="240" cy="50" r="14"/><text class="ci" x="240" y="54" text-anchor="middle">C</text>
+        <rect class="tag" x="126" y="74" width="48" height="20" rx="10"/><text class="tg" x="150" y="88" text-anchor="middle">main</text>
+        <path class="ln" d="M232 84 Q200 104 178 86" marker-end="url(#arr)"/>
+        <text x="262" y="54" class="s">C drops off the branch</text>
+        <text x="250" y="96" class="s">git reset HEAD~1</text>
+      </svg>
+      <div class="tbl"><table>
+        <tr><th>Mode</th><th>Branch moves back</th><th>Changes from the removed commits</th><th>Use it to</th></tr>
+        <tr><td><code>--soft</code></td><td>Yes</td><td>Kept, and <b>still staged</b></td><td>Redo the commit (e.g. squash a few into one)</td></tr>
+        <tr><td><code>--mixed</code> (default)</td><td>Yes</td><td>Kept in your files, <b>unstaged</b></td><td>Re-pick what goes in each commit</td></tr>
+        <tr><td><code>--hard</code></td><td>Yes</td><td><b>Deleted</b> from the files too, along with any uncommitted edits</td><td>Throw it all away</td></tr>
+      </table></div>
+      <p><code>HEAD~1</code> means "one commit before HEAD". Here's each mode undoing the commit "Add export idea":</p>
+<pre><span class="c">$ git log --oneline -3</span>
+0c81eec Add export idea
+b682849 Add TODO list
+933b84d Ignore cache and .env
+
+<span class="c">$ git reset --soft HEAD~1</span>
+<span class="c">$ git status</span>
+On branch main
+Changes to be committed:
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+	modified:   TODO.txt
+<span class="cm"># the commit is gone, its change is staged and ready to commit again</span>
+
+<span class="c">$ git reset HEAD~1</span>                  <span class="cm"># --mixed (after committing it again)</span>
+Unstaged changes after reset:
+M	TODO.txt
+<span class="cm"># the change is in the file but not staged</span>
+
+<span class="c">$ git reset --hard HEAD~1</span>           <span class="cm"># (after committing it again)</span>
+HEAD is now at b682849 Add TODO list
+<span class="c">$ git status</span>
+On branch main
+nothing to commit, working tree clean
+<span class="c">$ cat TODO.txt</span>
+TODO: add tags
+<span class="cm"># the "export to CSV" line is gone from the file</span></pre>
+      <p class="cm">Status output trimmed: it also said "Your branch is ahead of 'origin/main' by 1 commit".</p>
+      <div class="trap"><b>Careful with <code>--hard</code>.</b> Committed work can usually be rescued with the reflog (below), but uncommitted edits it wipes are gone for good. Run <code>git status</code> first. And never <code>reset</code> commits you've already pushed: it rewrites history like a rebase does. Use <code>revert</code> instead.</div>
+
+      <h3><code>revert</code>: undo a pushed commit</h3>
+      <p><code>git revert</code> makes a <b>new commit</b> that does the opposite of an old one. History only grows, so it's safe on shared branches.</p>
+<pre><span class="c">$ git revert --no-edit HEAD</span>
+[main edd2ff8] Revert "Add export idea"
+ Date: Thu Dec 10 09:29:23 2026 +0000
+ 1 file changed, 1 deletion(-)
+<span class="c">$ git log --oneline -3</span>
+edd2ff8 Revert "Add export idea"
+0c81eec Add export idea
+b682849 Add TODO list</pre>
+      <p>You can revert any commit by its ID, not only the latest: <code>git revert 0c81eec</code>.</p>
+
+      <h3><code>stash</code>: put work aside</h3>
+      <p>Half-way through something and need to switch branch or pull? Stash saves your uncommitted changes and gives you a clean folder.</p>
+<pre><span class="c">$ git status --short</span>
+ M app.py
+<span class="c">$ git stash</span>
+Saved working directory and index state WIP on main: edd2ff8 Revert "Add export idea"
+<span class="c">$ git stash list</span>
+stash@{0}: WIP on main: edd2ff8 Revert "Add export idea"
+<span class="cm"># ...switch branch, pull, fix the urgent thing, come back...</span>
+<span class="c">$ git stash pop</span>                    <span class="cm"># bring the changes back and drop the stash</span>
+<span class="cm">(prints git status, then:)</span>
+Dropped refs/stash@{0} (040fad2559ff82100593d3f05256e5cdbccfab52)</pre>
+      <p>Stash ignores untracked files unless you add <code>-u</code>. Don't let stashes pile up: they're easy to forget.</p>
+
+      <h3><code>reflog</code>: the safety net</h3>
+      <p>Git records every place HEAD has been, in your local repo only. By default entries are kept for weeks (at least 30 days for commits no branch points at). If a reset or rebase "lost" commits, they're still in there.</p>
+<pre><span class="c">$ git reflog -3</span>
+b682849 HEAD@{0}: reset: moving to HEAD~1
+0c81eec HEAD@{1}: commit: Add export idea
+b682849 HEAD@{2}: reset: moving to HEAD~1
+
+<span class="c">$ git reset --hard HEAD@{1}</span>         <span class="cm"># jump back to before the bad reset</span>
+HEAD is now at 0c81eec Add export idea
+<span class="c">$ cat TODO.txt</span>
+TODO: add tags
+TODO: export to CSV</pre>
+      <p>If you'd rather not move your branch, <code>git switch -c rescued 0c81eec</code> puts the lost commit on a new branch instead.</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>Using <code>reset</code> on pushed commits, then force-pushing. Use <code>revert</code>.</li>
+          <li>Reaching for <code>--hard</code> when <code>--soft</code> or <code>--mixed</code> would do.</li>
+          <li><code>git commit --amend</code> after pushing. Amend makes a new commit (new ID), so it's a rewrite too.</li>
+          <li>Deleting the whole folder and re-cloning. It works, but you lose anything not pushed, and the reflog would have saved you.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>You staged <code>secrets.txt</code> by accident (not committed). How do you unstage it but keep the file?</summary><div class="ans"><code>git restore --staged secrets.txt</code> (then add it to <code>.gitignore</code>).</div></details>
+        <details><summary>Soft, mixed or hard: you want to undo the last commit but keep the changes staged, to recommit with a better message.</summary><div class="ans"><b><code>git reset --soft HEAD~1</code></b>. (For just the message, <code>git commit --amend</code> is simpler.)</div></details>
+        <details><summary>A bad commit is already on GitHub's main. Reset or revert?</summary><div class="ans"><b>Revert.</b> It adds a new undo commit, so nobody else's history breaks.</div></details>
+        <details><summary>You ran <code>git reset --hard</code> and lost a commit. Is it gone?</summary><div class="ans">Usually <b>not</b>. Find it in <code>git reflog</code> and <code>git reset --hard HEAD@{n}</code> or branch from its ID. (Uncommitted edits, though, are gone.)</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 9 HABITS -->
+    <section id="habits">
+      <h2>9. Good habits</h2>
+      <p class="oneline">Small commits, clear messages, ignore junk, and never commit a secret.</p>
+
+      <h3>Small commits</h3>
+      <p>One commit = one logical change: "fix the off-by-one in search", not "Friday's work". Small commits are easy to review, easy to revert, and make <code>git log</code> tell a story. Commit whenever something works, even a little.</p>
+
+      <h3>Good messages</h3>
+      <p>A common convention: a short summary line (around 50 characters, imperative mood, like "Add", "Fix", "Remove"), a blank line, then more detail if it's needed: <b>why</b>, not just what.</p>
+<pre><span class="cm"># good</span>
+Fix crash when a note has no title
+
+Notes imported from CSV can have an empty title column.
+Fall back to the first line of the body instead.
+
+<span class="cm"># not helpful</span>
+fixed stuff
+wip
+asdf</pre>
+      <p>Made a typo in the message of your last, unpushed commit? Amend it:</p>
+<pre><span class="c">$ git commit --amend -m "Bump version"</span>
+[main 179812a] Bump version
+ Date: Thu Dec 10 09:29:23 2026 +0000
+ 1 file changed, 1 insertion(+)</pre>
+
+      <h3><code>.gitignore</code></h3>
+      <p>A file named <code>.gitignore</code> in the repo lists patterns Git should never track: build output, caches, editor files, and files with secrets. Commit the <code>.gitignore</code> itself.</p>
+<pre><span class="cm"># .gitignore</span>
+__pycache__/
+.env
+*.log
+node_modules/
+.venv/</pre>
+<pre><span class="c">$ git status --short</span>
+<span class="cm">(nothing: .env and __pycache__/ exist but are ignored)</span>
+<span class="c">$ git check-ignore -v .env</span>           <span class="cm"># which rule ignores it?</span>
+.gitignore:2:.env	.env</pre>
+      <p><code>.gitignore</code> only affects files Git isn't tracking yet. If a file was already committed, stop tracking it (the file stays on disk):</p>
+<pre><span class="c">$ git rm --cached notes.log</span>
+rm 'notes.log'
+<span class="c">$ git status --short</span>
+ M .gitignore
+D  notes.log</pre>
+      <p class="cm">GitHub has ready-made .gitignore templates for most languages (pick one when creating a repo).</p>
+
+      <h3>Never commit secrets</h3>
+      <p>API keys, passwords and tokens go in a <code>.env</code> file (ignored) or environment variables, never in code. Public repos are scanned by bots within minutes.</p>
+      <div class="trap"><b>Pushed a secret by accident?</b> Deleting it in a new commit isn't enough: it's still in the history, and anyone may already have copied it. <b>First revoke or rotate the key</b> with whoever issued it, so the leaked one stops working. Only then clean the history if needed (tools like <code>git filter-repo</code>), which rewrites history and needs the team's agreement.</div>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li><code>git add .</code> without looking, sweeping in <code>.env</code>, <code>node_modules</code> or huge data files.</li>
+          <li>Adding a file to <code>.gitignore</code> and expecting Git to forget it. Use <code>git rm --cached</code>.</li>
+          <li>Messages like "update" that say nothing six months later.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Rewrite this message: "changes".</summary><div class="ans">Something specific and imperative, like <b>"Validate email before saving user"</b>.</div></details>
+        <details><summary><code>config.log</code> is already committed. You add <code>*.log</code> to <code>.gitignore</code>. Is it ignored now?</summary><div class="ans"><b>No</b>, Git keeps tracking it. Run <code>git rm --cached config.log</code> and commit.</div></details>
+        <details><summary>You pushed an API key. What's the first thing to do?</summary><div class="ans"><b>Revoke/rotate the key.</b> Assume it's already been seen; cleaning history comes second.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== CHEAT SHEET -->
+    <section id="cheatsheet">
+      <h2>10. Cheat sheet</h2>
+      <div class="tbl"><table>
+        <tr><th>I want to…</th><th>Command</th></tr>
+        <tr><td>Start a repo / copy one</td><td><code>git init</code> · <code>git clone &lt;url&gt;</code></td></tr>
+        <tr><td>See what's changed</td><td><code>git status</code> · <code>git diff</code> · <code>git diff --staged</code></td></tr>
+        <tr><td>Save a snapshot</td><td><code>git add &lt;file&gt;</code> · <code>git commit -m "msg"</code></td></tr>
+        <tr><td>See history</td><td><code>git log --oneline --graph --all</code></td></tr>
+        <tr><td>Make and move to a branch</td><td><code>git switch -c &lt;name&gt;</code></td></tr>
+        <tr><td>Change branch</td><td><code>git switch &lt;name&gt;</code></td></tr>
+        <tr><td>List / delete branches</td><td><code>git branch</code> · <code>git branch -d &lt;name&gt;</code></td></tr>
+        <tr><td>Bring a branch into this one</td><td><code>git merge &lt;branch&gt;</code></td></tr>
+        <tr><td>Give up on a merge</td><td><code>git merge --abort</code></td></tr>
+        <tr><td>Replay my branch on new main</td><td><code>git rebase main</code> (own branches only)</td></tr>
+        <tr><td>Download without changing my work</td><td><code>git fetch</code></td></tr>
+        <tr><td>Download and merge</td><td><code>git pull</code> · <code>git pull --rebase</code></td></tr>
+        <tr><td>Upload (first time / after)</td><td><code>git push -u origin &lt;branch&gt;</code> · <code>git push</code></td></tr>
+        <tr><td>Push after rebasing my own branch</td><td><code>git push --force-with-lease</code></td></tr>
+        <tr><td>Discard edits to a file</td><td><code>git restore &lt;file&gt;</code></td></tr>
+        <tr><td>Unstage a file</td><td><code>git restore --staged &lt;file&gt;</code></td></tr>
+        <tr><td>Fix the last commit (unpushed)</td><td><code>git commit --amend</code></td></tr>
+        <tr><td>Undo commits, keep changes</td><td><code>git reset --soft HEAD~1</code> · <code>git reset HEAD~1</code></td></tr>
+        <tr><td>Undo commits and changes</td><td><code>git reset --hard HEAD~1</code> (careful)</td></tr>
+        <tr><td>Undo a pushed commit</td><td><code>git revert &lt;id&gt;</code></td></tr>
+        <tr><td>Set work aside</td><td><code>git stash</code> · <code>git stash pop</code></td></tr>
+        <tr><td>Find lost commits</td><td><code>git reflog</code></td></tr>
+        <tr><td>Stop tracking a file</td><td><code>git rm --cached &lt;file&gt;</code> + <code>.gitignore</code></td></tr>
+      </table></div>
+      <h3>Safe vs history-rewriting</h3>
+      <p><b>Always safe:</b> <code>status</code>, <code>log</code>, <code>diff</code>, <code>fetch</code>, <code>branch</code>, <code>stash</code>, <code>revert</code>, <code>reflog</code>.<br>
+      <b>Rewrites history (only on commits nobody else has):</b> <code>rebase</code>, <code>reset</code>, <code>commit --amend</code>, <code>push --force</code>.<br>
+      <b>Can destroy uncommitted work:</b> <code>restore &lt;file&gt;</code>, <code>reset --hard</code>.</p>
+      <div class="how">When in doubt: <code>git status</code>. It almost always tells you where you are and what to type next.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Highlight the topic on screen; on phones keep its chip scrolled into view.
+(function () {
+  var ol = document.getElementById("toc"), links = {}, current = null;
+  ol.querySelectorAll("a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  function setCurrent(id) {
+    if (current) current.removeAttribute("aria-current");
+    current = links[id] || null;
+    if (!current) return;
+    current.setAttribute("aria-current", "true");
+    if (ol.scrollWidth > ol.clientWidth) ol.scrollTo({ left: current.parentNode.offsetLeft - ol.offsetLeft - ol.clientWidth / 2 + current.offsetWidth / 2, behavior: "auto" });
+  }
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) setCurrent(e.target.id); });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("main section[id]").forEach(function (s) { obs.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
