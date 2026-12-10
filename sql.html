@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f8f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1617" media="(prefers-color-scheme: dark)">
+<title>SQL and Databases</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+[hidden] { display: none !important; }
+:root {
+  --bg: #f6f8f8; --surface: #ffffff; --fg: #172224; --muted: #5a6b6e; --line: #d7e0e1;
+  --accent: #0f6f74; --accent-soft: #e0f0f0; --warn: #9a5b00; --warn-soft: #fbf0dc;
+  --code-bg: #eef3f3; --comment: #6f8285;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+    --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+    --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+  --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+  --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 80px;
+}
+.wrap { max-width: 1180px; margin: 32px auto 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
+.toc { position: sticky; top: calc(var(--navh) + 24px); align-self: start; font-size: 14px; max-height: calc(100vh - var(--navh) - 48px); overflow-y: auto; }
+.toc .brand { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.toc a { color: var(--fg); text-decoration: none; display: flex; gap: 8px; padding: 3px 8px; border-radius: 6px; }
+.toc a:hover, .toc a:focus-visible { background: var(--accent-soft); outline: none; }
+.toc a[aria-current] { color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+.toc a .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+.toc li.part { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 8px 2px; }
+@media (max-width: 900px) and (min-width: 701px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .toc { position: static; max-height: none; }
+  .toc ol { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .toc li.part { display: none; }
+}
+main { min-width: 0; }
+header.hero { margin-bottom: 40px; max-width: 70ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 26px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 18px; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
+.lede { color: var(--muted); font-size: 17px; }
+section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--navh) + 16px); }
+.oneline { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+.how { background: var(--accent-soft); border-radius: 8px; padding: 12px 16px; margin: 16px 0; max-width: 78ch; font-size: 15px; }
+.how code { background: var(--surface); }
+.trap { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 78ch; }
+.trap b { color: var(--warn); }
+pre {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono);
+  font-size: 13.5px; line-height: 1.55; margin: 12px 0; tab-size: 4; max-width: 78ch;
+}
+code { font-family: var(--f-mono); font-size: .9em; }
+p code, li code, td code, summary code, .ans code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.kw { color: var(--accent); font-weight: 500; }
+.str { color: var(--warn); }
+.cm { color: var(--comment); font-style: italic; }
+.out { color: var(--accent); font-weight: 500; }
+.err { color: var(--warn); font-weight: 500; }
+/* tables: wide ones scroll inside their own box */
+.tbl { overflow-x: auto; margin: 12px 0; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+.res { margin: -4px 0 18px; }
+.reslabel { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.res .tbl { margin: 0; }
+.res pre { margin: 0; }
+table.data { width: auto; min-width: 180px; background: var(--surface); border: 1px solid var(--line); font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+table.data th { text-transform: none; letter-spacing: 0; background: var(--code-bg); white-space: nowrap; }
+table.data th, table.data td { padding: 4px 12px; white-space: nowrap; }
+table.data td.num { text-align: right; }
+.null { color: var(--comment); font-style: italic; }
+/* quiz */
+.quiz { display: grid; gap: 10px; margin-top: 12px; max-width: 78ch; }
+.quiz-h { margin-top: 28px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; max-width: 78ch; min-width: 0; }
+details pre { margin: 8px 0; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 500; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.ans { border-top: 1px dashed var(--line); padding: 8px 0 10px; }
+.ans b { color: var(--accent); }
+/* diagrams */
+.dg { display: block; width: 100%; max-width: 520px; height: auto; margin: 14px 0; }
+.dg text { font-family: var(--f-body); font-size: 13px; fill: var(--fg); }
+.dg text.s { font-size: 11.5px; fill: var(--muted); }
+.dg text.t { font-family: var(--f-display); font-size: 14px; font-weight: 700; }
+.dg .box { fill: var(--surface); stroke: var(--muted); stroke-width: 1.3; }
+.dg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.dg .dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.dg .ln { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.dg .lna { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.ah { fill: var(--muted); }
+/* ---- phone layout ---- */
+@media (max-width: 700px) {
+  html { scroll-padding-top: calc(var(--navh) + 96px); }
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 0; }
+  .toc { position: sticky; top: calc(var(--navh) - 1px); z-index: 20; background: var(--bg); margin: 0 -16px; padding: 10px 16px; border-bottom: 1px solid var(--line); max-height: none; overflow: visible; min-width: 0; }
+  .toc .brand { font-size: 16px; margin: 0; }
+  .toc ol { display: flex; gap: 6px; overflow-x: auto; margin: 8px -16px 0; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc li { flex: none; max-width: none; }
+  .toc li.part { display: none; }
+  .toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 13.5px; }
+  .toc a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+  section { scroll-margin-top: 16px; padding-top: 28px; margin-top: 28px; }
+  header.hero { margin: 20px 0 28px; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 23px; }
+  .lede, .oneline { font-size: 16px; }
+  pre { font-size: 12.5px; padding: 12px; }
+  table { font-size: 13.5px; }
+  th, td { padding: 7px 6px; }
+  table.data { font-size: 12.5px; }
+  table.data th, table.data td { padding: 4px 8px; }
+  summary { padding: 11px 0; }
+}
+</style>
+</head>
+<body>
+<!-- site-nav start: made by sync_nav.py; edit it there, not here -->
+<style>
+:root { --navh: calc(45px + env(safe-area-inset-top, 0px)); }
+.sitenav { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+.sitenav-in { position: relative; max-width: var(--nav-max, 1180px); margin: 0 auto; height: 44px; display: flex; gap: 2px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.sitenav-in::-webkit-scrollbar { display: none; }
+.sitenav-in.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.sitenav-in.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+.sitenav-in.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+.sitenav a { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 10px; min-width: 44px; justify-content: center;
+  color: var(--muted); text-decoration: none; font: inherit; font-size: 14.5px; font-weight: 500; line-height: 1; white-space: nowrap;
+  border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
+.sitenav a:first-child { padding-left: 0; justify-content: flex-start; }
+.sitenav a:last-child { padding-right: 0; }
+.sitenav a:hover { color: var(--fg); }
+.sitenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.sitenav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; border-radius: 8px; }
+.sitenav svg { width: 17px; height: 17px; flex: none; }
+@media (max-width: 480px) { .sitenav a { padding: 0 8px; font-size: 14px; } }
+</style>
+<div class="sitenav" role="navigation" aria-label="Site pages"><div class="sitenav-in">
+  <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+  <a href="python-prep.html">Study</a>
+  <a href="python-drill-log.html">Drill log</a>
+  <a href="architecture.html">Architecture</a>
+  <a href="apis.html">APIs</a>
+  <a href="sql.html" aria-current="page">SQL</a>
+  <a href="oop.html">OOP</a>
+</div></div>
+<script>
+// Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
+(function () {
+  var bar = document.querySelector(".sitenav-in");
+  if (!bar) return;
+  function edges() {
+    bar.classList.toggle("more-left", bar.scrollLeft > 4);
+    bar.classList.toggle("more-right", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4);
+  }
+  var cur = bar.querySelector('[aria-current="page"]');
+  if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+  edges();
+  bar.addEventListener("scroll", edges, { passive: true });
+  window.addEventListener("resize", edges);
+})();
+</script>
+<!-- site-nav end -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+</svg>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Topics">
+    <div class="brand">SQL recap</div>
+    <ol id="toc">
+      <li><a href="#start"><span class="n">·</span>Start here</a></li>
+      <li class="part" aria-hidden="true">Core</li>
+      <li><a href="#tables"><span class="n">1</span>Tables and keys</a></li>
+      <li><a href="#select"><span class="n">2</span>Reading data</a></li>
+      <li><a href="#null"><span class="n">3</span>NULL</a></li>
+      <li><a href="#changes"><span class="n">4</span>Changing data</a></li>
+      <li><a href="#groups"><span class="n">5</span>Summarising</a></li>
+      <li><a href="#joins"><span class="n">6</span>JOINs</a></li>
+      <li><a href="#subqueries"><span class="n">7</span>Subqueries and WITH</a></li>
+      <li><a href="#python"><span class="n">8</span>SQL from Python</a></li>
+      <li><a href="#practice"><span class="n">9</span>Practice</a></li>
+      <li class="part" aria-hidden="true">Extras</li>
+      <li><a href="#windows"><span class="n">10</span>Window functions</a></li>
+      <li><a href="#normalise"><span class="n">11</span>Normalisation</a></li>
+      <li><a href="#indexes"><span class="n">12</span>Indexes</a></li>
+      <li><a href="#transactions"><span class="n">13</span>Transactions</a></li>
+      <li><a href="#nosql"><span class="n">14</span>SQL vs NoSQL</a></li>
+      <li><a href="#cheatsheet"><span class="n">·</span>Cheat sheet</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">A from-the-ground-up recap</div>
+      <h1>SQL and databases, one idea at a time</h1>
+      <p class="lede">SQL is the language for asking a database questions. You say <b>what</b> you want, and the database works out <b>how</b> to get it. Sections 1 to 9 are the core. The extras are short and can wait.</p>
+    </header>
+
+    <!-- ===================================================== START -->
+    <section id="start">
+      <h2>Start here: our tiny school</h2>
+      <p class="oneline">Every example on this page uses these three tables.</p>
+<div class="res"><div class="reslabel">students · 5 rows</div><div class="tbl"><table class="data"><tr><th>id</th><th>name</th><th>year</th><th>city</th><th>fav_course_id</th><th>mentor_id</th></tr><tr><td class="num">1</td><td>Ana</td><td class="num">2</td><td>Oslo</td><td class="num">10</td><td><span class="null">NULL</span></td></tr><tr><td class="num">2</td><td>Ben</td><td class="num">1</td><td>Kyoto</td><td class="num">10</td><td class="num">1</td></tr><tr><td class="num">3</td><td>Chen</td><td class="num">2</td><td><span class="null">NULL</span></td><td class="num">30</td><td class="num">1</td></tr><tr><td class="num">4</td><td>Dev</td><td class="num">3</td><td>Oslo</td><td class="num">20</td><td><span class="null">NULL</span></td></tr><tr><td class="num">5</td><td>Eva</td><td class="num">1</td><td>Lima</td><td><span class="null">NULL</span></td><td class="num">4</td></tr></table></div></div>
+<div class="res"><div class="reslabel">courses · 4 rows</div><div class="tbl"><table class="data"><tr><th>id</th><th>title</th></tr><tr><td class="num">10</td><td>Databases</td></tr><tr><td class="num">20</td><td>Algorithms</td></tr><tr><td class="num">30</td><td>Statistics</td></tr><tr><td class="num">40</td><td>Art History</td></tr></table></div></div>
+<div class="res"><div class="reslabel">enrolments · 7 rows</div><div class="tbl"><table class="data"><tr><th>student_id</th><th>course_id</th><th>score</th></tr><tr><td class="num">1</td><td class="num">10</td><td class="num">91</td></tr><tr><td class="num">1</td><td class="num">20</td><td class="num">78</td></tr><tr><td class="num">2</td><td class="num">10</td><td class="num">84</td></tr><tr><td class="num">3</td><td class="num">10</td><td class="num">84</td></tr><tr><td class="num">3</td><td class="num">30</td><td><span class="null">NULL</span></td></tr><tr><td class="num">4</td><td class="num">20</td><td class="num">88</td></tr><tr><td class="num">4</td><td class="num">30</td><td class="num">72</td></tr></table></div></div>
+      <ul>
+        <li><b>students</b>: who they are. <code>fav_course_id</code> is their favourite course. <code>mentor_id</code> is another student who helps them.</li>
+        <li><b>courses</b>: what can be studied.</li>
+        <li><b>enrolments</b>: who takes what, and their score.</li>
+      </ul>
+      <p><span class="null">NULL</span> means "no value here". Eva has no favourite course, and Chen's city is unknown.</p>
+      <div class="how">To try the queries yourself, copy the Python setup in <a href="#python">section 8</a>. All results on this page were produced with SQLite.</div>
+    </section>
+
+    <!-- ===================================================== 1 TABLES -->
+    <section id="tables">
+      <h2>1. Tables and keys</h2>
+      <p class="oneline">A database is a set of tables. A table is like a spreadsheet with strict rules.</p>
+      <ul>
+        <li>A <b>row</b> is one thing (one student).</li>
+        <li>A <b>column</b> is one fact about every thing (their city).</li>
+        <li>Each column has a <b>type</b>: <code>INTEGER</code> (whole number), <code>REAL</code> (decimal), <code>TEXT</code> (string).</li>
+      </ul>
+
+      <h3>Primary key: the row's ID</h3>
+      <p>A <b>primary key</b> is a column whose value is different in every row. Two students can both be called Ana, but they can't both have <code>id</code> 1.</p>
+
+      <h3>Foreign key: a pointer to another table</h3>
+      <p>A <b>foreign key</b> holds the primary key of a row somewhere else. <code>enrolments.student_id</code> points at <code>students.id</code>.</p>
+
+      <svg class="dg" viewBox="0 0 400 150" role="img" aria-label="enrolments.student_id points to students.id, and enrolments.course_id points to courses.id.">
+        <rect class="box" x="4" y="30" width="108" height="76" rx="6"/><text x="58" y="22" text-anchor="middle" class="t">students</text>
+        <text x="14" y="52">id 🔑</text><text x="14" y="72">name</text><text x="14" y="92" class="s">…</text>
+        <rect class="acc" x="144" y="30" width="112" height="76" rx="6"/><text x="200" y="22" text-anchor="middle" class="t">enrolments</text>
+        <text x="154" y="52">student_id</text><text x="154" y="72">course_id</text><text x="154" y="92">score</text>
+        <rect class="box" x="288" y="30" width="108" height="76" rx="6"/><text x="342" y="22" text-anchor="middle" class="t">courses</text>
+        <text x="298" y="72">id 🔑</text><text x="298" y="92">title</text>
+        <path class="ln" d="M150 48 L116 48" marker-end="url(#arr)"/>
+        <path class="ln" d="M250 68 L284 68" marker-end="url(#arr)"/>
+        <text x="200" y="132" text-anchor="middle" class="s">arrows = foreign keys · 🔑 = primary key</text>
+      </svg>
+
+      <p>Here's how a table is made:</p>
+<pre class="sql"><span class="kw">CREATE TABLE</span> students (
+    id            <span class="kw">INTEGER</span> <span class="kw">PRIMARY KEY</span>,
+    name          <span class="kw">TEXT</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,       <span class="cm">-- NOT NULL: must be filled in</span>
+    year          <span class="kw">INTEGER</span>,
+    city          <span class="kw">TEXT</span>,
+    fav_course_id <span class="kw">INTEGER</span> <span class="kw">REFERENCES</span> courses(id),   <span class="cm">-- foreign key</span>
+    mentor_id     <span class="kw">INTEGER</span> <span class="kw">REFERENCES</span> students(id)
+);</pre>
+      <p><code>enrolments</code> uses two columns together as its primary key: <code>PRIMARY KEY (student_id, course_id)</code>. So a student can't enrol in the same course twice.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Why not use <code>name</code> as the primary key?</summary><div class="ans">Two people can share a name. A primary key must be <b>different in every row</b>.</div></details>
+        <details><summary>In <code>enrolments</code>, the row <code>(4, 20, 88)</code> means what?</summary><div class="ans">Student 4 (<b>Dev</b>) takes course 20 (<b>Algorithms</b>) and scored 88.</div></details>
+        <details><summary>Fill the blank: a column that points at another table's primary key is a ____ key.</summary><div class="ans"><b>Foreign</b> key.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 2 SELECT -->
+    <section id="select">
+      <h2>2. Reading data: SELECT</h2>
+      <p class="oneline">"Give me these columns, from this table."</p>
+<pre class="sql"><span class="kw">SELECT</span> name, city
+<span class="kw">FROM</span> students;</pre><div class="res"><div class="reslabel">Result · 5 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>city</th></tr><tr><td>Ana</td><td>Oslo</td></tr><tr><td>Ben</td><td>Kyoto</td></tr><tr><td>Chen</td><td><span class="null">NULL</span></td></tr><tr><td>Dev</td><td>Oslo</td></tr><tr><td>Eva</td><td>Lima</td></tr></table></div></div>
+      <p><code>SELECT *</code> means "every column".</p>
+
+      <h3>WHERE: keep only some rows</h3>
+<pre class="sql"><span class="kw">SELECT</span> name, year
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> year = 2;</pre><div class="res"><div class="reslabel">Result · 2 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>year</th></tr><tr><td>Ana</td><td class="num">2</td></tr><tr><td>Chen</td><td class="num">2</td></tr></table></div></div>
+      <p>Note: SQL uses a single <code>=</code> to compare, and text goes in <b>single</b> quotes.</p>
+<pre class="sql"><span class="kw">SELECT</span> name, year, city
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> city = <span class="str">'Oslo'</span> <span class="kw">AND</span> year &gt; 2;</pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>name</th><th>year</th><th>city</th></tr><tr><td>Dev</td><td class="num">3</td><td>Oslo</td></tr></table></div></div>
+      <div class="tbl"><table>
+        <tr><th>Condition</th><th>Meaning</th></tr>
+        <tr><td><code>=</code> &nbsp;<code>&lt;&gt;</code></td><td>equal, not equal</td></tr>
+        <tr><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>smaller, bigger</td></tr>
+        <tr><td><code>AND</code> <code>OR</code> <code>NOT</code></td><td>combine conditions</td></tr>
+        <tr><td><code>year IN (1, 3)</code></td><td>is one of these</td></tr>
+        <tr><td><code>year BETWEEN 1 AND 2</code></td><td>in this range, both ends included</td></tr>
+        <tr><td><code>name LIKE 'A%'</code></td><td>starts with A (<code>%</code> = any text)</td></tr>
+      </table></div>
+
+      <h3>ORDER BY and LIMIT: sort, then take the top few</h3>
+<pre class="sql"><span class="kw">SELECT</span> name, year
+<span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> year <span class="kw">DESC</span>, name
+<span class="kw">LIMIT</span> 3;</pre><div class="res"><div class="reslabel">Result · 3 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>year</th></tr><tr><td>Dev</td><td class="num">3</td></tr><tr><td>Ana</td><td class="num">2</td></tr><tr><td>Chen</td><td class="num">2</td></tr></table></div></div>
+      <p><code>DESC</code> means biggest first. The second column, <code>name</code>, breaks ties (A to Z).</p>
+
+      <h3>DISTINCT: remove repeats</h3>
+<pre class="sql"><span class="kw">SELECT</span> <span class="kw">DISTINCT</span> year
+<span class="kw">FROM</span> students
+<span class="kw">ORDER BY</span> year;</pre><div class="res"><div class="reslabel">Result · 3 rows</div><div class="tbl"><table class="data"><tr><th>year</th></tr><tr><td class="num">1</td></tr><tr><td class="num">2</td></tr><tr><td class="num">3</td></tr></table></div></div>
+      <div class="how"><b>The order you write them in:</b> <code>SELECT … FROM … WHERE … ORDER BY … LIMIT</code></div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Write a query for the names of students in year 1.</summary><pre class="sql">SELECT name FROM students WHERE year = 1;</pre><div class="ans">Gives <b>Ben</b> and <b>Eva</b>.</div></details>
+        <details><summary>Fill the blank to get the single highest score: <code>SELECT score FROM enrolments ORDER BY score ____ LIMIT 1;</code></summary><div class="ans"><b>DESC</b></div></details>
+        <details><summary>What does <code>WHERE name LIKE '%n'</code> match?</summary><div class="ans">Names that <b>end</b> in n: Ben and Chen.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 3 NULL -->
+    <section id="null">
+      <h2>3. NULL: the "don't know" value</h2>
+      <p class="oneline">NULL isn't zero or an empty string. It means the value is missing.</p>
+      <p>Is an unknown city equal to Oslo? We don't know. So the database doesn't say yes, and the row is left out. That even applies to <code>NULL = NULL</code>.</p>
+
+      <h3>Use IS NULL, never = NULL</h3>
+<pre class="sql"><span class="kw">SELECT</span> name <span class="kw">FROM</span> students
+<span class="kw">WHERE</span> city = <span class="kw">NULL</span>;     <span class="cm">-- wrong: never matches</span></pre><div class="res"><div class="reslabel">Result · 0 rows</div><div class="tbl"><table class="data"><tr><th>name</th></tr><tr><td colspan="1"><i>no rows</i></td></tr></table></div></div>
+<pre class="sql"><span class="kw">SELECT</span> name <span class="kw">FROM</span> students
+<span class="kw">WHERE</span> city <span class="kw">IS</span> <span class="kw">NULL</span>;    <span class="cm">-- right</span></pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>name</th></tr><tr><td>Chen</td></tr></table></div></div>
+
+      <h3>"Not Oslo" skips NULLs too</h3>
+<pre class="sql"><span class="kw">SELECT</span> name, city <span class="kw">FROM</span> students
+<span class="kw">WHERE</span> city &lt;&gt; <span class="str">'Oslo'</span>;</pre><div class="res"><div class="reslabel">Result · 2 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>city</th></tr><tr><td>Ben</td><td>Kyoto</td></tr><tr><td>Eva</td><td>Lima</td></tr></table></div></div>
+      <p>Chen is missing. To include them, ask for the NULLs as well:</p>
+<pre class="sql"><span class="kw">SELECT</span> name, city <span class="kw">FROM</span> students
+<span class="kw">WHERE</span> city &lt;&gt; <span class="str">'Oslo'</span> <span class="kw">OR</span> city <span class="kw">IS</span> <span class="kw">NULL</span>;</pre><div class="res"><div class="reslabel">Result · 3 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>city</th></tr><tr><td>Ben</td><td>Kyoto</td></tr><tr><td>Chen</td><td><span class="null">NULL</span></td></tr><tr><td>Eva</td><td>Lima</td></tr></table></div></div>
+
+      <h3>COALESCE: a stand-in value</h3>
+      <p><code>COALESCE(a, b)</code> gives <code>a</code>, unless it's NULL, then <code>b</code>.</p>
+<pre class="sql"><span class="kw">SELECT</span> name, <span class="kw">COALESCE</span>(city, <span class="str">'unknown'</span>) <span class="kw">AS</span> city
+<span class="kw">FROM</span> students;</pre><div class="res"><div class="reslabel">Result · 5 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>city</th></tr><tr><td>Ana</td><td>Oslo</td></tr><tr><td>Ben</td><td>Kyoto</td></tr><tr><td>Chen</td><td>unknown</td></tr><tr><td>Dev</td><td>Oslo</td></tr><tr><td>Eva</td><td>Lima</td></tr></table></div></div>
+      <p><code>AS</code> just renames a column in the result.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>How many rows does <code>SELECT * FROM students WHERE fav_course_id = NULL</code> return?</summary><div class="ans"><b>None.</b> Use <code>IS NULL</code>, which finds Eva.</div></details>
+        <details><summary>Find the enrolments that <i>have</i> a score.</summary><pre class="sql">SELECT * FROM enrolments WHERE score IS NOT NULL;</pre><div class="ans">Six of the seven rows.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 4 CHANGES -->
+    <section id="changes">
+      <h2>4. Changing data: INSERT, UPDATE, DELETE</h2>
+      <p class="oneline">Add rows, edit rows, remove rows.</p>
+
+      <h3>INSERT adds a row</h3>
+<pre class="sql"><span class="kw">INSERT INTO</span> students (id, name, year, city)
+<span class="kw">VALUES</span> (6, <span class="str">'Finn'</span>, 1, <span class="str">'Oslo'</span>);
+
+<span class="kw">SELECT</span> id, name, year, city, mentor_id <span class="kw">FROM</span> students <span class="kw">WHERE</span> id = 6;</pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>id</th><th>name</th><th>year</th><th>city</th><th>mentor_id</th></tr><tr><td class="num">6</td><td>Finn</td><td class="num">1</td><td>Oslo</td><td><span class="null">NULL</span></td></tr></table></div></div>
+      <p>Columns you leave out become NULL.</p>
+
+      <h3>UPDATE edits rows</h3>
+<pre class="sql"><span class="kw">UPDATE</span> students
+<span class="kw">SET</span> city = <span class="str">'Kyoto'</span>, year = 2
+<span class="kw">WHERE</span> id = 6;
+
+<span class="kw">SELECT</span> id, name, year, city <span class="kw">FROM</span> students <span class="kw">WHERE</span> id = 6;</pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>id</th><th>name</th><th>year</th><th>city</th></tr><tr><td class="num">6</td><td>Finn</td><td class="num">2</td><td>Kyoto</td></tr></table></div></div>
+
+      <h3>DELETE removes rows</h3>
+<pre class="sql"><span class="kw">DELETE</span> <span class="kw">FROM</span> students
+<span class="kw">WHERE</span> id = 6;
+
+<span class="kw">SELECT</span> <span class="kw">COUNT</span>(*) <span class="kw">AS</span> students_left <span class="kw">FROM</span> students;</pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>students_left</th></tr><tr><td class="num">5</td></tr></table></div></div>
+      <div class="trap"><b>Always write the WHERE.</b> <code>DELETE FROM students;</code> removes <i>every</i> row, and <code>UPDATE students SET year = 1;</code> changes every student. Tip: run it as a <code>SELECT</code> with the same <code>WHERE</code> first, to see which rows you'd hit.</div>
+
+      <h3>The database protects your keys</h3>
+      <p>You can't enrol a student who doesn't exist:</p>
+<pre class="sql"><span class="kw">INSERT INTO</span> enrolments <span class="kw">VALUES</span> (99, 10, 50);</pre><div class="res"><div class="reslabel">Error</div><pre class="plain"><span class="err">FOREIGN KEY constraint failed</span></pre></div>
+      <p>(In SQLite this check is off until you run <code>PRAGMA foreign_keys = ON;</code>. Most other databases always check.)</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Give Chen the city 'Lima'.</summary><pre class="sql">UPDATE students SET city = 'Lima' WHERE id = 3;</pre></details>
+        <details><summary>What does <code>DELETE FROM enrolments;</code> do?</summary><div class="ans">Deletes <b>every</b> enrolment, because there's no <code>WHERE</code>. The empty table still exists.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 5 GROUPS -->
+    <section id="groups">
+      <h2>5. Summarising: COUNT, AVG, GROUP BY</h2>
+      <p class="oneline">Squash many rows into one answer.</p>
+      <p>The summary functions are <code>COUNT</code>, <code>SUM</code>, <code>AVG</code> (average), <code>MIN</code> and <code>MAX</code>.</p>
+<pre class="sql"><span class="kw">SELECT</span> <span class="kw">COUNT</span>(*)     <span class="kw">AS</span> num_rows,
+       <span class="kw">COUNT</span>(score) <span class="kw">AS</span> num_scores,
+       <span class="kw">MAX</span>(score)   <span class="kw">AS</span> best,
+       <span class="kw">ROUND</span>(<span class="kw">AVG</span>(score), 1) <span class="kw">AS</span> average
+<span class="kw">FROM</span> enrolments;</pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>num_rows</th><th>num_scores</th><th>best</th><th>average</th></tr><tr><td class="num">7</td><td class="num">6</td><td class="num">91</td><td class="num">82.8</td></tr></table></div></div>
+      <div class="trap"><b>NULLs are skipped.</b> <code>COUNT(*)</code> counts rows. <code>COUNT(score)</code> counts only rows that have a score.</div>
+
+      <h3>GROUP BY: one answer per group</h3>
+      <p>"How many students in <b>each</b> course?" Think of it as sorting rows into piles by <code>course_id</code>, then counting each pile.</p>
+<pre class="sql"><span class="kw">SELECT</span> course_id,
+       <span class="kw">COUNT</span>(*)   <span class="kw">AS</span> students,
+       <span class="kw">MAX</span>(score) <span class="kw">AS</span> best
+<span class="kw">FROM</span> enrolments
+<span class="kw">GROUP BY</span> course_id;</pre><div class="res"><div class="reslabel">Result · 3 rows</div><div class="tbl"><table class="data"><tr><th>course_id</th><th>students</th><th>best</th></tr><tr><td class="num">10</td><td class="num">3</td><td class="num">91</td></tr><tr><td class="num">20</td><td class="num">2</td><td class="num">88</td></tr><tr><td class="num">30</td><td class="num">2</td><td class="num">72</td></tr></table></div></div>
+      <p>Like a Python dict where the key is <code>course_id</code> and the value is a running count.</p>
+      <div class="how"><b>Rule:</b> every column in the <code>SELECT</code> should either be in the <code>GROUP BY</code> or be inside a summary function.</div>
+
+      <h3>HAVING: filter the groups</h3>
+<pre class="sql"><span class="kw">SELECT</span> course_id, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> students
+<span class="kw">FROM</span> enrolments
+<span class="kw">GROUP BY</span> course_id
+<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 3;</pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>course_id</th><th>students</th></tr><tr><td class="num">10</td><td class="num">3</td></tr></table></div></div>
+      <ul>
+        <li><code>WHERE</code> filters <b>rows</b>, before grouping.</li>
+        <li><code>HAVING</code> filters <b>groups</b>, after grouping.</li>
+      </ul>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Count the students in each year.</summary><pre class="sql">SELECT year, COUNT(*) FROM students GROUP BY year;</pre><div class="ans">Year 1: 2, year 2: 2, year 3: 1.</div></details>
+        <details><summary>You want only groups with an average above 80. <code>WHERE</code> or <code>HAVING</code>?</summary><div class="ans"><b>HAVING</b> <code>AVG(score) &gt; 80</code>, because the average only exists after grouping.</div></details>
+        <details><summary>Chen takes 2 courses and has 1 score. What are <code>COUNT(*)</code> and <code>COUNT(score)</code> for Chen's rows?</summary><div class="ans"><b>2</b> and <b>1</b>.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 6 JOINS -->
+    <section id="joins">
+      <h2>6. JOINs: putting tables together</h2>
+      <p class="oneline">Match each row in one table with rows in another.</p>
+      <p>The <code>students</code> table only stores a course <i>number</i>. To see the course <i>title</i>, join the two tables. <code>ON</code> says how rows match.</p>
+
+      <h3>INNER JOIN: only matches survive</h3>
+<svg class="dg" viewBox="0 0 400 232" role="img" aria-label="inner join: 4 rows survive."><text x="66" y="17" text-anchor="middle" class="t">students</text><text x="334" y="17" text-anchor="middle" class="t">courses</text><path class="lna" d="M128 44 L272 62"/><path class="lna" d="M128 80 L272 62"/><path class="lna" d="M128 116 L272 134"/><path class="lna" d="M128 152 L272 98"/><rect class="acc" x="6" y="30" width="120" height="28" rx="6"/><text x="66" y="49" text-anchor="middle">Ana</text><rect class="acc" x="6" y="66" width="120" height="28" rx="6"/><text x="66" y="85" text-anchor="middle">Ben</text><rect class="acc" x="6" y="102" width="120" height="28" rx="6"/><text x="66" y="121" text-anchor="middle">Chen</text><rect class="acc" x="6" y="138" width="120" height="28" rx="6"/><text x="66" y="157" text-anchor="middle">Dev</text><rect class="dash" x="6" y="174" width="120" height="28" rx="6"/><text x="66" y="193" text-anchor="middle" class="s">Eva</text><text x="136" y="193" class="s">✗ dropped</text><rect class="acc" x="274" y="48" width="120" height="28" rx="6"/><text x="334" y="67" text-anchor="middle">Databases</text><rect class="acc" x="274" y="84" width="120" height="28" rx="6"/><text x="334" y="103" text-anchor="middle">Algorithms</text><rect class="acc" x="274" y="120" width="120" height="28" rx="6"/><text x="334" y="139" text-anchor="middle">Statistics</text><rect class="dash" x="274" y="156" width="120" height="28" rx="6"/><text x="334" y="175" text-anchor="middle" class="s">Art History</text><text x="264" y="175" text-anchor="end" class="s">dropped ✗</text><text x="200" y="225" text-anchor="middle" class="s">4 rows survive. Solid = kept, dashed = dropped.</text></svg>
+<pre class="sql"><span class="kw">SELECT</span> s.name, c.title
+<span class="kw">FROM</span> students s
+<span class="kw">INNER</span> <span class="kw">JOIN</span> courses c <span class="kw">ON</span> s.fav_course_id = c.id;</pre><div class="res"><div class="reslabel">Result · 4 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>title</th></tr><tr><td>Ana</td><td>Databases</td></tr><tr><td>Ben</td><td>Databases</td></tr><tr><td>Chen</td><td>Statistics</td></tr><tr><td>Dev</td><td>Algorithms</td></tr></table></div></div>
+      <p><code>s</code> and <code>c</code> are short nicknames for the tables. Eva (no favourite) and Art History (nobody's favourite) disappear. Plain <code>JOIN</code> means <code>INNER JOIN</code>.</p>
+
+      <h3>LEFT JOIN: keep everything on the left</h3>
+<svg class="dg" viewBox="0 0 400 232" role="img" aria-label="left join: 5 rows survive."><text x="66" y="17" text-anchor="middle" class="t">students</text><text x="334" y="17" text-anchor="middle" class="t">courses</text><path class="lna" d="M128 44 L272 62"/><path class="lna" d="M128 80 L272 62"/><path class="lna" d="M128 116 L272 134"/><path class="lna" d="M128 152 L272 98"/><rect class="acc" x="6" y="30" width="120" height="28" rx="6"/><text x="66" y="49" text-anchor="middle">Ana</text><rect class="acc" x="6" y="66" width="120" height="28" rx="6"/><text x="66" y="85" text-anchor="middle">Ben</text><rect class="acc" x="6" y="102" width="120" height="28" rx="6"/><text x="66" y="121" text-anchor="middle">Chen</text><rect class="acc" x="6" y="138" width="120" height="28" rx="6"/><text x="66" y="157" text-anchor="middle">Dev</text><rect class="acc" x="6" y="174" width="120" height="28" rx="6"/><text x="66" y="193" text-anchor="middle">Eva</text><text x="136" y="193" class="s">+ NULL course</text><rect class="acc" x="274" y="48" width="120" height="28" rx="6"/><text x="334" y="67" text-anchor="middle">Databases</text><rect class="acc" x="274" y="84" width="120" height="28" rx="6"/><text x="334" y="103" text-anchor="middle">Algorithms</text><rect class="acc" x="274" y="120" width="120" height="28" rx="6"/><text x="334" y="139" text-anchor="middle">Statistics</text><rect class="dash" x="274" y="156" width="120" height="28" rx="6"/><text x="334" y="175" text-anchor="middle" class="s">Art History</text><text x="264" y="175" text-anchor="end" class="s">dropped ✗</text><text x="200" y="225" text-anchor="middle" class="s">5 rows survive. Solid = kept, dashed = dropped.</text></svg>
+<pre class="sql"><span class="kw">SELECT</span> s.name, c.title
+<span class="kw">FROM</span> students s
+<span class="kw">LEFT</span> <span class="kw">JOIN</span> courses c <span class="kw">ON</span> s.fav_course_id = c.id;</pre><div class="res"><div class="reslabel">Result · 5 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>title</th></tr><tr><td>Ana</td><td>Databases</td></tr><tr><td>Ben</td><td>Databases</td></tr><tr><td>Chen</td><td>Statistics</td></tr><tr><td>Dev</td><td>Algorithms</td></tr><tr><td>Eva</td><td><span class="null">NULL</span></td></tr></table></div></div>
+      <p>The left table is the one after <code>FROM</code>. Eva stays, with NULL for the missing title.</p>
+
+      <h3>RIGHT JOIN: keep everything on the right</h3>
+<svg class="dg" viewBox="0 0 400 232" role="img" aria-label="right join: 5 rows survive."><text x="66" y="17" text-anchor="middle" class="t">students</text><text x="334" y="17" text-anchor="middle" class="t">courses</text><path class="lna" d="M128 44 L272 62"/><path class="lna" d="M128 80 L272 62"/><path class="lna" d="M128 116 L272 134"/><path class="lna" d="M128 152 L272 98"/><rect class="acc" x="6" y="30" width="120" height="28" rx="6"/><text x="66" y="49" text-anchor="middle">Ana</text><rect class="acc" x="6" y="66" width="120" height="28" rx="6"/><text x="66" y="85" text-anchor="middle">Ben</text><rect class="acc" x="6" y="102" width="120" height="28" rx="6"/><text x="66" y="121" text-anchor="middle">Chen</text><rect class="acc" x="6" y="138" width="120" height="28" rx="6"/><text x="66" y="157" text-anchor="middle">Dev</text><rect class="dash" x="6" y="174" width="120" height="28" rx="6"/><text x="66" y="193" text-anchor="middle" class="s">Eva</text><text x="136" y="193" class="s">✗ dropped</text><rect class="acc" x="274" y="48" width="120" height="28" rx="6"/><text x="334" y="67" text-anchor="middle">Databases</text><rect class="acc" x="274" y="84" width="120" height="28" rx="6"/><text x="334" y="103" text-anchor="middle">Algorithms</text><rect class="acc" x="274" y="120" width="120" height="28" rx="6"/><text x="334" y="139" text-anchor="middle">Statistics</text><rect class="acc" x="274" y="156" width="120" height="28" rx="6"/><text x="334" y="175" text-anchor="middle">Art History</text><text x="264" y="175" text-anchor="end" class="s">NULL name +</text><text x="200" y="225" text-anchor="middle" class="s">5 rows survive. Solid = kept, dashed = dropped.</text></svg>
+<pre class="sql"><span class="kw">SELECT</span> s.name, c.title
+<span class="kw">FROM</span> students s
+<span class="kw">RIGHT</span> <span class="kw">JOIN</span> courses c <span class="kw">ON</span> s.fav_course_id = c.id;</pre><div class="res"><div class="reslabel">Result · 5 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>title</th></tr><tr><td>Ana</td><td>Databases</td></tr><tr><td>Ben</td><td>Databases</td></tr><tr><td>Chen</td><td>Statistics</td></tr><tr><td>Dev</td><td>Algorithms</td></tr><tr><td><span class="null">NULL</span></td><td>Art History</td></tr></table></div></div>
+      <p>Most people skip this one: swap the table order and use <code>LEFT JOIN</code>.</p>
+
+      <h3>FULL JOIN: keep everything</h3>
+<svg class="dg" viewBox="0 0 400 232" role="img" aria-label="full join: 6 rows survive."><text x="66" y="17" text-anchor="middle" class="t">students</text><text x="334" y="17" text-anchor="middle" class="t">courses</text><path class="lna" d="M128 44 L272 62"/><path class="lna" d="M128 80 L272 62"/><path class="lna" d="M128 116 L272 134"/><path class="lna" d="M128 152 L272 98"/><rect class="acc" x="6" y="30" width="120" height="28" rx="6"/><text x="66" y="49" text-anchor="middle">Ana</text><rect class="acc" x="6" y="66" width="120" height="28" rx="6"/><text x="66" y="85" text-anchor="middle">Ben</text><rect class="acc" x="6" y="102" width="120" height="28" rx="6"/><text x="66" y="121" text-anchor="middle">Chen</text><rect class="acc" x="6" y="138" width="120" height="28" rx="6"/><text x="66" y="157" text-anchor="middle">Dev</text><rect class="acc" x="6" y="174" width="120" height="28" rx="6"/><text x="66" y="193" text-anchor="middle">Eva</text><text x="136" y="193" class="s">+ NULL course</text><rect class="acc" x="274" y="48" width="120" height="28" rx="6"/><text x="334" y="67" text-anchor="middle">Databases</text><rect class="acc" x="274" y="84" width="120" height="28" rx="6"/><text x="334" y="103" text-anchor="middle">Algorithms</text><rect class="acc" x="274" y="120" width="120" height="28" rx="6"/><text x="334" y="139" text-anchor="middle">Statistics</text><rect class="acc" x="274" y="156" width="120" height="28" rx="6"/><text x="334" y="175" text-anchor="middle">Art History</text><text x="264" y="175" text-anchor="end" class="s">NULL name +</text><text x="200" y="225" text-anchor="middle" class="s">6 rows survive. Solid = kept, dashed = dropped.</text></svg>
+<pre class="sql"><span class="kw">SELECT</span> s.name, c.title
+<span class="kw">FROM</span> students s
+<span class="kw">FULL</span> <span class="kw">JOIN</span> courses c <span class="kw">ON</span> s.fav_course_id = c.id;</pre><div class="res"><div class="reslabel">Result · 6 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>title</th></tr><tr><td>Ana</td><td>Databases</td></tr><tr><td>Ben</td><td>Databases</td></tr><tr><td>Chen</td><td>Statistics</td></tr><tr><td>Dev</td><td>Algorithms</td></tr><tr><td>Eva</td><td><span class="null">NULL</span></td></tr><tr><td><span class="null">NULL</span></td><td>Art History</td></tr></table></div></div>
+
+      <h3>Self join: a table joined to itself</h3>
+      <p>A mentor is also a student. So use the table twice, with two nicknames.</p>
+<pre class="sql"><span class="kw">SELECT</span> s.name <span class="kw">AS</span> student, m.name <span class="kw">AS</span> mentor
+<span class="kw">FROM</span> students s
+<span class="kw">JOIN</span> students m <span class="kw">ON</span> s.mentor_id = m.id;</pre><div class="res"><div class="reslabel">Result · 3 rows</div><div class="tbl"><table class="data"><tr><th>student</th><th>mentor</th></tr><tr><td>Ben</td><td>Ana</td></tr><tr><td>Chen</td><td>Ana</td></tr><tr><td>Eva</td><td>Dev</td></tr></table></div></div>
+
+      <h3>Three tables: who takes what</h3>
+      <p>A student has many courses, and a course has many students. <code>enrolments</code> sits in the middle, so join through it.</p>
+<pre class="sql"><span class="kw">SELECT</span> s.name, c.title, e.score
+<span class="kw">FROM</span> enrolments e
+<span class="kw">JOIN</span> students s <span class="kw">ON</span> e.student_id = s.id
+<span class="kw">JOIN</span> courses  c <span class="kw">ON</span> e.course_id  = c.id
+<span class="kw">ORDER BY</span> s.name, c.title;</pre><div class="res"><div class="reslabel">Result · 7 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>title</th><th>score</th></tr><tr><td>Ana</td><td>Algorithms</td><td class="num">78</td></tr><tr><td>Ana</td><td>Databases</td><td class="num">91</td></tr><tr><td>Ben</td><td>Databases</td><td class="num">84</td></tr><tr><td>Chen</td><td>Databases</td><td class="num">84</td></tr><tr><td>Chen</td><td>Statistics</td><td><span class="null">NULL</span></td></tr><tr><td>Dev</td><td>Algorithms</td><td class="num">88</td></tr><tr><td>Dev</td><td>Statistics</td><td class="num">72</td></tr></table></div></div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Which join keeps students who have no favourite course?</summary><div class="ans"><b>LEFT JOIN</b> with students on the left (or FULL JOIN).</div></details>
+        <details><summary>Find the courses that are nobody's favourite.</summary><pre class="sql">SELECT c.title
+FROM courses c
+LEFT JOIN students s ON s.fav_course_id = c.id
+WHERE s.id IS NULL;</pre><div class="ans"><b>Art History</b>. Keep all courses, then keep only the ones where no student matched.</div></details>
+        <details><summary>Fill the blank: <code>FROM enrolments e JOIN courses c ON e.course_id = ____</code></summary><div class="ans"><b>c.id</b></div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 7 SUBQUERIES -->
+    <section id="subqueries">
+      <h2>7. Queries inside queries</h2>
+      <p class="oneline">Use one query's answer inside another.</p>
+
+      <h3>Subquery: a query in brackets</h3>
+      <p>"Who scored above average?" First you need the average.</p>
+<pre class="sql"><span class="kw">SELECT</span> student_id, course_id, score
+<span class="kw">FROM</span> enrolments
+<span class="kw">WHERE</span> score &gt; (<span class="kw">SELECT</span> <span class="kw">AVG</span>(score) <span class="kw">FROM</span> enrolments);</pre><div class="res"><div class="reslabel">Result · 4 rows</div><div class="tbl"><table class="data"><tr><th>student_id</th><th>course_id</th><th>score</th></tr><tr><td class="num">1</td><td class="num">10</td><td class="num">91</td></tr><tr><td class="num">2</td><td class="num">10</td><td class="num">84</td></tr><tr><td class="num">3</td><td class="num">10</td><td class="num">84</td></tr><tr><td class="num">4</td><td class="num">20</td><td class="num">88</td></tr></table></div></div>
+      <p>The part in brackets runs first and gives one number.</p>
+
+      <p>A subquery can also give a list, for use with <code>IN</code>:</p>
+<pre class="sql"><span class="kw">SELECT</span> name <span class="kw">FROM</span> students
+<span class="kw">WHERE</span> id <span class="kw">IN</span> (<span class="kw">SELECT</span> student_id
+             <span class="kw">FROM</span> enrolments
+             <span class="kw">WHERE</span> course_id = 10);</pre><div class="res"><div class="reslabel">Result · 3 rows</div><div class="tbl"><table class="data"><tr><th>name</th></tr><tr><td>Ana</td></tr><tr><td>Ben</td></tr><tr><td>Chen</td></tr></table></div></div>
+
+      <h3>WITH: name a step, then use it</h3>
+      <p><code>WITH</code> (called a <b>CTE</b>) is like saving a result in a variable. It reads top to bottom.</p>
+<pre class="sql"><span class="kw">WITH</span> averages <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> student_id, <span class="kw">AVG</span>(score) <span class="kw">AS</span> avg_score
+    <span class="kw">FROM</span> enrolments
+    <span class="kw">GROUP BY</span> student_id
+)
+<span class="kw">SELECT</span> s.name, a.avg_score
+<span class="kw">FROM</span> averages a
+<span class="kw">JOIN</span> students s <span class="kw">ON</span> s.id = a.student_id
+<span class="kw">WHERE</span> a.avg_score &gt; 80
+<span class="kw">ORDER BY</span> a.avg_score <span class="kw">DESC</span>;</pre><div class="res"><div class="reslabel">Result · 3 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>avg_score</th></tr><tr><td>Ana</td><td class="num">84.5</td></tr><tr><td>Ben</td><td class="num">84.0</td></tr><tr><td>Chen</td><td class="num">84.0</td></tr></table></div></div>
+
+      <div class="trap"><b>NOT IN and NULL don't mix.</b> If the list contains even one NULL, <code>NOT IN</code> returns no rows. Filter the NULLs out inside the subquery.</div>
+<pre class="sql"><span class="kw">SELECT</span> title <span class="kw">FROM</span> courses
+<span class="kw">WHERE</span> id <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="kw">SELECT</span> fav_course_id <span class="kw">FROM</span> students);</pre><div class="res"><div class="reslabel">Result · 0 rows</div><div class="tbl"><table class="data"><tr><th>title</th></tr><tr><td colspan="1"><i>no rows</i></td></tr></table></div></div>
+<pre class="sql"><span class="kw">SELECT</span> title <span class="kw">FROM</span> courses
+<span class="kw">WHERE</span> id <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="kw">SELECT</span> fav_course_id <span class="kw">FROM</span> students
+                 <span class="kw">WHERE</span> fav_course_id <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>);</pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>title</th></tr><tr><td>Art History</td></tr></table></div></div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Find the name(s) of students in the highest year.</summary><pre class="sql">SELECT name FROM students
+WHERE year = (SELECT MAX(year) FROM students);</pre><div class="ans"><b>Dev</b>.</div></details>
+        <details><summary>When would you use <code>WITH</code> instead of a subquery?</summary><div class="ans">When the query has steps and you want to <b>name</b> them so it's easier to read. The result is the same.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 8 PYTHON -->
+    <section id="python">
+      <h2>8. SQL from Python</h2>
+      <p class="oneline"><code>sqlite3</code> comes with Python. No install, no server.</p>
+      <ol>
+        <li><b>Connect</b> to a file (or <code>":memory:"</code> for a temporary database).</li>
+        <li><b>Execute</b> SQL.</li>
+        <li><b>Fetch</b> the rows. Each row is a tuple.</li>
+      </ol>
+<pre class="plain">import sqlite3
+
+db = sqlite3.connect(":memory:")   # or "school.db" to keep it
+
+db.execute("CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, year INTEGER)")
+db.executemany("INSERT INTO students VALUES (?, ?, ?)",
+               [(1, "Ana", 2), (2, "Ben", 1), (3, "Chen", 2)])
+db.commit()                        # save the changes
+
+wanted = 2
+rows = db.execute("SELECT name FROM students WHERE year = ?", (wanted,)).fetchall()
+print(rows)
+
+for (name,) in rows:
+    print(name)</pre><div class="res"><div class="reslabel">It prints</div><pre class="plain"><span class="out">[('Ana',), ('Chen',)]
+Ana
+Chen</span></pre></div>
+      <div class="trap"><b>Never glue user input into SQL with an f-string.</b> Someone can type SQL as their "name" and run it on your database (<b>SQL injection</b>). Use <code>?</code> and pass the values separately.</div>
+      <pre class="plain"><span class="cm"># bad</span>
+db.execute(f"SELECT * FROM students WHERE name = '{name}'")
+
+<span class="cm"># good</span>
+db.execute("SELECT * FROM students WHERE name = ?", (name,))</pre>
+
+      <h3>Get this page's tables</h3>
+      <p>Paste this into a <code>.py</code> file, then change the last query to try anything.</p>
+      <details><summary>Show the full setup code</summary>
+<pre class="plain">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE courses (
+    id    INTEGER PRIMARY KEY,
+    title TEXT NOT NULL
+);
+CREATE TABLE students (
+    id            INTEGER PRIMARY KEY,
+    name          TEXT NOT NULL,
+    year          INTEGER,
+    city          TEXT,
+    fav_course_id INTEGER REFERENCES courses(id),
+    mentor_id     INTEGER REFERENCES students(id)
+);
+CREATE TABLE enrolments (
+    student_id INTEGER REFERENCES students(id),
+    course_id  INTEGER REFERENCES courses(id),
+    score      INTEGER,
+    PRIMARY KEY (student_id, course_id)
+);
+INSERT INTO courses VALUES (10,'Databases'), (20,'Algorithms'), (30,'Statistics'), (40,'Art History');
+INSERT INTO students VALUES
+    (1,'Ana', 2,'Oslo', 10,   NULL),
+    (2,'Ben', 1,'Kyoto',10,   1),
+    (3,'Chen',2,NULL,   30,   1),
+    (4,'Dev', 3,'Oslo', 20,   NULL),
+    (5,'Eva', 1,'Lima', NULL, 4);
+INSERT INTO enrolments VALUES
+    (1,10,91), (1,20,78), (2,10,84), (3,10,84), (3,30,NULL), (4,20,88), (4,30,72);
+""")
+
+for row in db.execute("SELECT name, city FROM students"):
+    print(row)</pre>
+      </details>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Why write <code>(wanted,)</code> with a comma?</summary><div class="ans">The values must be a <b>tuple</b>. <code>(wanted)</code> is just the number in brackets.</div></details>
+        <details><summary>You inserted rows into a file database, but they're gone next run. What did you forget?</summary><div class="ans"><code>db.commit()</code></div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 9 PRACTICE -->
+    <section id="practice">
+      <h2>9. Practice questions</h2>
+      <p class="oneline">Like LeetCode's SQL problems. Write your query first, then open the answer.</p>
+      <p>Yours doesn't have to match word for word. If it gives the same table, it works.</p>
+
+      <h3>Q1. First-years, A to Z</h3>
+      <p>Names of all year-1 students, in alphabetical order. <span class="cm">(Warm-up, like LeetCode 595.)</span></p>
+<div class="res"><div class="reslabel">You should get · 2 rows</div><div class="tbl"><table class="data"><tr><th>name</th></tr><tr><td>Ben</td></tr><tr><td>Eva</td></tr></table></div></div><details><summary>Show answer</summary><pre class="sql"><span class="kw">SELECT</span> name
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> year = 1
+<span class="kw">ORDER BY</span> name;</pre><div class="ans">Filter with <code>WHERE</code>, then sort.</div></details>
+
+      <h3>Q2. Not from Oslo</h3>
+      <p>Names of students who aren't from Oslo, including anyone whose city is unknown. <span class="cm">(LeetCode 584.)</span></p>
+<div class="res"><div class="reslabel">You should get · 3 rows</div><div class="tbl"><table class="data"><tr><th>name</th></tr><tr><td>Ben</td></tr><tr><td>Chen</td></tr><tr><td>Eva</td></tr></table></div></div><details><summary>Show answer</summary><pre class="sql"><span class="kw">SELECT</span> name
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> city &lt;&gt; <span class="str">'Oslo'</span> <span class="kw">OR</span> city <span class="kw">IS</span> <span class="kw">NULL</span>;</pre><div class="ans">Without <code>OR city IS NULL</code>, Chen goes missing.</div></details>
+
+      <h3>Q3. Enrolled in nothing</h3>
+      <p>Names of students with no enrolments. <span class="cm">(LeetCode 183.)</span></p>
+<div class="res"><div class="reslabel">You should get · 1 row</div><div class="tbl"><table class="data"><tr><th>name</th></tr><tr><td>Eva</td></tr></table></div></div><details><summary>Show answer</summary><pre class="sql"><span class="kw">SELECT</span> s.name
+<span class="kw">FROM</span> students s
+<span class="kw">LEFT</span> <span class="kw">JOIN</span> enrolments e <span class="kw">ON</span> e.student_id = s.id
+<span class="kw">WHERE</span> e.student_id <span class="kw">IS</span> <span class="kw">NULL</span>;</pre><div class="ans">Keep every student, then keep only those with no match. This pattern comes up a lot.</div></details>
+
+      <h3>Q4. Popular courses</h3>
+      <p>Titles of courses with at least 3 students. <span class="cm">(LeetCode 596.)</span></p>
+<div class="res"><div class="reslabel">You should get · 1 row</div><div class="tbl"><table class="data"><tr><th>title</th></tr><tr><td>Databases</td></tr></table></div></div><details><summary>Show answer</summary><pre class="sql"><span class="kw">SELECT</span> c.title
+<span class="kw">FROM</span> courses c
+<span class="kw">JOIN</span> enrolments e <span class="kw">ON</span> e.course_id = c.id
+<span class="kw">GROUP BY</span> c.id, c.title
+<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 3;</pre><div class="ans">Join, group by course, then filter the groups with <code>HAVING</code>.</div></details>
+
+      <h3>Q5. Everyone and their mentor</h3>
+      <p>Every student with their mentor's name, or NULL if they have none. <span class="cm">(Like LeetCode 577 and 181.)</span></p>
+<div class="res"><div class="reslabel">You should get · 5 rows</div><div class="tbl"><table class="data"><tr><th>name</th><th>mentor</th></tr><tr><td>Ana</td><td><span class="null">NULL</span></td></tr><tr><td>Ben</td><td>Ana</td></tr><tr><td>Chen</td><td>Ana</td></tr><tr><td>Dev</td><td><span class="null">NULL</span></td></tr><tr><td>Eva</td><td>Dev</td></tr></table></div></div><details><summary>Show answer</summary><pre class="sql"><span class="kw">SELECT</span> s.name, m.name <span class="kw">AS</span> mentor
+<span class="kw">FROM</span> students s
+<span class="kw">LEFT</span> <span class="kw">JOIN</span> students m <span class="kw">ON</span> s.mentor_id = m.id
+<span class="kw">ORDER BY</span> s.id;</pre><div class="ans">A self join. It's a <code>LEFT</code> join so that students without a mentor stay.</div></details>
+
+      <h3>Q6. Second highest score</h3>
+      <p>The second highest score in <code>enrolments</code>. <span class="cm">(LeetCode 176.)</span></p>
+<div class="res"><div class="reslabel">You should get · 1 row</div><div class="tbl"><table class="data"><tr><th>second_highest</th></tr><tr><td class="num">88</td></tr></table></div></div><details><summary>Show answer</summary><pre class="sql"><span class="kw">SELECT</span> <span class="kw">MAX</span>(score) <span class="kw">AS</span> second_highest
+<span class="kw">FROM</span> enrolments
+<span class="kw">WHERE</span> score &lt; (<span class="kw">SELECT</span> <span class="kw">MAX</span>(score) <span class="kw">FROM</span> enrolments);</pre><div class="ans">"The biggest score that's smaller than the biggest score."</div></details>
+
+      <h3>Q7. Top scorer in each course</h3>
+      <p>For each course that has scores: the title, the student and the top score. Include ties. <span class="cm">(LeetCode 184.)</span></p>
+<div class="res"><div class="reslabel">You should get · 3 rows</div><div class="tbl"><table class="data"><tr><th>title</th><th>name</th><th>score</th></tr><tr><td>Databases</td><td>Ana</td><td class="num">91</td></tr><tr><td>Algorithms</td><td>Dev</td><td class="num">88</td></tr><tr><td>Statistics</td><td>Dev</td><td class="num">72</td></tr></table></div></div><details><summary>Show answer</summary><pre class="sql"><span class="kw">WITH</span> best <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> course_id, <span class="kw">MAX</span>(score) <span class="kw">AS</span> top
+    <span class="kw">FROM</span> enrolments
+    <span class="kw">GROUP BY</span> course_id
+)
+<span class="kw">SELECT</span> c.title, s.name, e.score
+<span class="kw">FROM</span> best b
+<span class="kw">JOIN</span> enrolments e <span class="kw">ON</span> e.course_id = b.course_id <span class="kw">AND</span> e.score = b.top
+<span class="kw">JOIN</span> students s <span class="kw">ON</span> s.id = e.student_id
+<span class="kw">JOIN</span> courses  c <span class="kw">ON</span> c.id = e.course_id
+<span class="kw">ORDER BY</span> c.id;</pre><div class="ans">Step 1: find each course's top score. Step 2: find who has it.</div></details>
+
+      <h3>Q8. Rank all the scores</h3>
+      <p>Every score, highest first, with its rank. Equal scores share a rank, with no gaps. <span class="cm">(LeetCode 178. Read section 10 first.)</span></p>
+<div class="res"><div class="reslabel">You should get · 6 rows</div><div class="tbl"><table class="data"><tr><th>score</th><th>place</th></tr><tr><td class="num">91</td><td class="num">1</td></tr><tr><td class="num">88</td><td class="num">2</td></tr><tr><td class="num">84</td><td class="num">3</td></tr><tr><td class="num">84</td><td class="num">3</td></tr><tr><td class="num">78</td><td class="num">4</td></tr><tr><td class="num">72</td><td class="num">5</td></tr></table></div></div><details><summary>Show answer</summary><pre class="sql"><span class="kw">SELECT</span> score,
+       <span class="kw">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> score <span class="kw">DESC</span>) <span class="kw">AS</span> place
+<span class="kw">FROM</span> enrolments
+<span class="kw">WHERE</span> score <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>
+<span class="kw">ORDER BY</span> score <span class="kw">DESC</span>;</pre><div class="ans"><code>DENSE_RANK</code> gives ties the same number and doesn't skip the next one.</div></details>
+    </section>
+
+    <!-- ===================================================== 10 WINDOWS -->
+    <section id="windows">
+      <h2>10. Window functions, briefly</h2>
+      <p class="oneline">Add a summary or a rank to each row, without squashing the rows together.</p>
+      <p><code>OVER (ORDER BY score DESC)</code> means "line the rows up by score, then number them". The three kinds differ only on ties:</p>
+<pre class="sql"><span class="kw">SELECT</span> student_id, score,
+       <span class="kw">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> score <span class="kw">DESC</span>) <span class="kw">AS</span> row_num,
+       <span class="kw">RANK</span>()       <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> score <span class="kw">DESC</span>) <span class="kw">AS</span> rnk,
+       <span class="kw">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> score <span class="kw">DESC</span>) <span class="kw">AS</span> dense
+<span class="kw">FROM</span> enrolments
+<span class="kw">WHERE</span> score <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>
+<span class="kw">ORDER BY</span> score <span class="kw">DESC</span>, student_id;</pre><div class="res"><div class="reslabel">Result · 6 rows</div><div class="tbl"><table class="data"><tr><th>student_id</th><th>score</th><th>row_num</th><th>rnk</th><th>dense</th></tr><tr><td class="num">1</td><td class="num">91</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr><tr><td class="num">4</td><td class="num">88</td><td class="num">2</td><td class="num">2</td><td class="num">2</td></tr><tr><td class="num">2</td><td class="num">84</td><td class="num">3</td><td class="num">3</td><td class="num">3</td></tr><tr><td class="num">3</td><td class="num">84</td><td class="num">4</td><td class="num">3</td><td class="num">3</td></tr><tr><td class="num">1</td><td class="num">78</td><td class="num">5</td><td class="num">5</td><td class="num">4</td></tr><tr><td class="num">4</td><td class="num">72</td><td class="num">6</td><td class="num">6</td><td class="num">5</td></tr></table></div></div>
+      <ul>
+        <li><code>ROW_NUMBER</code>: 1, 2, 3, 4. Ties get different numbers, in no promised order.</li>
+        <li><code>RANK</code>: ties share, then it skips: 3, 3, <b>5</b>.</li>
+        <li><code>DENSE_RANK</code>: ties share, no skip: 3, 3, <b>4</b>.</li>
+      </ul>
+      <h3>PARTITION BY: restart for each group</h3>
+<pre class="sql"><span class="kw">SELECT</span> course_id, student_id, score,
+       <span class="kw">RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> course_id
+                    <span class="kw">ORDER BY</span> score <span class="kw">DESC</span>) <span class="kw">AS</span> place
+<span class="kw">FROM</span> enrolments
+<span class="kw">WHERE</span> score <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>
+<span class="kw">ORDER BY</span> course_id, place, student_id;</pre><div class="res"><div class="reslabel">Result · 6 rows</div><div class="tbl"><table class="data"><tr><th>course_id</th><th>student_id</th><th>score</th><th>place</th></tr><tr><td class="num">10</td><td class="num">1</td><td class="num">91</td><td class="num">1</td></tr><tr><td class="num">10</td><td class="num">2</td><td class="num">84</td><td class="num">2</td></tr><tr><td class="num">10</td><td class="num">3</td><td class="num">84</td><td class="num">2</td></tr><tr><td class="num">20</td><td class="num">4</td><td class="num">88</td><td class="num">1</td></tr><tr><td class="num">20</td><td class="num">1</td><td class="num">78</td><td class="num">2</td></tr><tr><td class="num">30</td><td class="num">4</td><td class="num">72</td><td class="num">1</td></tr></table></div></div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Scores are 90, 90, 80. What does <code>RANK</code> give? And <code>DENSE_RANK</code>?</summary><div class="ans"><code>RANK</code>: <b>1, 1, 3</b>. <code>DENSE_RANK</code>: <b>1, 1, 2</b>.</div></details>
+        <details><summary>How is this different from <code>GROUP BY</code>?</summary><div class="ans"><code>GROUP BY</code> gives one row per group. A window function <b>keeps every row</b> and adds a column.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 11 NORMALISATION -->
+    <section id="normalise">
+      <h2>11. Normalisation</h2>
+      <p class="oneline">Store each fact in one place only.</p>
+      <p>Imagine one big table:</p>
+      <div class="tbl"><table class="data">
+        <tr><th>student</th><th>city</th><th>courses</th><th>teacher_rooms</th></tr>
+        <tr><td>Ana</td><td>Oslo</td><td>Databases, Algorithms</td><td>R1, R2</td></tr>
+        <tr><td>Ben</td><td>Kyoto</td><td>Databases</td><td>R1</td></tr>
+      </table></div>
+      <p>If Databases moves rooms, you have to fix many rows. Miss one and the data disagrees with itself. Fix it in three steps:</p>
+
+      <h3>1NF: one value per cell</h3>
+      <p>No lists like "Databases, Algorithms". Give each enrolment its own row.</p>
+      <div class="tbl"><table class="data">
+        <tr><th>student 🔑</th><th>course 🔑</th><th>city</th><th>room</th></tr>
+        <tr><td>Ana</td><td>Databases</td><td>Oslo</td><td>R1</td></tr>
+        <tr><td>Ana</td><td>Algorithms</td><td>Oslo</td><td>R2</td></tr>
+        <tr><td>Ben</td><td>Databases</td><td>Kyoto</td><td>R1</td></tr>
+      </table></div>
+
+      <h3>2NF: every column needs the whole key</h3>
+      <p>The key here is (student, course). But <i>city</i> depends only on the student, and <i>room</i> only on the course. Move them out: you get <code>students</code>, <code>courses</code> and <code>enrolments</code>, like ours.</p>
+
+      <h3>3NF: no column depends on another non-key column</h3>
+      <p>Say <code>courses</code> stored <code>teacher</code> and <code>teacher_email</code>. The email depends on the teacher, not on the course. Move teachers into their own table.</p>
+      <div class="how"><b>In one line:</b> every column should describe the key, the whole key, and nothing but the key.</div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>A <code>phones</code> column holds "123, 456". Which rule does it break?</summary><div class="ans"><b>1NF</b>: one value per cell.</div></details>
+        <details><summary><code>enrolments</code> gets a <code>student_name</code> column. What's wrong?</summary><div class="ans">The name depends on only <b>part</b> of the key (<code>student_id</code>), so it breaks <b>2NF</b>. It belongs in <code>students</code>.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 12 INDEXES -->
+    <section id="indexes">
+      <h2>12. Indexes</h2>
+      <p class="oneline">An index is a sorted lookup list, so the database can jump to a row instead of reading them all.</p>
+      <p>It's like the index at the back of a book. Without it you flip through every page.</p>
+
+      <svg class="dg" viewBox="0 0 400 190" role="img" aria-label="Without an index every row is checked one by one. With an index, a sorted tree finds the row in a few steps.">
+        <text x="90" y="16" text-anchor="middle" class="t">No index</text>
+        <rect class="box" x="30" y="30" width="120" height="22" rx="4"/><text x="90" y="46" text-anchor="middle">Ana ✗</text>
+        <rect class="box" x="30" y="56" width="120" height="22" rx="4"/><text x="90" y="72" text-anchor="middle">Ben ✗</text>
+        <rect class="box" x="30" y="82" width="120" height="22" rx="4"/><text x="90" y="98" text-anchor="middle">Chen ✗</text>
+        <rect class="box" x="30" y="108" width="120" height="22" rx="4"/><text x="90" y="124" text-anchor="middle">Dev ✗</text>
+        <rect class="acc" x="30" y="134" width="120" height="22" rx="4"/><text x="90" y="150" text-anchor="middle">Eva ✓</text>
+        <text x="90" y="178" text-anchor="middle" class="s">check every row: O(n)</text>
+        <text x="300" y="16" text-anchor="middle" class="t">With index</text>
+        <path class="lna" d="M300 52 L345 88"/><path class="ln" d="M300 52 L255 88"/><path class="lna" d="M345 112 L370 134"/><path class="ln" d="M345 112 L315 134"/>
+        <rect class="acc" x="272" y="30" width="56" height="24" rx="4"/><text x="300" y="47" text-anchor="middle">Chen</text>
+        <rect class="box" x="227" y="88" width="56" height="24" rx="4"/><text x="255" y="105" text-anchor="middle">Ben</text>
+        <rect class="acc" x="317" y="88" width="56" height="24" rx="4"/><text x="345" y="105" text-anchor="middle">Dev</text>
+        <rect class="box" x="287" y="134" width="56" height="24" rx="4"/><text x="315" y="151" text-anchor="middle">…</text>
+        <rect class="acc" x="348" y="134" width="46" height="24" rx="4"/><text x="371" y="151" text-anchor="middle">Eva</text>
+        <text x="305" y="178" text-anchor="middle" class="s">halve each step: O(log n)</text>
+      </svg>
+      <p>Same idea as binary search. With a million rows: about 20 steps instead of a million.</p>
+
+      <p>You can ask SQLite how it plans to run a query. Before the index it says <code>SCAN</code> (read everything):</p>
+<pre class="sql"><span class="kw">EXPLAIN QUERY PLAN</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> students <span class="kw">WHERE</span> name = <span class="str">'Eva'</span>;</pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>detail</th></tr><tr><td>SCAN students</td></tr></table></div></div>
+      <p>Add an index, and it says <code>SEARCH</code> (jump straight there):</p>
+<pre class="sql"><span class="kw">CREATE INDEX</span> idx_name <span class="kw">ON</span> students(name);
+
+<span class="kw">EXPLAIN QUERY PLAN</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> students <span class="kw">WHERE</span> name = <span class="str">'Eva'</span>;</pre><div class="res"><div class="reslabel">Result · 1 row</div><div class="tbl"><table class="data"><tr><th>detail</th></tr><tr><td>SEARCH students USING INDEX idx_name (name=?)</td></tr></table></div></div>
+      <div class="trap"><b>The cost:</b> an index takes space, and every insert or update has to keep it sorted. Add one on columns you often search or join on, not on everything. Primary keys already have one.</div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>You often run <code>WHERE student_id = ?</code> on a huge table and it's slow. What would you try?</summary><div class="ans">An <b>index</b> on <code>student_id</code>.</div></details>
+        <details><summary>Why not index every column?</summary><div class="ans">Each index uses space and makes <b>writes slower</b>.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 13 TRANSACTIONS -->
+    <section id="transactions">
+      <h2>13. Transactions and ACID</h2>
+      <p class="oneline">A group of changes that all happen, or none do.</p>
+      <p>Dev swaps Statistics for Databases. That's two steps: drop one, add the other. If it crashes in between, Dev has lost a course. A transaction prevents that.</p>
+      <ul>
+        <li><code>BEGIN</code> starts it.</li>
+        <li><code>COMMIT</code> saves everything.</li>
+        <li><code>ROLLBACK</code> undoes everything since <code>BEGIN</code>.</li>
+      </ul>
+<pre class="sql"><span class="kw">BEGIN</span>;
+<span class="kw">DELETE</span> <span class="kw">FROM</span> enrolments <span class="kw">WHERE</span> student_id = 4 <span class="kw">AND</span> course_id = 30;
+<span class="kw">INSERT INTO</span> enrolments <span class="kw">VALUES</span> (4, 10, <span class="kw">NULL</span>);
+<span class="kw">ROLLBACK</span>;     <span class="cm">-- changed our mind</span>
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> enrolments <span class="kw">WHERE</span> student_id = 4;</pre><div class="res"><div class="reslabel">Result · 2 rows</div><div class="tbl"><table class="data"><tr><th>student_id</th><th>course_id</th><th>score</th></tr><tr><td class="num">4</td><td class="num">20</td><td class="num">88</td></tr><tr><td class="num">4</td><td class="num">30</td><td class="num">72</td></tr></table></div></div>
+      <p>Nothing changed. With <code>COMMIT</code> instead:</p>
+<pre class="sql"><span class="kw">BEGIN</span>;
+<span class="kw">DELETE</span> <span class="kw">FROM</span> enrolments <span class="kw">WHERE</span> student_id = 4 <span class="kw">AND</span> course_id = 30;
+<span class="kw">INSERT INTO</span> enrolments <span class="kw">VALUES</span> (4, 10, <span class="kw">NULL</span>);
+<span class="kw">COMMIT</span>;
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> enrolments <span class="kw">WHERE</span> student_id = 4
+<span class="kw">ORDER BY</span> course_id;</pre><div class="res"><div class="reslabel">Result · 2 rows</div><div class="tbl"><table class="data"><tr><th>student_id</th><th>course_id</th><th>score</th></tr><tr><td class="num">4</td><td class="num">10</td><td><span class="null">NULL</span></td></tr><tr><td class="num">4</td><td class="num">20</td><td class="num">88</td></tr></table></div></div>
+
+      <h3>ACID: the four promises</h3>
+      <div class="tbl"><table>
+        <tr><th>Letter</th><th>Plain meaning</th></tr>
+        <tr><td><b>A</b>tomic</td><td>All of it happens, or none of it.</td></tr>
+        <tr><td><b>C</b>onsistent</td><td>The rules (keys, NOT NULL) still hold afterwards.</td></tr>
+        <tr><td><b>I</b>solated</td><td>People working at the same time don't see each other's half-done changes.</td></tr>
+        <tr><td><b>D</b>urable</td><td>Once committed, it survives a crash or power cut.</td></tr>
+      </table></div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>A bank transfer takes $10 from A, then the server crashes before adding it to B. Which letter saves you?</summary><div class="ans"><b>Atomic</b>: the half-done transfer is rolled back.</div></details>
+        <details><summary>Which command undoes an unfinished transaction?</summary><div class="ans"><code>ROLLBACK</code></div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 14 NOSQL -->
+    <section id="nosql">
+      <h2>14. SQL vs NoSQL</h2>
+      <p class="oneline">SQL stores linked tables. NoSQL is everything else.</p>
+      <p>A common NoSQL kind stores <b>documents</b>, which look like Python dicts. Everything about Ana sits in one place:</p>
+      <pre class="plain">{
+  "name": "Ana",
+  "city": "Oslo",
+  "courses": [
+    {"title": "Databases",  "score": 91},
+    {"title": "Algorithms", "score": 78}
+  ]
+}</pre>
+      <div class="tbl"><table>
+        <tr><th></th><th>SQL</th><th>NoSQL</th></tr>
+        <tr><td><b>Shape</b></td><td>Fixed columns</td><td>Flexible</td></tr>
+        <tr><td><b>Good at</b></td><td>Related data, any question later, transactions</td><td>Huge scale, simple lookups by key</td></tr>
+        <tr><td><b>Weak at</b></td><td>Spreading over many machines</td><td>Joining; copies can disagree</td></tr>
+        <tr><td><b>Examples</b></td><td>PostgreSQL, MySQL, SQLite</td><td>MongoDB (documents), Redis (key-value)</td></tr>
+      </table></div>
+      <div class="how"><b>Not sure?</b> Start with SQL. It fits most apps.</div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Orders, payments and stock that must always agree: which one?</summary><div class="ans"><b>SQL</b>, for the links between tables and the transactions.</div></details>
+        <details><summary>In the document above, what's awkward if "Databases" gets renamed?</summary><div class="ans">The title is <b>copied</b> into every student's document, so you have to change them all.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== CHEAT SHEET -->
+    <section id="cheatsheet">
+      <h2>Cheat sheet</h2>
+      <p>The full shape of a query, in the order you write it:</p>
+<pre class="sql"><span class="kw">SELECT</span> year, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> n     <span class="cm">-- 5. pick columns</span>
+<span class="kw">FROM</span> students                  <span class="cm">-- 1. start with a table (and JOINs)</span>
+<span class="kw">WHERE</span> city <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>         <span class="cm">-- 2. filter rows</span>
+<span class="kw">GROUP BY</span> year                  <span class="cm">-- 3. make groups</span>
+<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 1           <span class="cm">-- 4. filter groups</span>
+<span class="kw">ORDER BY</span> n <span class="kw">DESC</span>                <span class="cm">-- 6. sort</span>
+<span class="kw">LIMIT</span> 5;                       <span class="cm">-- 7. cut off</span></pre>
+      <p class="cm">The numbers show the order the database actually does it in.</p>
+      <div class="tbl"><table>
+        <tr><th>I want to…</th><th>Use</th></tr>
+        <tr><td>Pick rows</td><td><code>WHERE</code></td></tr>
+        <tr><td>Find missing values</td><td><code>IS NULL</code></td></tr>
+        <tr><td>Sort, or get the top few</td><td><code>ORDER BY</code> + <code>LIMIT</code></td></tr>
+        <tr><td>One answer per group</td><td><code>GROUP BY</code></td></tr>
+        <tr><td>Filter on a count or average</td><td><code>HAVING</code></td></tr>
+        <tr><td>Combine tables, matches only</td><td><code>JOIN</code></td></tr>
+        <tr><td>Keep rows with no match</td><td><code>LEFT JOIN</code></td></tr>
+        <tr><td>Use another query's answer</td><td>subquery or <code>WITH</code></td></tr>
+        <tr><td>Rank rows</td><td><code>RANK() OVER (…)</code></td></tr>
+        <tr><td>All-or-nothing changes</td><td><code>BEGIN</code> … <code>COMMIT</code></td></tr>
+        <tr><td>Faster searching</td><td><code>CREATE INDEX</code></td></tr>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Highlight the topic on screen; on phones keep its chip scrolled into view.
+(function () {
+  var ol = document.getElementById("toc"), links = {}, current = null;
+  ol.querySelectorAll("a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  function setCurrent(id) {
+    if (current) current.removeAttribute("aria-current");
+    current = links[id] || null;
+    if (!current) return;
+    current.setAttribute("aria-current", "true");
+    if (ol.scrollWidth > ol.clientWidth) ol.scrollTo({ left: current.parentNode.offsetLeft - ol.offsetLeft - ol.clientWidth / 2 + current.offsetWidth / 2, behavior: "auto" });
+  }
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) setCurrent(e.target.id); });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("main section[id]").forEach(function (s) { obs.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
