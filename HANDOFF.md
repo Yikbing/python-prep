@@ -33,6 +33,7 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 | `python-prep.html` | **Study page**: a 10-stage learning path, a topic map, 11 lesson sections with quizzes, and a cheat sheet. |
 | `python-drill-log.html` | **Drill log**: pattern templates, syntax notes, code-review bug patterns, quick-reference tables, and a progress card. |
 | `architecture.html` | **Architecture page**: software architecture beyond LeetCode (client-server, layers/MVC, monolith vs microservices, queues and pub/sub, building blocks, P2P, serverless, a worked example), with diagrams and quizzes. |
+| `sync_nav.py` | Writes the shared navbar into every page (see "Site navbar" below). |
 | `check_examples.py` | Checks every `>>>` example in a page gives the output shown (works on the study page and the architecture page). |
 | `HANDOFF.md` | This file. |
 
@@ -40,12 +41,20 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 
 ### Site navbar (every page)
 
-- A slim sticky bar at the very top of all four pages: **Home · Study · Drill log · Architecture**. The current page's link has `aria-current="page"` (accent colour and underline).
-- Markup: `<div class="sitenav" role="navigation" aria-label="Site pages"><div class="sitenav-in">` with plain `<a>` links, placed straight after the `<style>` block (first thing in `<body>` on `index.html`). It's deliberately a `div`, not a `<nav>`: the study page styles every bare `nav`.
-- CSS: one identical block, marked `/* ---- site navbar ... */`, at the end of each page's `<style>`. It uses only the shared token names (`--bg`, `--fg`, `--muted`, `--line`, `--accent`), so it picks up each page's own light/dark colours. `index.html` sets `--nav-max: 640px` so the links line up with its narrow column.
-- `--navh` (45px + the iPhone safe-area inset) is the bar's height. The sidebars (`top: calc(var(--navh) + 24px)`), the phone chip bars (`top: calc(var(--navh) - 1px)`, overlapping by 1px so no content peeks through) and the `scroll-padding`/`scroll-margin` values all add it, so jumps land below both bars.
-- The bar replaces the body's top padding, so each page puts its old top gap on the main wrapper instead (`.wrap`/`.layout` `margin-top`, 0 on phones).
-- **When adding a page:** copy the navbar markup and CSS block from any page, add the new link to the navbar on every page, and add a card to `index.html`. All four links fit at 375px (44px-tall tap targets); the bar scrolls sideways on its own if more are ever added.
+- A slim sticky bar at the very top of every page: **Home · Study · Drill log · Architecture · APIs · SQL · OOP**. The current page's link has `aria-current="page"` (accent colour and underline).
+- **`sync_nav.py` is the only place to edit it.** Its `PAGES` list holds every page (file, label); the CSS, markup and a small script live in the same file. `python sync_nav.py` writes the block between `<!-- site-nav start ... -->` and `<!-- site-nav end -->` into every page, marking that page as current. A page in `PAGES` only gets a link once its file exists, so `apis.html`, `sql.html` and `oop.html` are already listed and appear the first time the script runs after they're created. Never hand-edit inside the markers: the next run overwrites it.
+- A page that doesn't have the markers yet gets the block inserted right after its `<body>` tag. It's a `div role="navigation"`, deliberately not a `<nav>`: the study page styles every bare `nav`. Its CSS uses only the shared token names (`--bg`, `--fg`, `--muted`, `--line`, `--accent`), so it picks up each page's own light/dark colours. `index.html` sets `--nav-max: 640px` in its own CSS so the links line up with its narrow column.
+- **Phones:** 7 links don't fit at 375px, so the bar scrolls sideways. On load the current page is scrolled into the middle, and the edge with more links fades out as a hint. Tap targets are 44px tall. On desktop all links fit in one row.
+- `--navh` (45px + the iPhone safe-area inset) is the bar's height. A page's own sticky parts must add it: sidebars use `top: calc(var(--navh) + 24px)`, phone chip bars use `top: calc(var(--navh) - 1px)` (a 1px overlap so no content peeks through), and `scroll-padding-top` / `scroll-margin-top` include it so jumps land below the bar.
+- The bar is full-bleed: it assumes the body has `margin: 0`, side padding of `max(16px, env(safe-area-inset-left/right))` and **no top padding** (put any top gap on the main wrapper instead, as `.wrap`/`.layout` `margin-top` does).
+
+### Adding a new page
+
+1. Build it as one self-contained HTML file in the same style: copy the `:root` colour tokens and dark-mode blocks from the study page; body `margin: 0`, side padding as above, no top padding.
+2. Add `("newpage.html", "Label")` to `PAGES` in `sync_nav.py` and run `python sync_nav.py`. Every page's bar gets the new link.
+3. Add a link card to `index.html` (copy an existing `<a class="card">`).
+4. Add it to the files table and give it a section in this handoff.
+5. Check it at 375px and desktop, in light and dark mode (section 4).
 
 ### Study page (`python-prep.html`)
 
