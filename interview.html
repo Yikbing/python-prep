@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden] { display: none !important; }</style>
+<title>Interview skills</title>
+<meta name="theme-color" content="#f6f8f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1617" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky contents sidebar + one reading column, same look as the study page. */
+:root {
+  --bg: #f6f8f8; --surface: #ffffff; --fg: #172224; --muted: #5a6b6e; --line: #d7e0e1;
+  --accent: #0f6f74; --accent-soft: #e0f0f0; --warn: #9a5b00; --warn-soft: #fbf0dc;
+  --code-bg: #eef3f3; --comment: #566a6d;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+    --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+    --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+  --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+  --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 80px;
+}
+.wrap { max-width: 1180px; margin: 32px auto 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+.toc { position: sticky; top: calc(var(--navh, 0px) + 24px); align-self: start; font-size: 14px; }
+@media (max-width: 900px) { .toc { position: static; } }
+.toc .brand { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+@media (max-width: 900px) { .toc ol { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
+.toc a { color: var(--fg); text-decoration: none; display: flex; gap: 8px; padding: 4px 8px; border-radius: 6px; }
+.toc a:hover, .toc a:focus-visible { background: var(--accent-soft); outline: none; }
+.toc a[aria-current] { color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+.toc a .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+main { min-width: 0; }
+header.hero { margin-bottom: 40px; max-width: 70ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 26px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 18px; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
+.lede { color: var(--muted); font-size: 17px; }
+section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--navh, 0px) + 16px); }
+.oneline { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+.how { background: var(--accent-soft); border-radius: 8px; padding: 12px 16px; margin: 16px 0; max-width: 78ch; font-size: 15px; }
+.how code { background: var(--surface); }
+.trap { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 78ch; }
+.trap b { color: var(--warn); }
+.trap code { background: var(--surface); }
+pre {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono);
+  font-size: 13.5px; line-height: 1.55; margin: 12px 0; tab-size: 4;
+}
+code { font-family: var(--f-mono); font-size: .9em; }
+p code, li code, td code, summary code, .ans code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.out { color: var(--accent); font-weight: 500; }
+.err { color: var(--warn); font-weight: 500; }
+.tbl { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+/* two blocks side by side; stacks on narrow screens */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 0 14px; margin: 12px 0; }
+.pair > div { min-width: 0; display: flex; flex-direction: column; }
+.pair pre { margin: 4px 0 8px; flex: 1; }
+.lang { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* self-check quiz */
+.quiz { display: grid; gap: 10px; margin-top: 12px; max-width: 78ch; }
+.quiz-h { margin-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; min-width: 0; }
+details pre { margin: 4px 0 8px; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 500; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.ans { border-top: 1px dashed var(--line); padding: 8px 0 10px; }
+.ans b { color: var(--accent); }
+/* "say it like this" lines */
+.say { border-left: 3px solid var(--accent); background: var(--surface); padding: 8px 14px; border-radius: 0 8px 8px 0; margin: 10px 0; max-width: 78ch; }
+.say b { color: var(--accent); font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; display: block; }
+.say.no { border-left-color: var(--warn); }
+.say.no b { color: var(--warn); }
+.say p { margin: 2px 0; }
+.ex { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; margin: 16px 0; max-width: 78ch; }
+.ex > b:first-child { display: block; font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.ex ul, .ex ol { padding-left: 20px; margin: 6px 0; }
+.cm { color: var(--comment); font-style: italic; }
+pre.plain { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* mock interview transcript */
+.tr { max-width: 78ch; margin: 16px 0; display: grid; gap: 8px; }
+.tr .l { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; }
+.tr .who { font-family: var(--f-mono); font-size: 12px; font-weight: 500; text-align: center; border-radius: 6px; padding: 3px 0; margin-top: 2px; }
+.tr .l.i .who { background: var(--code-bg); color: var(--muted); }
+.tr .l.c .who { background: var(--accent-soft); color: var(--accent); }
+.tr .l p { margin: 0; }
+.tr .l pre { margin: 6px 0 0; grid-column: 2; }
+.tr .note { font-size: 14px; color: var(--muted); border-left: 2px dashed var(--line); padding: 2px 0 2px 12px; margin: 4px 0 4px 44px; }
+.tr .note b { color: var(--fg); }
+/* behavioural question list */
+.qs { counter-reset: q; list-style: none; padding: 0; display: grid; gap: 10px; max-width: 78ch; }
+.qs > li { counter-increment: q; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px 10px 46px; position: relative; max-width: none; }
+.qs > li::before { content: counter(q); position: absolute; left: 14px; top: 10px; font-family: var(--f-mono); color: var(--accent); font-weight: 500; }
+.qs .hint { display: block; color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+/* STAR notes */
+.star { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 16px 0; max-width: 78ch; }
+.star-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.btn { font: inherit; font-size: 14px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.btn.quiet { color: var(--muted); }
+.field { display: block; margin: 10px 0; }
+.field > span { display: block; font-weight: 600; font-size: 14.5px; }
+.field > span small { font-weight: 400; color: var(--muted); }
+.field input, .field textarea { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 15px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.field textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+.field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.star-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; font-size: 14px; color: var(--muted); margin-top: 6px; }
+.star-foot .long { color: var(--warn); font-weight: 600; }
+.note-s { font-size: 14px; color: var(--muted); }
+.note-s.warn { color: var(--warn); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 24px; max-width: 900px; }
+.cols > div { min-width: 0; }
+.cols ul { padding-left: 20px; }
+@media (max-width: 700px) {
+  .tr .l { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; }
+  .tr .note { margin-left: 38px; }
+  .tr .l pre { grid-column: 1 / -1; }
+  .star { padding: 12px; }
+  .qs > li { padding-left: 40px; }
+  .qs > li::before { left: 12px; }
+  .field input, .field textarea { font-size: 16px; } /* 16px stops iPhone Safari zooming in on focus */
+}
+/* ---- phone layout ---- */
+@media (max-width: 700px) {
+  html { scroll-padding-top: calc(var(--navh, 0px) + 96px); }
+  .wrap { gap: 8px; margin-top: 0; }
+  .toc { position: sticky; top: calc(var(--navh, 0px) - 1px); z-index: 20; background: var(--bg); margin: 0 -16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .toc .brand { font-size: 16px; margin: 0; }
+  .toc ol { display: flex; grid-template-columns: none; gap: 6px; overflow-x: auto; margin: 8px -16px 0; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc li { flex: none; max-width: none; }
+  .toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 13.5px; }
+  .toc a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+  section { scroll-margin-top: 16px; padding-top: 28px; margin-top: 28px; }
+  header.hero { margin: 20px 0 28px; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 23px; }
+  .lede, .oneline { font-size: 16px; }
+  pre { font-size: 12.5px; padding: 12px; margin-left: -4px; margin-right: -4px; }
+  .pair pre { margin-left: -4px; margin-right: -4px; }
+  table { font-size: 13.5px; }
+  th, td { padding: 7px 6px; }
+  summary { padding: 10px 0; }
+}
+</style>
+<body>
+<!-- site-nav goes here -->
+
+<div class="wrap">
+  <nav class="toc" aria-label="Topics">
+    <div class="brand">Interview skills</div>
+    <ol id="toc">
+      <li><a href="#before"><span class="n">1</span><span>Before you code</span></a></li>
+      <li><a href="#talking"><span class="n">2</span><span>Talking while you solve</span></a></li>
+      <li><a href="#testing"><span class="n">3</span><span>Testing out loud</span></a></li>
+      <li><a href="#mock"><span class="n">4</span><span>Mock interview</span></a></li>
+      <li><a href="#behavioural"><span class="n">5</span><span>Behavioural questions</span></a></li>
+      <li><a href="#oa"><span class="n">6</span><span>Online assessments</span></a></li>
+      <li><a href="#ask"><span class="n">7</span><span>Your questions &amp; follow-up</span></a></li>
+      <li><a href="#cheatsheet"><span class="n">·</span><span>Cheat sheet</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Internship &amp; junior interviews</div>
+      <h1>Interview skills: how to show what you know</h1>
+      <p class="lede">Solving the problem is only half of a coding interview. The interviewer also wants to see how you think, how you talk about trade-offs and how you check your own work. This page covers what to say and when, plus behavioural questions and online tests.</p>
+    </header>
+
+    <!-- ===================================================== 1 BEFORE -->
+    <section id="before">
+      <h2>1. Before you code</h2>
+      <p class="oneline">Spend the first few minutes making sure you're solving the right problem. Starting to type straight away is the most common early mistake.</p>
+
+      <h3>Ask clarifying questions</h3>
+      <p>Problems in interviews are often left a little vague on purpose. Asking good questions shows you think about inputs before writing code. Good things to ask about:</p>
+      <ul>
+        <li><b>Input size and type.</b> "How big can the list get? Are the numbers integers? Can they be negative?"</li>
+        <li><b>Empty or tiny input.</b> "Can the list be empty? What should I return then?"</li>
+        <li><b>Duplicates.</b> "Can values repeat? If two words tie, does the order matter?"</li>
+        <li><b>Sorted or not.</b> "Is the input already sorted?" (If yes, think binary search or two pointers.)</li>
+        <li><b>Output format.</b> "Should I return the indices or the values? Any order?"</li>
+        <li><b>Changing the input.</b> "Is it OK to modify the list in place?"</li>
+      </ul>
+      <div class="trap"><b>Don't overdo it.</b> Two to four questions is plenty. Ask the ones whose answer would change your solution, not a list you memorised.</div>
+
+      <h3>Restate the problem in your own words</h3>
+      <p>Say the problem back in one or two sentences. It catches misunderstandings early and gives the interviewer a chance to correct you before you've written anything.</p>
+      <div class="say"><b>Say</b><p>"So I get a list of numbers and a target, and I return the indices of two different numbers that add up to the target. There's exactly one answer, and I can't use the same element twice. Is that right?"</p></div>
+
+      <h3>Work an example by hand</h3>
+      <p>Take the example given (or make a small one) and solve it on paper or in comments, out loud. This often shows you the pattern, and it gives you a test case for later.</p>
+      <div class="ex"><b>Example: two sum, nums = [2, 7, 11, 15], target = 9</b>
+        <ol>
+          <li>Look at 2. I'd need 7. Haven't seen 7 yet; remember 2 is at index 0.</li>
+          <li>Look at 7. I'd need 2. I've seen 2 at index 0. Answer: [0, 1].</li>
+        </ol>
+        <p style="margin:6px 0 0">Doing it by hand, you notice you keep asking "have I seen the number I need?" That's a hash map lookup.</p>
+      </div>
+      <p>Also make one <b>tricky</b> example of your own: an empty list, one element, all duplicates, negatives. You'll use these again in section 3.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>You're asked to "find the most common word in a sentence". Name three questions worth asking.</summary><div class="ans">Any three of: <b>Is it case-sensitive</b> ("The" vs "the")? <b>What about punctuation</b>? <b>What if two words tie</b>? <b>Can the sentence be empty</b>? How long can it be? Each one changes the code you'd write.</div></details>
+        <details><summary>Why restate the problem if the interviewer just told it to you?</summary><div class="ans">It checks you understood it, before you spend 20 minutes on the wrong problem. It also shows you listen carefully, which interviewers notice.</div></details>
+        <details><summary>What two things do you get from working an example by hand before coding?</summary><div class="ans">You often <b>spot the pattern</b> (the steps you did by hand become the algorithm), and you get a <b>test case</b> with a known answer to check your code with later.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 2 TALKING -->
+    <section id="talking">
+      <h2>2. Talking while you solve</h2>
+      <p class="oneline">The interviewer can't read your mind. If you go quiet for five minutes, they can't give you credit for good ideas, or help you when you're stuck.</p>
+
+      <h3>Brute force first, then improve</h3>
+      <p>Say the simple, slow solution first, even if you know it's not good enough. It shows you can solve the problem at all, and it gives you something to improve.</p>
+      <div class="say"><b>Say</b><p>"The simplest way is to check every pair with two loops. That's O(n²) time. It works, but I think we can do better. If I store each number I've seen in a dictionary, I can check for the partner in O(1), so the whole thing is O(n)."</p></div>
+      <p>Then ask: <i>"Should I code the faster one?"</i> Usually the answer is yes. If you're short on time, or can't see the faster one, code the brute force: working code beats half-finished clever code.</p>
+      <div class="ex"><b>How to look for the improvement</b>
+        <ul>
+          <li><b>Repeated work?</b> Store results in a dict or set (hash map), or keep a running total (prefix sums).</li>
+          <li><b>Sorted input?</b> Binary search, or two pointers from both ends.</li>
+          <li><b>"Top k" or "smallest so far"?</b> A heap.</li>
+          <li><b>Contiguous part of a list?</b> Sliding window.</li>
+          <li><b>Overlapping subproblems?</b> Dynamic programming.</li>
+        </ul>
+      </div>
+
+      <h3>Say the time and space complexity</h3>
+      <p>For each solution, say both, and say <b>why</b>. Don't wait to be asked.</p>
+      <div class="say"><b>Say</b><p>"Time is O(n log n) because of the sort; the loop after it is only O(n). Space is O(n) for the dictionary."</p></div>
+      <div class="tbl"><table>
+        <tr><th>If your code…</th><th>Time is usually</th></tr>
+        <tr><td>Loops over the list once</td><td>O(n)</td></tr>
+        <tr><td>Has a loop inside a loop over the list</td><td>O(n²)</td></tr>
+        <tr><td>Sorts</td><td>O(n log n)</td></tr>
+        <tr><td>Halves the search space each step</td><td>O(log n)</td></tr>
+        <tr><td>Pushes/pops a heap of size k, n times</td><td>O(n log k)</td></tr>
+        <tr><td>Tries every subset</td><td>O(2ⁿ)</td></tr>
+      </table></div>
+      <p>Space: count the extra things you store that grow with the input (dicts, sets, lists, the recursion stack). The output itself usually isn't counted, but say so if you're unsure.</p>
+
+      <h3>What to say when you're stuck</h3>
+      <p>Getting stuck is normal and expected; interviewers pick problems hard enough that it happens. What they're watching is what you do next.</p>
+      <ol>
+        <li><b>Say where you are.</b> "I have the O(n²) version. I'm trying to get rid of the inner loop."</li>
+        <li><b>Go back to a small example</b> and do it by hand again, slowly.</li>
+        <li><b>Run through the patterns</b> above out loud: "Would sorting help? Would a heap?"</li>
+        <li><b>Solve a simpler version.</b> "What if all the numbers were positive?" or "What if k were 1?"</li>
+      </ol>
+      <div class="say no"><b>Avoid</b><p>Long silence, or "I don't know" with nothing after it.</p></div>
+      <div class="say"><b>Better</b><p>"I'm not sure yet. Let me try a smaller case… with [3, 1, 2], I'd want…"</p></div>
+
+      <h3>Asking for a hint well</h3>
+      <p>Asking for a hint is fine, and much better than staying stuck. Ask after you've genuinely tried for a few minutes, and show what you've tried so the hint can be small.</p>
+      <div class="say"><b>Say</b><p>"I've tried sorting and a dictionary of counts. With the counts I can get the answer, but sorting them is O(n log n) and I think you want better. Am I on the right track, or should I think about a different structure?"</p></div>
+      <p>When you get a hint, <b>take it and run with it</b>: say what it makes you think of. Don't argue with it, and don't ignore it.</p>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>You can see an O(n²) solution straight away but not a faster one. What do you do?</summary><div class="ans">Say the O(n²) one out loud with its complexity, then say you'll look for something faster. Think aloud for a few minutes. If nothing comes, ask whether you should code the brute force first. <b>Working code beats nothing.</b></div></details>
+        <details><summary>Your solution sorts the list, then does one loop with a set. What's the time and space?</summary><div class="ans"><b>Time O(n log n)</b>: the sort dominates the O(n) loop. <b>Space O(n)</b> for the set (plus whatever the sort uses).</div></details>
+        <details><summary>Turn "I'm stuck" into something more useful to say.</summary><div class="ans">Something like: "I have X working. The slow part is Y. I'm thinking about whether Z would help…" It tells the interviewer exactly where you are, so they can help with a small hint.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 3 TESTING -->
+    <section id="testing">
+      <h2>3. Testing your own code out loud</h2>
+      <p class="oneline">When you finish coding, don't say "done". Say "let me test it", and trace through it before the interviewer does.</p>
+
+      <h3>Walk through a small example</h3>
+      <p>Use the example from section 1. Go line by line and say the value of each variable, like a debugger. Keep a small table in comments if it helps. Here's a binary search that returns the index of the first value that is at least <code>target</code> in a sorted list:</p>
+<pre class="tpl">def first_at_least(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if nums[mid] &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo</pre>
+      <div class="ex"><b>Trace: nums = [1, 3, 5, 7], target = 4</b>
+        <div class="tbl"><table>
+          <tr><th>lo</th><th>hi</th><th>mid</th><th>nums[mid]</th><th>What happens</th></tr>
+          <tr><td>0</td><td>3</td><td>1</td><td>3</td><td>3 &lt; 4, so lo = 2</td></tr>
+          <tr><td>2</td><td>3</td><td>2</td><td>5</td><td>5 ≥ 4, so hi = 2</td></tr>
+          <tr><td>2</td><td>2</td><td></td><td></td><td>loop stops, return 2 ✓</td></tr>
+        </table></div>
+      </div>
+<pre>&gt;&gt;&gt; first_at_least([1, 3, 5, 7], 4)
+<span class="out">2</span></pre>
+
+      <h3>Then try the edge cases</h3>
+      <p>The normal example passed. Now try the inputs most likely to break it. Here, what if every value is smaller than the target? The answer should be 4 (past the end).</p>
+<pre>&gt;&gt;&gt; first_at_least([1, 3, 5, 7], 9)
+<span class="out">3</span></pre>
+      <p>Wrong: it returns 3. <code>hi</code> starts at the last index, so "past the end" can never be returned. Say what you found and fix it:</p>
+<pre class="tpl">def first_at_least(nums, target):
+    # hi = len(nums) means "none found"
+    lo, hi = 0, len(nums)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if nums[mid] &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo</pre>
+<pre>&gt;&gt;&gt; first_at_least([1, 3, 5, 7], 9)
+<span class="out">4</span>
+&gt;&gt;&gt; first_at_least([1, 3, 5, 7], 4)
+<span class="out">2</span>
+&gt;&gt;&gt; first_at_least([], 4)
+<span class="out">0</span></pre>
+      <div class="how">Finding your own bug and fixing it calmly looks <b>good</b> in an interview, not bad. It's exactly what a real engineer does.</div>
+
+      <div class="cols">
+        <div>
+          <h3>Edge cases to try</h3>
+          <ul>
+            <li>Empty input: <code>[]</code>, <code>""</code></li>
+            <li>One element</li>
+            <li>All the same: <code>[5, 5, 5]</code></li>
+            <li>Already sorted, and reverse sorted</li>
+            <li>Negatives and zero</li>
+            <li>Answer at the very start or very end</li>
+            <li>No answer exists</li>
+            <li>k = 1, or k = the whole length</li>
+            <li>Very large input (think, don't run): is it fast enough?</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Common bugs to check</h3>
+          <ul>
+            <li><b>Off by one</b>: <code>range(n)</code> vs <code>range(n + 1)</code>, <code>&lt;</code> vs <code>&lt;=</code></li>
+            <li><b>Loop never ends</b>: does <code>lo</code> or <code>hi</code> always move?</li>
+            <li><b>Index out of range</b>: <code>nums[i + 1]</code> on the last item</li>
+            <li><b>Missing key</b>: use <code>d.get(x, 0)</code> or <code>Counter</code></li>
+            <li><b>Forgot to update</b> a variable (the pointer, the best-so-far)</li>
+            <li><b>Shared lists</b>: <code>[[]] * n</code> makes n copies of the same list</li>
+            <li><b>Returned in the wrong place</b>: <code>return</code> inside the loop by mistake</li>
+            <li><b>Changed the input</b> when you weren't meant to</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>You've just finished writing your code. What do you say next?</summary><div class="ans">"Let me test it with the example." Then trace it line by line out loud, then try one or two edge cases. Don't just say "I think it works".</div></details>
+        <details><summary>A function finds the maximum of a list. Which three edge cases would you try first?</summary><div class="ans">An <b>empty list</b> (what should it return or raise?), a <b>single element</b>, and <b>all negative numbers</b> (catches code that starts with <code>best = 0</code>).</div></details>
+        <details><summary>What's wrong with <code>grid = [[0] * 3] * 3</code>?</summary><div class="ans">All three rows are the <b>same list</b>, so changing <code>grid[0][0]</code> changes every row. Use <code>[[0] * 3 for _ in range(3)]</code>.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 4 MOCK -->
+    <section id="mock">
+      <h2>4. A worked mock interview</h2>
+      <p class="oneline">One Medium problem from start to finish, showing sections 1–3 working together. <b>I</b> is the interviewer, <b>C</b> is the candidate. Notes in grey explain why each move helps.</p>
+      <p>Problem: <b>Top K Frequent Elements</b> (LeetCode 347). Given a list of integers <code>nums</code> and an integer <code>k</code>, return the <code>k</code> most frequent elements.</p>
+
+      <div class="tr">
+        <div class="l i"><span class="who">I</span><p>Given an integer array and a number k, return the k most frequent elements. For example, [1, 1, 1, 2, 2, 3] with k = 2 gives [1, 2].</p></div>
+        <div class="l c"><span class="who">C</span><p>OK. A few questions first. Does the output need to be in any order?</p></div>
+        <div class="l i"><span class="who">I</span><p>Any order is fine.</p></div>
+        <div class="l c"><span class="who">C</span><p>Can there be ties, where it's unclear which elements are in the top k?</p></div>
+        <div class="l i"><span class="who">I</span><p>You can assume the answer is unique.</p></div>
+        <div class="l c"><span class="who">C</span><p>And is k always between 1 and the number of distinct values? How big can the array be?</p></div>
+        <div class="l i"><span class="who">I</span><p>Yes, k is always valid. Up to 10⁵ elements.</p></div>
+        <div class="note"><b>Clarifying.</b> Three short questions, each one affecting the code: order, ties, valid k. The size tells them O(n²) is too slow.</div>
+        <div class="l c"><span class="who">C</span><p>So I count how often each number appears and return the k numbers with the highest counts. With the example: 1 appears three times, 2 twice, 3 once. The top two are 1 and 2.</p></div>
+        <div class="note"><b>Restate and work the example by hand.</b></div>
+        <div class="l c"><span class="who">C</span><p>The simple way: count with a dictionary, which is O(n). Then sort the distinct numbers by count, highest first, and take the first k. Sorting is O(u log u) where u is the number of distinct values, so O(n log n) at worst. Space is O(n) for the counts.</p></div>
+        <div class="l i"><span class="who">I</span><p>That works. Can you do better than n log n?</p></div>
+        <div class="l c"><span class="who">C</span><p>I only need the top k, not everything sorted. "Top k" makes me think of a heap. If I keep a min-heap of size k, keyed on count, then whenever it grows past k I pop the smallest. At the end it holds the k biggest. That's O(n log k), which is better when k is small.</p></div>
+        <div class="note"><b>Brute force first, then improve,</b> with complexity said for both. The words "top k" were the clue for the pattern.</div>
+        <div class="l i"><span class="who">I</span><p>Good. Could you get to linear time?</p></div>
+        <div class="l c"><span class="who">C</span><p>Hmm. Let me think out loud. The counts can only be between 1 and n… so I could use them as indexes. Make a list of n + 1 buckets, where bucket c holds the numbers that appear c times. Then walk the buckets from the biggest count down and collect numbers until I have k. Every step is O(n), so that's O(n) time and O(n) space.</p></div>
+        <div class="note"><b>Thinking aloud when stuck:</b> the candidate noticed a limit on the values ("counts are at most n") and used it. Even if they hadn't got there, saying this reasoning earns credit.</div>
+        <div class="l i"><span class="who">I</span><p>Nice. Go ahead and code the bucket version.</p></div>
+        <div class="l c"><span class="who">C</span><p>Here it is. I'll use Counter for the counts.</p>
+<pre class="tpl">from collections import Counter
+
+def top_k_bucket(nums, k):
+    count = Counter(nums)
+    n = len(nums)
+    buckets = [[] for _ in range(n + 1)]
+    for x, c in count.items():
+        buckets[c].append(x)
+    result = []
+    for c in range(n, 0, -1):
+        for x in buckets[c]:
+            result.append(x)
+            if len(result) == k:
+                return result
+    return result</pre></div>
+        <div class="note"><b>Avoided a known bug:</b> <code>[[] for _ in …]</code>, not <code>[[]] * (n + 1)</code>.</div>
+        <div class="l c"><span class="who">C</span><p>Let me test it with the example. Counts are {1: 3, 2: 2, 3: 1}. Buckets: index 3 has [1], index 2 has [2], index 1 has [3]. Walking down from 6: buckets 6, 5, 4 are empty. Bucket 3 gives 1, result is [1]. Bucket 2 gives 2, result is [1, 2], that's k, so return [1, 2]. ✓</p></div>
+<pre>&gt;&gt;&gt; top_k_bucket([1, 1, 1, 2, 2, 3], 2)
+<span class="out">[1, 2]</span></pre>
+        <div class="l c"><span class="who">C</span><p>Edge cases: a single element, [4] with k = 1. Count is {4: 1}, bucket 1 has [4], returns [4]. And all the same, [7, 7, 7] with k = 1: bucket 3 has [7], returns [7].</p></div>
+<pre>&gt;&gt;&gt; top_k_bucket([4], 1)
+<span class="out">[4]</span>
+&gt;&gt;&gt; top_k_bucket([7, 7, 7], 1)
+<span class="out">[7]</span></pre>
+        <div class="note"><b>Testing out loud:</b> one normal case traced by hand, then edge cases.</div>
+        <div class="l i"><span class="who">I</span><p>Looks good. If you had to write the heap version, what would it look like?</p></div>
+        <div class="l c"><span class="who">C</span><p>Push (count, number) pairs onto a min-heap and pop whenever it's bigger than k:</p>
+<pre class="tpl">import heapq
+
+def top_k_heap(nums, k):
+    count = Counter(nums)
+    heap = []
+    for x, c in count.items():
+        heapq.heappush(heap, (c, x))
+        if len(heap) &gt; k:
+            # drop the least frequent
+            heapq.heappop(heap)
+    return [x for c, x in heap]</pre></div>
+<pre>&gt;&gt;&gt; nums = [1, 1, 1, 2, 2, 3]
+&gt;&gt;&gt; sorted(top_k_heap(nums, 2))
+<span class="out">[1, 2]</span></pre>
+        <div class="l c"><span class="who">C</span><p>The heap's order isn't sorted, which is fine since any order is allowed. I'd pick the heap if the data came as a stream, since it only keeps k items. The bucket version needs all the counts at once.</p></div>
+        <div class="note"><b>Trade-offs:</b> knowing when each solution is the better choice is worth saying, not just which is fastest.</div>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Why did the candidate ask about the array size?</summary><div class="ans">It decides what's fast enough. 10⁵ elements rules out O(n²) (10¹⁰ steps) but allows O(n log n) or O(n).</div></details>
+        <details><summary>Why does the bucket list have <code>n + 1</code> buckets?</summary><div class="ans">A number can appear anywhere from 1 to n times, and bucket <code>c</code> is at index <code>c</code>. So indexes 0 to n are needed: n + 1 buckets. (Bucket 0 is never used.)</div></details>
+        <details><summary>When is the heap version better than the bucket version?</summary><div class="ans">When <b>k is small</b> and you want to keep memory down, or when the numbers <b>arrive as a stream</b>: the heap only ever holds k items.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 5 BEHAVIOURAL -->
+    <section id="behavioural">
+      <h2>5. Behavioural questions</h2>
+      <p class="oneline">"Tell me about a time when…" questions check how you work with people and handle problems. Prepare a few true stories and you can answer most of them.</p>
+
+      <h3>The STAR format</h3>
+      <div class="tbl"><table>
+        <tr><th>Part</th><th>What it covers</th><th>Roughly</th></tr>
+        <tr><td><b>S</b>ituation</td><td>Where and when, in one or two sentences. Just enough background.</td><td>15 sec</td></tr>
+        <tr><td><b>T</b>ask</td><td>What you had to do, or what the problem was.</td><td>15 sec</td></tr>
+        <tr><td><b>A</b>ction</td><td>What <b>you</b> did, step by step. The longest part.</td><td>60 sec</td></tr>
+        <tr><td><b>R</b>esult</td><td>What happened, with a number if you have one, and what you learned.</td><td>30 sec</td></tr>
+      </table></div>
+      <div class="how"><b>Keep each answer to about 2 minutes.</b> Spoken at a normal pace that's roughly 250–300 words. If they want more detail they'll ask a follow-up, which is a good sign.</div>
+      <div class="trap"><b>Say "I", not "we".</b> The interviewer is hiring you, not your team. Credit others, but make your own part clear: "The team chose React; I built the login page and wrote its tests."</div>
+
+      <div class="ex"><b>Example answer (made up, to show the shape)</b>
+        <p><b>Q:</b> Tell me about a time you had a problem working in a team.</p>
+        <p><b>S:</b> In a second-year group project, four of us were building a room-booking web app over six weeks.</p>
+        <p><b>T:</b> Halfway through, two of us had been building the same feature without knowing, and the deadline was three weeks away.</p>
+        <p><b>A:</b> I suggested a 10-minute check-in twice a week and a shared task board where each task had one owner. I merged the two versions of the feature, keeping the better parts of each, and moved myself onto the unclaimed search page.</p>
+        <p><b>R:</b> We had no more duplicated work and finished two days early. I learned to agree who owns what at the very start of a project, and I've done that in every group project since.</p>
+      </div>
+
+      <h3>Common questions</h3>
+      <p>For each one, think about which of your stories fits. One good story can often answer two or three questions.</p>
+      <ol class="qs">
+        <li>Tell me about yourself.<span class="hint">Not STAR. Use present → past → future: what you're studying now, one or two things you've built or done, and why you want this role. About 1 minute.</span></li>
+        <li>Tell me about a project you're proud of.<span class="hint">Pick something technical you can talk about in depth; expect follow-up questions about design choices.</span></li>
+        <li>Tell me about a difficult bug or technical problem you solved.<span class="hint">Show your process: how you narrowed it down, not just the fix.</span></li>
+        <li>Tell me about a time you disagreed with a teammate.<span class="hint">Show you listened, used facts, and kept the relationship good. Don't make the other person the villain.</span></li>
+        <li>Tell me about a mistake or failure.<span class="hint">Pick a real one, own it, and spend most of the time on what you changed afterwards.</span></li>
+        <li>Tell me about a time you had a tight deadline.<span class="hint">How you prioritised, what you cut, and how you communicated it.</span></li>
+        <li>Tell me about a time you learned something new quickly.<span class="hint">A new language, framework or tool for a project. Say how you learned it.</span></li>
+        <li>Tell me about a time you took the initiative.<span class="hint">Something you weren't asked to do, why you did it, and the effect.</span></li>
+        <li>Tell me about a time you got critical feedback.<span class="hint">Show you didn't get defensive and that you acted on it.</span></li>
+        <li>Why do you want to work here?<span class="hint">Not STAR. Mention something specific about the company or team (from their website, product or engineering blog) and connect it to what you want to learn.</span></li>
+      </ol>
+
+      <h3>Your STAR notes</h3>
+      <p>Fill in up to three stories. They're saved <b>only in this browser on this device</b> (nothing is sent anywhere), so you can come back to them. The time estimate assumes about 140 spoken words a minute.</p>
+      <div class="star" id="star">
+        <div class="star-tabs" role="group" aria-label="Choose a story">
+          <button type="button" class="btn" data-story="0" aria-pressed="true">Story 1</button>
+          <button type="button" class="btn" data-story="1" aria-pressed="false">Story 2</button>
+          <button type="button" class="btn" data-story="2" aria-pressed="false">Story 3</button>
+        </div>
+        <label class="field"><span>Short title <small>(e.g. "group project clash")</small></span><input type="text" data-f="title" autocomplete="off"></label>
+        <label class="field"><span>Questions it answers <small>(numbers from the list above)</small></span><input type="text" data-f="fits" autocomplete="off" placeholder="e.g. 4, 6"></label>
+        <label class="field"><span>Situation <small>— where, when, one or two sentences</small></span><textarea data-f="s"></textarea></label>
+        <label class="field"><span>Task <small>— what you had to do</small></span><textarea data-f="t"></textarea></label>
+        <label class="field"><span>Action <small>— what <i>you</i> did, step by step</small></span><textarea data-f="a"></textarea></label>
+        <label class="field"><span>Result <small>— what happened, a number if possible, what you learned</small></span><textarea data-f="r"></textarea></label>
+        <div class="star-foot">
+          <span id="star-len">0 words · about 0 sec spoken</span>
+          <button type="button" class="btn quiet" id="star-clear">Clear this story</button>
+        </div>
+        <p class="note-s" id="star-status" aria-live="polite">Saved in this browser as you type.</p>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Which part of STAR should take the longest, and why?</summary><div class="ans"><b>Action.</b> It's the part that shows what you actually did and how you think. Keep the situation short.</div></details>
+        <details><summary>Your answer to "a time you had a conflict" lasts five minutes. What should you cut?</summary><div class="ans">Usually the <b>situation</b>: too much background. Trim it to one or two sentences, keep the actions and the result. Aim for about 2 minutes.</div></details>
+        <details><summary>Why is "We decided to use a queue and we fixed it" a weak answer?</summary><div class="ans">It says "we", so the interviewer can't tell what <b>you</b> did, and there's no result or learning. Say what you did yourself and how it turned out.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 6 OA -->
+    <section id="oa">
+      <h2>6. Online assessments</h2>
+      <p class="oneline">A timed coding test you do alone, usually with hidden test cases. No one to talk to, so the skills shift to reading carefully and managing time.</p>
+
+      <h3>Read the constraints first</h3>
+      <p>The limits at the bottom of the problem tell you how fast your solution needs to be. A rough rule: a typical judge runs around 10⁷–10⁸ simple steps a second.</p>
+      <div class="tbl"><table>
+        <tr><th>If n is up to…</th><th>You can usually afford</th><th>Ideas</th></tr>
+        <tr><td>~10</td><td>O(n!)</td><td>Try every order</td></tr>
+        <tr><td>~20</td><td>O(2ⁿ)</td><td>Try every subset, backtracking</td></tr>
+        <tr><td>~500</td><td>O(n³)</td><td>Three nested loops</td></tr>
+        <tr><td>~5,000</td><td>O(n²)</td><td>Two nested loops, 2D DP</td></tr>
+        <tr><td>~10⁵ to 10⁶</td><td>O(n log n) or O(n)</td><td>Sorting, heaps, hash maps, two pointers</td></tr>
+        <tr><td>Bigger (10⁹)</td><td>O(log n) or O(1)</td><td>Binary search, maths</td></tr>
+      </table></div>
+      <p>Also look at the value range. Values up to 10⁹ added together can overflow a 32-bit int in Java or C++ (Python doesn't care). Small values (say, up to 100) hint that you can use them as list indexes.</p>
+
+      <h3>Partial credit with a brute force</h3>
+      <p>Many tests score you on how many hidden test cases pass, and some of those are small. So:</p>
+      <ol>
+        <li>If you can't see the fast solution within a few minutes, <b>write the brute force and submit it</b>. It may pass the small tests.</li>
+        <li>Then improve it if time allows. Keep the working version (copy it into a comment) in case the new one breaks.</li>
+      </ol>
+      <div class="trap"><b>Check the rules.</b> Some tests count your last submission, some your best. Read the instructions at the start.</div>
+
+      <h3>Time management</h3>
+      <ul>
+        <li><b>Read every problem first</b> (a minute each), then start with the one you're most confident about. They're not always in order of difficulty.</li>
+        <li><b>Set a rough budget</b>: total time divided by number of problems, keeping 5–10 minutes spare at the end.</li>
+        <li><b>Stuck for 10 minutes with no progress?</b> Submit what you have and move on. Come back later with fresh eyes.</li>
+        <li><b>Don't polish</b> code that already passes. Variable names matter less here than in a live interview.</li>
+      </ul>
+
+      <h3>Use custom input</h3>
+      <p>Most platforms let you run your code on your own input before submitting. Use it for the edge cases from section 3: empty input, one element, the largest values, all duplicates. A hidden test probably checks each of these.</p>
+      <ul>
+        <li>Check the <b>exact output format</b>: spaces vs newlines, a trailing space, "YES" vs "Yes".</li>
+        <li>Remove or comment out <b>debug prints</b> before you submit; extra output usually fails the test.</li>
+        <li>If input is read from standard input, read it the way the problem's template does.</li>
+      </ul>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>The constraints say n ≤ 2 × 10⁵. Is an O(n²) solution OK?</summary><div class="ans"><b>No.</b> (2 × 10⁵)² = 4 × 10¹⁰ steps, far too many. Aim for O(n log n) or O(n).</div></details>
+        <details><summary>25 minutes left, one problem not started, and you can only see a slow solution. What do you do?</summary><div class="ans">Code the slow solution and <b>submit it</b> for partial credit. Then, if time is left, try to speed it up, keeping the working version safe.</div></details>
+        <details><summary>Your code passes the sample but fails a hidden test straight away. Name two things to check.</summary><div class="ans">Any two: the <b>output format</b> (spacing, case), a <b>leftover debug print</b>, an <b>edge case</b> like empty input or one element, or <b>overflow</b> in Java/C++.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 7 ASK -->
+    <section id="ask">
+      <h2>7. Questions to ask the interviewer, and following up</h2>
+      <p class="oneline">Most interviews end with "Do you have any questions for me?" Always have two or three ready. "No, I'm good" can come across as not interested.</p>
+
+      <div class="cols">
+        <div>
+          <h3>About the work</h3>
+          <ul>
+            <li>What would a typical week look like for an intern on your team?</li>
+            <li>What kind of project might I work on?</li>
+            <li>What does the team's tech stack look like, and how are decisions about it made?</li>
+            <li>How does code review work on your team?</li>
+          </ul>
+        </div>
+        <div>
+          <h3>About learning and the team</h3>
+          <ul>
+            <li>How are interns or new graduates supported? Is there a mentor?</li>
+            <li>What does success look like for someone in this role after three months?</li>
+            <li>What do you enjoy most about working here?</li>
+            <li>What's something the team is trying to get better at?</li>
+          </ul>
+        </div>
+      </div>
+      <p>Closing question: <i>"What are the next steps in the process?"</i> It tells you when to expect news.</p>
+      <div class="trap"><b>Avoid</b> questions you could answer from their website in a minute, and leave salary and holidays for the recruiter, not the engineer interviewing you.</div>
+      <p>Listen to the answers and react: a short follow-up ("That's interesting, how do you…?") turns it into a conversation.</p>
+
+      <h3>Following up</h3>
+      <ul>
+        <li><b>Within a day</b>, send a short thank-you email to the recruiter (or the interviewer, if you have their address). Keep it to three or four sentences.</li>
+        <li>Mention <b>one specific thing</b> you talked about, so it doesn't read like a template.</li>
+        <li>If you haven't heard back by the date they gave you, one polite check-in to the recruiter is fine. If they gave no date, wait about a week.</li>
+        <li>After every interview, <b>write down</b> the questions you were asked and what you'd do differently. It's the best preparation for the next one.</li>
+      </ul>
+      <div class="ex"><b>Thank-you email (fill in the brackets)</b>
+<pre class="plain">Subject: Thank you – [role] interview
+
+Hi [name],
+
+Thank you for taking the time to speak with me today about the [role] position.
+I enjoyed hearing about [something specific you discussed], and it made me
+even more excited about the chance to join the team.
+
+Please let me know if there's anything else you need from me.
+
+Best regards,
+[your name]</pre>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Why is "What does your company do?" a bad question to ask?</summary><div class="ans">You could have found it on their website. It suggests you didn't prepare. Ask about things only someone on the team can tell you.</div></details>
+        <details><summary>What makes a thank-you email feel real rather than copied?</summary><div class="ans">One <b>specific detail</b> from your conversation, and keeping it short.</div></details>
+        <details><summary>The interview went badly on one question. What should you do afterwards?</summary><div class="ans">Write down the question and work out the answer properly, so it can't catch you twice. One bad question rarely decides the whole interview, so don't dwell on it in the thank-you email.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== CHEAT SHEET -->
+    <section id="cheatsheet">
+      <h2>Cheat sheet</h2>
+      <h3>Coding interview, in order</h3>
+      <div class="tbl"><table>
+        <tr><th>Step</th><th>What to do</th><th>Say something like</th></tr>
+        <tr><td>1. Clarify</td><td>2–4 questions: size, empty input, duplicates, output format</td><td>"Can the list be empty?"</td></tr>
+        <tr><td>2. Restate</td><td>The problem in your own words</td><td>"So I need to…, right?"</td></tr>
+        <tr><td>3. Example</td><td>Work the example by hand; make a tricky one</td><td>"With [2, 7, 11], first I…"</td></tr>
+        <tr><td>4. Brute force</td><td>Simple idea + its complexity</td><td>"Checking every pair is O(n²)."</td></tr>
+        <tr><td>5. Improve</td><td>Hash map, sort, two pointers, heap, window, DP</td><td>"A dictionary makes the lookup O(1)."</td></tr>
+        <tr><td>6. Code</td><td>Explain as you write; plain names</td><td>"This loop builds the counts."</td></tr>
+        <tr><td>7. Test</td><td>Trace the example, then edge cases</td><td>"Let me test it with…"</td></tr>
+        <tr><td>8. Wrap up</td><td>Final time and space; trade-offs</td><td>"O(n) time, O(n) space."</td></tr>
+      </table></div>
+
+      <div class="cols">
+        <div>
+          <h3>When stuck</h3>
+          <ul>
+            <li>Say where you are and what's slow</li>
+            <li>Small example, by hand, slowly</li>
+            <li>Run through the patterns out loud</li>
+            <li>Solve a simpler version first</li>
+            <li>Ask for a hint, showing what you tried</li>
+          </ul>
+          <h3>Edge cases</h3>
+          <ul>
+            <li>Empty, one element, all the same</li>
+            <li>Sorted, reverse sorted, negatives, zero</li>
+            <li>Answer at the start or end, or no answer</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Behavioural</h3>
+          <ul>
+            <li><b>S</b>ituation → <b>T</b>ask → <b>A</b>ction (longest) → <b>R</b>esult</li>
+            <li>About 2 minutes; say "I", not "we"</li>
+            <li>3 prepared stories cover most questions</li>
+            <li>End with a number or a lesson</li>
+          </ul>
+          <h3>Online assessment</h3>
+          <ul>
+            <li>Constraints → target complexity</li>
+            <li>Read all problems, easiest first</li>
+            <li>Brute force for partial credit</li>
+            <li>Custom input; check format; no debug prints</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Constraint → complexity</h3>
+      <div class="tbl"><table>
+        <tr><th>n ≤</th><td>10</td><td>20</td><td>500</td><td>5,000</td><td>10⁶</td><td>10⁹</td></tr>
+        <tr><th>Aim for</th><td>n!</td><td>2ⁿ</td><td>n³</td><td>n²</td><td>n log n</td><td>log n</td></tr>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Highlight the section being read in the contents list; on phones, keep its chip in view.
+(function () {
+  var list = document.getElementById("toc");
+  var links = [].slice.call(list.querySelectorAll("a"));
+  var secs = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  var current = -1, waiting = false;
+  function update() {
+    waiting = false;
+    var line = window.innerHeight * 0.3, found = 0;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].getBoundingClientRect().top <= line) found = i;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) found = secs.length - 1;
+    if (found === current) return;
+    current = found;
+    links.forEach(function (a, i) {
+      if (i === found) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    if (list.scrollWidth > list.clientWidth) {
+      var a = links[found];
+      list.scrollLeft += a.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - a.offsetWidth) / 2;
+    }
+  }
+  window.addEventListener("scroll", function () {
+    if (!waiting) { waiting = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+<script>
+// STAR notes: three stories saved in this browser only, under "interview-v1".
+// Shape: { stories: [{title, fits, s, t, a, r}, x3] }. Starts blank; every storage access is in try/catch.
+(function () {
+  var KEY = "interview-v1";
+  var FIELDS = ["title", "fits", "s", "t", "a", "r"];
+  var box = document.getElementById("star");
+  if (!box) return;
+  var tabs = [].slice.call(box.querySelectorAll("[data-story]"));
+  var inputs = {};
+  FIELDS.forEach(function (f) { inputs[f] = box.querySelector('[data-f="' + f + '"]'); });
+  var lenEl = document.getElementById("star-len");
+  var statusEl = document.getElementById("star-status");
+  var canSave = true;
+
+  function blank() { var o = {}; FIELDS.forEach(function (f) { o[f] = ""; }); return o; }
+  function load() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { data = null; }
+    var stories = [];
+    for (var i = 0; i < tabs.length; i++) {
+      var src = data && Array.isArray(data.stories) && data.stories[i] ? data.stories[i] : {};
+      var o = blank();
+      FIELDS.forEach(function (f) { if (typeof src[f] === "string") o[f] = src[f]; });
+      stories.push(o);
+    }
+    return stories;
+  }
+  var stories = load();
+  var cur = 0;
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ stories: stories }));
+      if (!canSave) { canSave = true; statusEl.textContent = "Saved in this browser as you type."; statusEl.classList.remove("warn"); }
+    } catch (e) {
+      canSave = false;
+      statusEl.textContent = "This browser isn't letting the page save, so your notes will be lost when you leave. Copy them somewhere else.";
+      statusEl.classList.add("warn");
+    }
+  }
+  function words(o) {
+    var text = [o.s, o.t, o.a, o.r].join(" ").trim();
+    return text ? text.split(/\s+/).length : 0;
+  }
+  function showLength() {
+    var n = words(stories[cur]);
+    var sec = Math.round(n / 140 * 60);
+    var time = sec < 60 ? sec + " sec" : Math.floor(sec / 60) + " min " + (sec % 60) + " sec";
+    lenEl.textContent = n + (n === 1 ? " word" : " words") + " · about " + time + " spoken" + (sec > 150 ? " — try trimming the situation" : "");
+    lenEl.classList.toggle("long", sec > 150);
+  }
+  function labelTab(i) {
+    var t = stories[i].title.trim();
+    tabs[i].textContent = t ? (i + 1) + ". " + (t.length > 24 ? t.slice(0, 23) + "…" : t) : "Story " + (i + 1);
+  }
+  function show(i) {
+    cur = i;
+    tabs.forEach(function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+    FIELDS.forEach(function (f) { inputs[f].value = stories[i][f]; });
+    showLength();
+  }
+
+  tabs.forEach(function (b, i) {
+    labelTab(i);
+    b.addEventListener("click", function () { show(i); });
+  });
+  FIELDS.forEach(function (f) {
+    inputs[f].addEventListener("input", function () {
+      stories[cur][f] = inputs[f].value;
+      if (f === "title") labelTab(cur);
+      showLength();
+      save();
+    });
+  });
+  document.getElementById("star-clear").addEventListener("click", function () {
+    var empty = FIELDS.every(function (f) { return !stories[cur][f]; });
+    if (!empty && !window.confirm("Clear everything in this story? This can't be undone.")) return;
+    stories[cur] = blank();
+    labelTab(cur);
+    show(cur);
+    save();
+  });
+
+  // Tell the visitor straight away if storage is blocked (e.g. some private modes).
+  try { localStorage.setItem(KEY + "-test", "1"); localStorage.removeItem(KEY + "-test"); }
+  catch (e) { canSave = false; statusEl.textContent = "This browser isn't letting the page save, so your notes will be lost when you leave."; statusEl.classList.add("warn"); }
+  show(0);
+})();
+</script>
+</body>
+</html>
