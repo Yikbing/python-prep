@@ -12,7 +12,7 @@
 :root {
   --bg: #f6f8f8; --surface: #ffffff; --fg: #172224; --muted: #5a6b6e; --line: #d7e0e1;
   --accent: #0f6f74; --accent-soft: #e0f0f0; --warn: #9a5b00; --warn-soft: #fbf0dc;
-  --code-bg: #eef3f3; --comment: #6f8285;
+  --code-bg: #eef3f3; --comment: #566a6d;
   --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
@@ -282,7 +282,7 @@ summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; b
     fav_course_id <span class="kw">INTEGER</span> <span class="kw">REFERENCES</span> courses(id),   <span class="cm">-- foreign key</span>
     mentor_id     <span class="kw">INTEGER</span> <span class="kw">REFERENCES</span> students(id)
 );</pre>
-      <p><code>enrolments</code> uses two columns together as its primary key: <code>PRIMARY KEY (student_id, course_id)</code>. So a student can't enrol in the same course twice.</p>
+      <p><code>enrolments</code> uses two columns together as its primary key: <code>PRIMARY KEY (student_id, course_id)</code>. So a student can't enrol in the same course twice. Both columns are also <code>NOT NULL</code>, so neither can be left blank.</p>
 
       <h3 class="quiz-h">Check yourself</h3>
       <div class="quiz">
@@ -588,10 +588,12 @@ db.execute("SELECT * FROM students WHERE name = ?", (name,))</pre>
 
       <h3>Get this page's tables</h3>
       <p>Paste this into a <code>.py</code> file, then change the last query to try anything.</p>
+      <p>The <code>PRAGMA</code> line is needed because SQLite doesn't check foreign keys unless you turn that on.</p>
       <details><summary>Show the full setup code</summary>
 <pre class="plain">import sqlite3
 
 db = sqlite3.connect(":memory:")
+db.execute("PRAGMA foreign_keys = ON")
 db.executescript("""
 CREATE TABLE courses (
     id    INTEGER PRIMARY KEY,
@@ -606,8 +608,8 @@ CREATE TABLE students (
     mentor_id     INTEGER REFERENCES students(id)
 );
 CREATE TABLE enrolments (
-    student_id INTEGER REFERENCES students(id),
-    course_id  INTEGER REFERENCES courses(id),
+    student_id INTEGER NOT NULL REFERENCES students(id),
+    course_id  INTEGER NOT NULL REFERENCES courses(id),
     score      INTEGER,
     PRIMARY KEY (student_id, course_id)
 );
@@ -893,7 +895,7 @@ for row in db.execute("SELECT name, city FROM students"):
 <span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 1           <span class="cm">-- 4. filter groups</span>
 <span class="kw">ORDER BY</span> n <span class="kw">DESC</span>                <span class="cm">-- 6. sort</span>
 <span class="kw">LIMIT</span> 5;                       <span class="cm">-- 7. cut off</span></pre>
-      <p class="cm">The numbers show the order the database actually does it in.</p>
+      <p class="cm">The numbers show the <b>logical processing order</b>: how to think about the query. Behind the scenes, the database may take shortcuts.</p>
       <div class="tbl"><table>
         <tr><th>I want to…</th><th>Use</th></tr>
         <tr><td>Pick rows</td><td><code>WHERE</code></td></tr>
