@@ -149,31 +149,55 @@ th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; let
   .quiz { padding: 2px 12px 12px; margin-left: -4px; margin-right: -4px; }
 }
 
-/* ---- site navbar: the same block is on every page (index, study page, drill log, architecture) ---- */
+</style>
+<noscript><style>.mcq .why { display: block; }</style></noscript>
+
+<!-- site-nav start: made by sync_nav.py; edit it there, not here -->
+<style>
 :root { --navh: calc(45px + env(safe-area-inset-top, 0px)); }
 .sitenav { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line);
   margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
   padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
-.sitenav-in { max-width: var(--nav-max, 1180px); margin: 0 auto; height: 44px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.sitenav-in { position: relative; max-width: var(--nav-max, 1180px); margin: 0 auto; height: 44px; display: flex; gap: 2px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .sitenav-in::-webkit-scrollbar { display: none; }
+.sitenav-in.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.sitenav-in.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+.sitenav-in.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
 .sitenav a { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 10px; min-width: 44px; justify-content: center;
-  color: var(--muted); text-decoration: none; font: inherit; font-size: 14.5px; font-weight: 500; white-space: nowrap;
+  color: var(--muted); text-decoration: none; font: inherit; font-size: 14.5px; font-weight: 500; line-height: 1; white-space: nowrap;
   border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
 .sitenav a:first-child { padding-left: 0; justify-content: flex-start; }
+.sitenav a:last-child { padding-right: 0; }
 .sitenav a:hover { color: var(--fg); }
 .sitenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 .sitenav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; border-radius: 8px; }
 .sitenav svg { width: 17px; height: 17px; flex: none; }
-@media (max-width: 400px) { .sitenav a { padding: 0 8px; font-size: 14px; } }
+@media (max-width: 480px) { .sitenav a { padding: 0 8px; font-size: 14px; } }
 </style>
-<noscript><style>.mcq .why { display: block; }</style></noscript>
-
 <div class="sitenav" role="navigation" aria-label="Site pages"><div class="sitenav-in">
   <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
   <a href="python-prep.html">Study</a>
   <a href="python-drill-log.html">Drill log</a>
   <a href="architecture.html" aria-current="page">Architecture</a>
 </div></div>
+<script>
+// Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
+(function () {
+  var bar = document.querySelector(".sitenav-in");
+  if (!bar) return;
+  function edges() {
+    bar.classList.toggle("more-left", bar.scrollLeft > 4);
+    bar.classList.toggle("more-right", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4);
+  }
+  var cur = bar.querySelector('[aria-current="page"]');
+  if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+  edges();
+  bar.addEventListener("scroll", edges, { passive: true });
+  window.addEventListener("resize", edges);
+})();
+</script>
+<!-- site-nav end -->
 
 <!-- arrowheads shared by every diagram below -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
