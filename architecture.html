@@ -9,7 +9,7 @@
 :root {
   --bg: #f6f8f8; --surface: #ffffff; --fg: #172224; --muted: #5a6b6e; --line: #d7e0e1;
   --accent: #0f6f74; --accent-soft: #e0f0f0; --warn: #9a5b00; --warn-soft: #fbf0dc;
-  --code-bg: #eef3f3; --comment: #6f8285;
+  --code-bg: #eef3f3; --comment: #566a6d;
   --good: #2f7a3b; --good-soft: #e3f1e5; --bad: #b3402f; --bad-soft: #f8e4e0;
   --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
@@ -556,7 +556,7 @@ Content-Type: text/html
         <rect class="box" x="302" y="20" width="92" height="34" rx="6"/><text x="348" y="42" text-anchor="middle">Worker 1</text>
         <rect class="box" x="302" y="86" width="92" height="34" rx="6"/><text x="348" y="108" text-anchor="middle">Worker 2</text>
       </svg>
-      <p>You already know this from BFS: it's a <code>deque</code>, just shared between programs.</p>
+      <p>You already know this from BFS: it's a <code>deque</code>, just shared between programs. (This is a simplified picture: <code>popleft()</code> removes a job for good, but a real queue keeps it until the worker says it's finished. More on that below.)</p>
       <pre>&gt;&gt;&gt; from collections import deque
 &gt;&gt;&gt; jobs = deque()
 &gt;&gt;&gt; jobs.append("resize photo 1")     <span class="cm"># producer adds work and moves on</span>
@@ -567,9 +567,10 @@ Content-Type: text/html
 <span class="out">1</span></pre>
       <ul>
         <li><b>Smooths out spikes.</b> 10,000 uploads in one minute? They wait in the queue; workers get through them steadily instead of the site crashing.</li>
-        <li><b>Survives failures.</b> If a worker crashes, the job stays in the queue and another worker picks it up.</li>
+        <li><b>Survives failures.</b> A real queue doesn't delete a job when a worker takes it. It waits for the worker to <b>acknowledge</b> ("done!"). If the worker crashes first, the queue hands the job out again to another worker.</li>
         <li><b>Fast replies.</b> The user sees "Upload done!" straight away; the slow resizing happens in the background.</li>
       </ul>
+      <div class="trap"><b>The catch with redelivery: a job can run twice.</b> If a worker finishes the job but crashes just before it acknowledges, the queue thinks the job failed and gives it to someone else. So write jobs that are <b>safe to repeat</b> (the word is <b>idempotent</b>). "Make a thumbnail of photo 7" is fine to do twice. "Charge the customer $10" is not, unless you first check whether that order was already charged.</div>
 
       <h3>Pub/sub: announce once, many listen</h3>
       <p>A <b>publisher</b> announces an event on a <b>topic</b>. Every <b>subscriber</b> to that topic gets a copy. The publisher doesn't know or care who's listening.</p>
@@ -629,7 +630,7 @@ update stock for order 42</span></pre>
         <div class="mcq" data-a="0">
           <p class="q">A worker crashes halfway through a job. With a queue, what usually happens?</p>
           <div class="opts"><button type="button">The job goes back on the queue and another worker does it</button><button type="button">The job is lost forever</button><button type="button">The producer crashes too</button></div>
-          <p class="why">Queues only remove a job once a worker confirms it's finished, so crashes don't lose work.</p>
+          <p class="why">A queue only removes a job once a worker acknowledges it's finished, so a crash doesn't lose work. The flip side: a job can sometimes run twice, so jobs should be safe to repeat.</p>
         </div>
       </div>
     </section>
@@ -691,7 +692,7 @@ request 3 goes to server A
 request 4 goes to server B</span></pre>
       <ul>
         <li><b>More capacity:</b> need more? Add another server (scale out).</li>
-        <li><b>No single point of failure:</b> the balancer checks each server's health and stops sending to one that's down.</li>
+        <li><b>Survives a server failing:</b> the balancer checks each server's health and stops sending to one that's down. But that only covers the app servers. The load balancer itself, the database and the cache are still <b>single points of failure</b> unless you run spare copies of them too (real setups use a pair of load balancers and a database with a standby copy).</li>
         <li><b>Catch:</b> servers should be <b>stateless</b> (keep no user data in their own memory), because your next request may go to a different one. Keep shared data in the database or cache.</li>
       </ul>
       <p class="ex"><b>Real examples:</b> Nginx, HAProxy, AWS Elastic Load Balancer.</p>
@@ -790,7 +791,7 @@ users
           <li>Peers come and go: data can vanish when nobody holding it is online.</li>
         </ul></div>
       </div>
-      <div class="trap"><b>Most "P2P" apps are hybrids.</b> A video call still uses a server to find the other person and set up the call, then the audio and video flow directly between the two devices.</div>
+      <div class="trap"><b>Most "P2P" apps are hybrids.</b> A video call uses a server to find the other person and set up the call. In a one-to-one call the audio and video then go directly between the two devices <b>when they can</b>. Often firewalls or home routers block a direct link, and the media goes through a relay server (called <b>TURN</b>) instead. Group calls usually send everyone's video through a media server, because sending your video separately to every other person would use too much upload.</div>
       <p class="ex"><b>Real examples:</b> BitTorrent, video calls in the browser (WebRTC), Bitcoin and other blockchains, games that send updates directly between players.</p>
 
       <div class="quiz">
@@ -806,9 +807,9 @@ users
           <p class="why">Banks need one source of truth and full control over who can change it: that's client-server.</p>
         </div>
         <div class="mcq" data-a="1">
-          <p class="q">In a typical video call, what does the server do?</p>
-          <div class="opts"><button type="button">Carries all the video</button><button type="button">Helps the two devices find each other and connect; then the video goes directly</button><button type="button">Nothing, there is no server</button></div>
-          <p class="why">It's a hybrid: a server for setup, peer-to-peer for the actual media.</p>
+          <p class="q">In a one-to-one video call, what does the server do?</p>
+          <div class="opts"><button type="button">Carries all the video</button><button type="button">Helps the two devices find each other; then the video goes directly if it can, or through a relay server if not</button><button type="button">Nothing, there is no server</button></div>
+          <p class="why">It's a hybrid: a server for setup, then peer-to-peer media when a direct link is possible. When firewalls block it, a relay (TURN) server carries the media. Group calls usually go through a media server.</p>
         </div>
       </div>
     </section>
@@ -878,7 +879,8 @@ users
 
       <div class="stage">
         <h4>Step 1: one server and one database (client-server + layers)</h4>
-        <p>Two REST endpoints: <code>POST /links</code> saves a long URL and returns a short code. <code>GET /4c92</code> looks up the code and replies <code>301</code> (redirect) to the long URL.</p>
+        <p>Two REST endpoints: <code>POST /links</code> saves a long URL and returns a short code. <code>GET /4c92</code> looks up the code and replies with a <b>redirect</b> to the long URL.</p>
+        <p>Which redirect? A <code>301</code> means "moved forever", so browsers may remember it and go straight to the long URL next time without asking your server. That's faster and saves load, but your server never sees those clicks. Since step 4 counts clicks, use a <code>302</code> (or <code>307</code>), which means "moved for now" so the browser asks every time. You can also add <code>Cache-Control: no-store</code> to say "don't remember this".</p>
         <p>How to make a short code? Give each link a number from the database (1, 2, 3, …) and write that number using 62 characters (0–9, a–z, A–Z), like writing numbers in base 62:</p>
         <pre>&gt;&gt;&gt; import string
 &gt;&gt;&gt; ALPHABET = string.digits + string.ascii_lowercase + string.ascii_uppercase
