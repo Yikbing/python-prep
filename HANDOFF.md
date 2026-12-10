@@ -24,6 +24,7 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 | Recursion / backtracking | Not started |
 
 - Next up: **dynamic programming** (stage 6 of the learning path), then trees, recursion/backtracking, heaps and graphs.
+- Other subjects: **APIs, SQL and OOP** are recap pages for things the learner has done before (refreshers, not new material). **Software architecture** is new to them: client-server was the only pattern they knew, and they'd forgotten why and when to use it.
 
 ## 3. Files
 
@@ -33,8 +34,11 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 | `python-prep.html` | **Study page**: a 10-stage learning path, a topic map, 11 lesson sections with quizzes, and a cheat sheet. |
 | `python-drill-log.html` | **Drill log**: pattern templates, syntax notes, code-review bug patterns, quick-reference tables, and a progress card. |
 | `architecture.html` | **Architecture page**: software architecture beyond LeetCode (client-server, layers/MVC, monolith vs microservices, queues and pub/sub, building blocks, P2P, serverless, a worked example), with diagrams and quizzes. |
+| `apis.html` | **Web APIs recap**: requests and responses, methods, status codes, JSON, REST, auth, errors, and calling and building APIs, in Python and JavaScript. |
+| `sql.html` | **SQL recap**: tables and keys, SELECT, NULL, changing data, GROUP BY, joins, subqueries, SQLite from Python and practice queries, plus short extras (window functions, normalisation, indexes, transactions, SQL vs NoSQL). |
+| `oop.html` | **OOP recap**: objects, classes, how classes connect, inheritance, interfaces, polymorphism, Python specifics, composition and SOLID, with Python and Java side by side. |
 | `sync_nav.py` | Writes the shared navbar into every page (see "Site navbar" below). |
-| `check_examples.py` | Checks every `>>>` example in a page gives the output shown (works on the study page and the architecture page). |
+| `check_examples.py` | Checks every `>>>` example in a page gives the output shown. Use it on the study, architecture and OOP pages. It needs a `<section id="cheatsheet">` and only checks examples above it. |
 | `HANDOFF.md` | This file. |
 
 All pages are single self-contained HTML files: inline CSS and JS, no build step, no frameworks. Only Google Fonts load from the web; they fall back to system fonts offline.
@@ -43,7 +47,7 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 
 - A slim sticky bar at the very top of every page: **Home · Study · Drill log · Architecture · APIs · SQL · OOP**. The current page's link has `aria-current="page"` (accent colour and underline).
 - **`sync_nav.py` is the only place to edit it.** Its `PAGES` list holds every page (file, label); the CSS, markup and a small script live in the same file. `python sync_nav.py` writes the block between `<!-- site-nav start ... -->` and `<!-- site-nav end -->` into every page, marking that page as current. A page in `PAGES` only gets a link once its file exists, so `apis.html`, `sql.html` and `oop.html` are already listed and appear the first time the script runs after they're created. Never hand-edit inside the markers: the next run overwrites it.
-- A page that doesn't have the markers yet gets the block inserted right after its `<body>` tag. It's a `div role="navigation"`, deliberately not a `<nav>`: the study page styles every bare `nav`. Its CSS uses only the shared token names (`--bg`, `--fg`, `--muted`, `--line`, `--accent`), so it picks up each page's own light/dark colours. `index.html` sets `--nav-max: 640px` in its own CSS so the links line up with its narrow column.
+- A page that doesn't have the markers yet gets the block where it has `<!-- site-nav goes here -->`, or else right after its `<body>` tag. It's a `div role="navigation"`, deliberately not a `<nav>`: the study page styles every bare `nav`. Its CSS uses only the shared token names (`--bg`, `--fg`, `--muted`, `--line`, `--accent`), so it picks up each page's own light/dark colours. `index.html` sets `--nav-max: 640px` in its own CSS so the links line up with its narrow column.
 - **Phones:** 7 links don't fit at 375px, so the bar scrolls sideways. On load the current page is scrolled into the middle, and the edge with more links fades out as a hint. Tap targets are 44px tall. On desktop all links fit in one row.
 - `--navh` (45px + the iPhone safe-area inset) is the bar's height. A page's own sticky parts must add it: sidebars use `top: calc(var(--navh) + 24px)`, phone chip bars use `top: calc(var(--navh) - 1px)` (a 1px overlap so no content peeks through), and `scroll-padding-top` / `scroll-margin-top` include it so jumps land below the bar.
 - The bar is full-bleed: it assumes the body has `margin: 0`, side padding of `max(16px, env(safe-area-inset-left/right))` and **no top padding** (put any top gap on the main wrapper instead, as `.wrap`/`.layout` `margin-top` does).
@@ -83,20 +87,29 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 - **Diagrams:** `<svg class="dg" viewBox="0 0 400 H">`, coloured only through classes (`.box`, `.acc`, `.dash`, `.ln`, `.lna`, text `.s` small / `.t` title) so they follow light/dark. Arrowheads are the shared markers `url(#arr)` and `url(#arra)` defined once at the top of `<body>`. Keep the viewBox 400 wide so text stays readable at 375px, and check labels don't overlap boxes.
 - **Quizzes:** `section[data-quiz]` contains `<div class="quiz">` with `<div class="mcq" data-a="N">` (N = 0-based index of the right button), a `.q`, `.opts` buttons and a `.why` explanation shown once answered right. Getting all of a section's questions right marks it done (✓ in the sidebar). Progress is saved under localStorage key `arch-v1` (`{done: {sectionId: true}}`), so don't rename section ids. Non-HTTP code blocks use `<pre class="http">` / `<pre class="plain">` so the checker skips them.
 
+### Recap pages: APIs, SQL, OOP (`apis.html`, `sql.html`, `oop.html`)
+
+All three share the architecture page's look and layout: the same colour tokens, a sidebar `<nav class="toc">` that turns into a sticky chip bar at ≤700px, a `#cheatsheet` section at the end, and no saved progress (no localStorage). Their quizzes are click-to-reveal `<details><summary>question</summary><div class="ans">answer</div></details>`, like the study page's, but with no scoring.
+
+- **APIs** (`apis.html`). Sections: `basics`, `methods`, `status`, `json`, `rest`, `auth`, `errors`, `calling`, `building`, `cheatsheet`. Python and JavaScript versions sit next to each other, each headed by a `<div class="lang">`. The code is shown as plain `<pre>` blocks, not `>>>` sessions, and **the request/response examples were not run** (they would need a real server). So `check_examples.py` has nothing to check here: read new examples carefully by hand.
+- **SQL** (`sql.html`). Sections 1–9: `tables`, `select`, `null`, `changes`, `groups`, `joins`, `subqueries`, `python`, `practice` (after an unnumbered `start`). Then an "Extras" group: `windows`, `normalise`, `indexes`, `transactions`, `nosql`. Every example uses the same small school database, shown in `#start`. Queries are `<pre class="sql">` with `<span class="kw">` keywords, and each result is a `<div class="res">` table under its query. **The results came from real SQLite runs**: if you change a query or the sample data, run it again in SQLite (the Python setup in `#python` builds the database) and paste in the real output.
+- **OOP** (`oop.html`). Sections: `what`, `objects`, `classes`, `links`, `inheritance`, `interfaces`, `polymorphism`, `python`, `composition`, `solid`, `cheatsheet`. Python comes first, with Java beside it (two columns that stack on phones). The Python examples are checked REPL sessions (`<pre>` with `>>>`, setup code in `<pre class="tpl">`): `check_examples.py oop.html` runs **64 examples**. Java blocks are `<pre class="java">` and aren't run.
+
 ### Layout on different screens (all pages)
 
 - All pages: the site navbar sticks to the top; everything else sticks below it.
 - Desktop: sticky sidebar contents list with scroll highlighting.
-- ≤980px (drill log) / ≤700px (study and architecture pages): the sidebar becomes a sticky top bar with sideways-scrolling chips; the current chip auto-scrolls into view.
+- ≤980px (drill log) / ≤700px (all the other pages): the sidebar becomes a sticky top bar with sideways-scrolling chips; the current chip auto-scrolls into view.
 - ≤700px: smaller code text, tables fit the screen, bigger tap targets.
 - Light and dark mode via CSS variables on `:root` (`prefers-color-scheme`).
 - The page must never scroll sideways at 375px wide.
 
 ## 4. How to check changes
 
-1. Examples: `python check_examples.py python-prep.html` and `python check_examples.py architecture.html` → both must end `failed: 0` (638 and 33 examples as of this handoff).
+1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html` and `oop.html`. Each must end `failed: 0` (638, 33 and 64 examples as of this handoff). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
 2. JS syntax: extract the `<script>` contents of each page and run `node --check` on them.
-3. Look at it: from this folder run `python -m http.server 8765`, open `http://localhost:8765/`, and check desktop and phone widths (375px) in light and dark mode. Add `?v=2` etc. to the URL to dodge browser caching.
+3. Navbar: `python sync_nav.py` should say every page is "already up to date". If it rewrites one, a page was hand-edited inside the markers.
+4. Look at it: from this folder run `python -m http.server 8765`, open `http://localhost:8765/`, and check desktop and phone widths (375px) in light and dark mode. Add `?v=2` etc. to the URL to dodge browser caching.
 
 ## 5. Publishing (git)
 
