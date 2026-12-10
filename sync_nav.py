@@ -16,6 +16,7 @@ PAGES = [  # (file, label in the bar)
     ("apis.html", "APIs"),
     ("sql.html", "SQL"),
     ("oop.html", "OOP"),
+    ("plan.html", "Plan"),
 ]
 
 CSS = """

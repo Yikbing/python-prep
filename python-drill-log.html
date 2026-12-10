@@ -27,7 +27,7 @@ p{margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pill{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px}
-.pill.done{background:var(--done-bg);color:var(--done)}
+.pill.done{background:var(--bg);color:var(--muted);border:1px solid var(--line)} /* category labels, not progress */
 .pill.todo{background:var(--todo-bg);color:var(--todo)}
 pre{margin:0;background:var(--code-bg);color:var(--code-fg);font-family:var(--mono);font-size:.84rem;line-height:1.6;padding:12px 14px;border-radius:6px;overflow-x:auto}
 code{font-family:var(--mono);font-size:.88em}
@@ -90,6 +90,13 @@ pre{font-size:.86rem}
 .chip.done{background:var(--done-bg);color:var(--done)}
 .chip.part{background:var(--todo-bg);color:var(--todo)}
 .chip.todo,.chip.skip{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.prog-count{color:var(--muted);font-size:.85rem;margin-left:auto}
+#progress .sub a{color:var(--accent)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:.8rem;padding:6px 10px;min-height:36px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600;background:var(--panel)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:700px){.seg button{min-height:44px;flex:1}}
 /* ---- narrow screens and iPhone: the sidebar becomes a sticky bar of swipeable topic chips ---- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:980px){
@@ -152,6 +159,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <a href="apis.html">APIs</a>
   <a href="sql.html">SQL</a>
   <a href="oop.html">OOP</a>
+  <a href="plan.html">Plan</a>
 </div></div>
 <script>
 // Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
@@ -189,7 +197,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <li><a href="#stack">Stack</a></li>
       <li><a href="#queue-and-deque">Queue and deque</a></li>
       <li><a href="#bfs-on-a-grid">BFS on a grid</a></li>
-      <li><a href="#flood-fill-733-your-solution">Flood Fill (733)</a></li>
+      <li><a href="#flood-fill-733">Flood Fill (733)</a></li>
       <li><a href="#heap-heapq">Heap (heapq)</a></li>
       <li><a href="#binary-search">Binary search</a></li>
       <li><a href="#two-pointers">Two pointers</a></li>
@@ -216,26 +224,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <main>
   <header>
     <h1>Python Drill Log</h1>
-    <p class="sub">Only syntax and what to call. Updated after each lesson. Last updated: 3 Dec 2026.</p>
+    <p class="sub">Only syntax and what to call: pattern templates, Python syntax, code review and quick reference.</p>
   </header>
 
   <h2 class="group" id="g-start-here">Start here</h2>
 
   <section class="card" id="progress">
-    <div class="head"><h2>Progress</h2></div>
-    <div class="grid">
-      <div class="prog-item done"><div class="prog-top"><b>Stack (list)</b><span class="chip done">Done</span></div><span class="prog-note">done</span></div>
-      <div class="prog-item done"><div class="prog-top"><b>Queue / deque, BFS</b><span class="chip done">Done</span></div><span class="prog-note">Flood Fill solved</span></div>
-      <div class="prog-item done"><div class="prog-top"><b>Heap</b><span class="chip done">Done</span></div><span class="prog-note">Last Stone Weight solved</span></div>
-      <div class="prog-item part"><div class="prog-top"><b>Binary tree</b><span class="chip part">In progress</span></div><span class="prog-note">TreeNode, recursion, depth done. Level order in progress</span></div>
-      <div class="prog-item done"><div class="prog-top"><b>Hash maps and sets</b><span class="chip done">Done</span></div><span class="prog-note">Two Sum solved</span></div>
-      <div class="prog-item part"><div class="prog-top"><b>Two pointers / sliding window</b><span class="chip part">In progress</span></div><span class="prog-note">two pointers done. Sliding window not done</span></div>
-      <div class="prog-item done"><div class="prog-top"><b>Binary search</b><span class="chip done">Done</span></div><span class="prog-note">lo, hi, mid loop</span></div>
-      <div class="prog-item todo"><div class="prog-top"><b>Recursion / backtracking</b><span class="chip todo">Not started</span></div><span class="prog-note">lru_cache</span></div>
-      <div class="prog-item skip"><div class="prog-top"><b>Input and printing</b><span class="chip skip">Skipped</span></div><span class="prog-note">skipped, not needed for function-style questions</span></div>
-      <div class="prog-item part"><div class="prog-top"><b>Lists, strings, built-ins</b><span class="chip part">In progress</span></div><span class="prog-note">sort, lambda, slicing, strings, min/max done. Input and printing left</span></div>
-      <div class="prog-item part"><div class="prog-top"><b>Code review practice</b><span class="chip part">In progress</span></div><span class="prog-note">17 reviews done. See "Bug patterns with fixes"</span></div>
+    <div class="head"><h2>Progress</h2><span class="prog-count" id="prog-count"></span></div>
+    <p class="sub">Mark each topic as you go. Your choices are saved in this browser only (nothing is sent anywhere). To move them to another device, use Copy progress on the <a href="plan.html#sync">Plan page</a>.</p>
+    <div class="grid" id="prog-grid">
+      <div class="prog-item todo" data-topic="stack"><div class="prog-top"><b>Stack (list)</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Stack (list)"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="queue-bfs"><div class="prog-top"><b>Queue / deque, BFS</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Queue / deque, BFS"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="heap"><div class="prog-top"><b>Heap</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Heap"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="tree"><div class="prog-top"><b>Binary tree</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Binary tree"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="hash"><div class="prog-top"><b>Hash maps and sets</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Hash maps and sets"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="two-pointers"><div class="prog-top"><b>Two pointers / sliding window</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Two pointers / sliding window"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="bsearch"><div class="prog-top"><b>Binary search</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Binary search"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="recursion"><div class="prog-top"><b>Recursion / backtracking</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Recursion / backtracking"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="io"><div class="prog-top"><b>Input and printing</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Input and printing"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="builtins"><div class="prog-top"><b>Lists, strings, built-ins</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Lists, strings, built-ins"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
+      <div class="prog-item todo" data-topic="review"><div class="prog-top"><b>Code review practice</b><span class="chip todo">Not started</span></div><div class="seg" role="group" aria-label="Status for Code review practice"><button type="button" data-v="todo" aria-pressed="true">Not started</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div></div>
     </div>
+    <p class="note" id="prog-nostore" hidden>This browser isn't saving data (private mode or storage turned off), so changes here last only until you close the page.</p>
   </section>
 
   <section class="card" id="how-to-think-about-a-problem">
@@ -290,7 +300,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <h2 class="group" id="g-patterns">Patterns</h2>
 
   <section class="card" id="stack">
-    <div class="head"><h2>Stack</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Stack</h2><span class="pill done">Pattern</span></div>
     <p class="sub">Use for the most recent unmatched thing: brackets, undo, nesting. A plain list is the stack.</p>
     <div class="tw"><table class="c3">
       <tr><th>Call</th><th>Does</th><th>Cost</th></tr>
@@ -315,7 +325,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </section>
 
   <section class="card" id="queue-and-deque">
-    <div class="head"><h2>Queue and deque</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Queue and deque</h2><span class="pill done">Pattern</span></div>
     <p class="sub">Never use <code>list.pop(0)</code> as a queue, it is O(n). Use deque.</p>
     <div class="tw"><table class="c3">
       <tr><th>Call</th><th>Does</th><th>Cost</th></tr>
@@ -349,7 +359,7 @@ def bfs(graph, start):
   </section>
 
   <section class="card" id="bfs-on-a-grid">
-    <div class="head"><h2>BFS on a grid</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>BFS on a grid</h2><span class="pill done">Pattern</span></div>
     <p class="sub">Use for shortest path in an unweighted grid or graph, and for spreading out from a cell (flood fill, islands).</p>
     <div class="tw"><table class="c2">
       <tr><th>State of a cell</th><th>Where it lives</th></tr>
@@ -380,8 +390,8 @@ while q:
     <p class="note">Flood Fill (733): the cell must have the original colour, and overwriting it with the new colour replaces <code>seen</code>. Return early if the new colour equals the old one, or the loop never ends.</p>
   </section>
 
-  <section class="card" id="flood-fill-733-your-solution">
-    <div class="head"><h2>Flood Fill (733), your solution</h2><span class="pill done">Solved</span></div>
+  <section class="card" id="flood-fill-733">
+    <div class="head"><h2>Flood Fill (733), worked solution</h2><span class="pill done">Worked example</span></div>
 <pre>from collections import deque
 
 def floodFill(self, image, sr, sc, color):
@@ -402,11 +412,11 @@ def floodFill(self, image, sr, sc, color):
                     image[nr][nc] = color
                     q.append((nr, nc))
     return image                       # same indent as "while", not inside it</pre>
-    <p class="note">Your slips this time: <code>r + dc</code> instead of <code>c + dc</code>, and <code>return</code> indented inside the loop. Check these first when debugging.</p>
+    <p class="note">Easy slips here: <code>r + dc</code> instead of <code>c + dc</code>, and <code>return</code> indented inside the loop. Check these first when debugging.</p>
   </section>
 
   <section class="card" id="heap-heapq">
-    <div class="head"><h2>Heap (heapq)</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Heap (heapq)</h2><span class="pill done">Pattern</span></div>
     <p class="sub">Use when you repeatedly need the smallest or largest item while new items keep arriving. The heap is a plain list, <code>h = []</code>.</p>
     <div class="tw"><table class="c2">
       <tr><th>Call</th><th>Does</th></tr>
@@ -434,7 +444,7 @@ def lastStoneWeight(self, stones):
   </section>
 
   <section class="card" id="binary-search">
-    <div class="head"><h2>Binary search</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Binary search</h2><span class="pill done">Pattern</span></div>
     <p class="sub">Only on a sorted list. Check the middle, throw away half each time. O(log n).</p>
 <pre>def search(nums, target):
     lo, hi = 0, len(nums) - 1          # the part still in play
@@ -451,7 +461,7 @@ def lastStoneWeight(self, stones):
   </section>
 
   <section class="card" id="two-pointers">
-    <div class="head"><h2>Two pointers</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Two pointers</h2><span class="pill done">Pattern</span></div>
     <p class="sub">Sorted list, or a string checked from both ends. One pointer at each end, move them inward. O(n).</p>
 <pre>def twoSum(self, numbers, target):          # sorted list, 1-based answer
     l, r = 0, len(numbers) - 1
@@ -467,7 +477,7 @@ def lastStoneWeight(self, stones):
   </section>
 
   <section class="card" id="binary-tree">
-    <div class="head"><h2>Binary tree</h2><span class="pill todo">In progress</span></div>
+    <div class="head"><h2>Binary tree</h2><span class="pill done">Pattern</span></div>
     <p class="sub">On LeetCode the TreeNode class is already written. You only use <code>.val</code>, <code>.left</code>, <code>.right</code> and check for <code>None</code>.</p>
 <pre>root = TreeNode(5, TreeNode(3), TreeNode(8))
 root.val                  # 5
@@ -508,7 +518,7 @@ def level_order(root):
   <h2 class="group" id="g-python-syntax">Python syntax</h2>
 
   <section class="card" id="counter-and-defaultdict">
-    <div class="head"><h2>Counter and defaultdict</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Counter and defaultdict</h2><span class="pill done">Syntax</span></div>
     <div class="tw"><table class="c2">
       <tr><th>Call</th><th>Gives</th></tr>
       <tr><td><code>from collections import Counter, defaultdict</code></td><td>import both</td></tr>
@@ -526,7 +536,7 @@ def level_order(root):
   </section>
 
   <section class="card" id="dict-and-set">
-    <div class="head"><h2>Dict and set</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Dict and set</h2><span class="pill done">Syntax</span></div>
     <p class="sub">The dict key is what you search by. Put the answer you want back on the value side.</p>
     <div class="tw"><table class="c2">
       <tr><th>Call</th><th>Does</th></tr>
@@ -551,7 +561,7 @@ def level_order(root):
   </section>
 
   <section class="card" id="strings">
-    <div class="head"><h2>Strings</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Strings</h2><span class="pill done">Syntax</span></div>
     <div class="tw"><table class="c2">
       <tr><th>Call</th><th>Gives</th></tr>
       <tr><td><code>s.strip()</code></td><td>spaces cut from both ends</td></tr>
@@ -575,7 +585,7 @@ def level_order(root):
   </section>
 
   <section class="card" id="lists-2d-grid-and-comprehensions">
-    <div class="head"><h2>Lists: 2D grid and comprehensions</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Lists: 2D grid and comprehensions</h2><span class="pill done">Syntax</span></div>
     <p class="sub">Write plain loops by default. Learn only the grid line by heart. Read comprehensions in other people's code.</p>
 <pre>grid = [[0] * 4 for _ in range(3)]    # 3 rows, 4 columns. Correct.
 # grid = [[0] * 4] * 3                # WRONG: 3 copies of the same row
@@ -587,7 +597,7 @@ sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
   </section>
 
   <section class="card" id="sorting-and-lambda">
-    <div class="head"><h2>Sorting and lambda</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Sorting and lambda</h2><span class="pill done">Syntax</span></div>
     <div class="tw"><table class="c2">
       <tr><th>Call</th><th>Does</th></tr>
       <tr><td><code>sorted(x)</code></td><td>new sorted list, x unchanged</td></tr>
@@ -601,7 +611,7 @@ sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
   </section>
 
   <section class="card" id="built-ins">
-    <div class="head"><h2>Built-ins</h2><span class="pill done">Learned</span></div>
+    <div class="head"><h2>Built-ins</h2><span class="pill done">Syntax</span></div>
     <div class="tw"><table class="c2">
       <tr><th>Call</th><th>Gives</th></tr>
       <tr><td><code>max(nums)</code>, <code>min(nums, default=0)</code></td><td>default stops the crash on an empty list</td></tr>
@@ -628,7 +638,7 @@ sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
 
   <section class="card" id="bugs-to-check-first">
     <div class="head"><h2>Bugs to check first</h2><span class="pill todo">For code review</span></div>
-    <p class="sub">Slips found in your own code so far. The code-review question has this kind of bug.</p>
+    <p class="sub">Common slips in practice code. Code review questions often hide this kind of bug.</p>
     <div class="tw"><table class="c2">
       <tr><th>Slip</th><th>Fix</th></tr>
       <tr><td><code>r + dc</code> (wrong partner variable)</td><td><code>c + dc</code>. Rows pair with <code>dr</code>, columns with <code>dc</code>.</td></tr>
@@ -651,7 +661,7 @@ sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
   </section>
 
   <section class="card" id="code-review-checklist">
-    <div class="head"><h2>Code review checklist</h2><span class="pill todo">For the review question</span></div>
+    <div class="head"><h2>Code review checklist</h2><span class="pill todo">For code review</span></div>
     <p class="sub">Ask these nine for every function. Then run it in your head with an empty list, one item, and two items. That finds most bugs.</p>
     <div class="tw"><table class="c2">
       <tr><th>Ask</th><th>Example bug</th></tr>
@@ -676,7 +686,7 @@ sum(n * n for n in nums)              # no brackets inside sum, any, all</pre>
   </section>
 
   <section class="card" id="bug-patterns-with-fixes">
-    <div class="head"><h2>Bug patterns with fixes</h2><span class="pill todo">For the review question</span></div>
+    <div class="head"><h2>Bug patterns with fixes</h2><span class="pill todo">For code review</span></div>
     <p class="sub">Each of these ran without crashing on simple inputs. Find them by trying the odd inputs: duplicates, empty, one item, two items.</p>
     <div class="tw"><table class="c2">
       <tr><th>Bug</th><th>Fix</th></tr>
@@ -845,6 +855,38 @@ def merge_sorted(a, b):
   </section>
 </main>
 </div>
+<script>
+// Progress card: each visitor marks their own topics. Saved in this browser only (localStorage key "drill-progress-v1").
+(function () {
+  var KEY = "drill-progress-v1", LABEL = { todo: "Not started", part: "In progress", done: "Done" };
+  var state = {}, canSave = true;
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  try { localStorage.setItem(KEY + "-test", "1"); localStorage.removeItem(KEY + "-test"); } catch (e) { canSave = false; }
+  if (!canSave) document.getElementById("prog-nostore").hidden = false;
+  var items = document.querySelectorAll("#prog-grid .prog-item");
+  function paint() {
+    var done = 0;
+    items.forEach(function (it) {
+      var v = LABEL.hasOwnProperty(state[it.dataset.topic]) ? state[it.dataset.topic] : "todo";
+      if (v === "done") done++;
+      it.className = "prog-item " + v;
+      var chip = it.querySelector(".chip"); chip.className = "chip " + v; chip.textContent = LABEL[v];
+      it.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"); });
+    });
+    document.getElementById("prog-count").textContent = done + " of " + items.length + " done";
+  }
+  items.forEach(function (it) {
+    it.querySelectorAll(".seg button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.dataset.v === "todo") delete state[it.dataset.topic]; else state[it.dataset.topic] = b.dataset.v;
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        paint();
+      });
+    });
+  });
+  paint();
+})();
+</script>
 <script>
 // Highlight the topic in the sidebar that is currently on screen.
 (function () {

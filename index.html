@@ -48,6 +48,7 @@ a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .card span { display: block; color: var(--muted); margin-top: 4px; font-size: .95rem; }
 .sitenav { --nav-max: 640px; }
 footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
+footer a { color: var(--accent); }
 
 </style>
 </head>
@@ -83,6 +84,7 @@ footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
   <a href="apis.html">APIs</a>
   <a href="sql.html">SQL</a>
   <a href="oop.html">OOP</a>
+  <a href="plan.html">Plan</a>
 </div></div>
 <script>
 // Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
@@ -135,8 +137,12 @@ footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
       <b>Object-oriented programming</b>
       <span>Recap of classes, inheritance, polymorphism and SOLID, in Python and Java side by side.</span>
     </a>
+    <a class="card" href="plan.html">
+      <b>4-week study plan</b>
+      <span>About 2 hours a day: 2 LeetCode problems plus one subject page, with ticks, a streak, a redo list and a Saturday mock log.</span>
+    </a>
   </div>
-  <footer>Ticks and quiz answers are saved in this browser only, so each device keeps its own progress.</footer>
+  <footer>Everyone starts with a blank page: your ticks and quiz answers are saved in this browser only. To move them to another device, use <a href="plan.html#sync">Copy progress</a> on the Plan page.</footer>
 </main>
 </body>
 </html>

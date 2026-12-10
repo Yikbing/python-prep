@@ -4,6 +4,8 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 
 > Privacy: this repo is public and served on GitHub Pages. Keep personal details (email, full name, employer, anything about job applications or tests) out of every file here, including this one.
 
+> **No built-in progress.** The site is for anyone revising. Never bake progress into the HTML: no hard-coded "done / in progress / skipped" chips, no "solved" or "your solution" notes, no "last updated" lines, and no default progress in scripts. Every visitor starts blank, and their progress lives only in their own browser's localStorage (see "Saved progress" below). Labels that describe content (Pattern, Syntax, Reference, For code review, Worked example) are fine.
+
 ## 1. The learner and how to teach them
 
 - Learning Python, data structures and algorithms for its own sake, at their own pace. There's no test or deadline any more, so don't add exam-specific content (platform formats, dates, submission rules).
@@ -15,14 +17,7 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 ## 2. Where they're up to
 
 - Most recent lesson: **longest increasing subsequence** (the `best[i]` idea and the O(n²) two-loop version). They understand it now. The comparison is `nums[j] < nums[i]`: they first wrote it backwards. Suggested practice: LeetCode 300, 674, 673.
-- Drill log progress card:
-
-| Topic | Status |
-|---|---|
-| Stack, queue/deque + BFS, heap, hash maps/sets, binary search | Done |
-| Binary tree, two pointers / sliding window, lists/strings/built-ins, code review practice | Partly done |
-| Recursion / backtracking | Not started |
-
+- Their own ticks live in their browser like every visitor's, not in the files.
 - Next up: **dynamic programming** (stage 6 of the learning path), then trees, recursion/backtracking, heaps and graphs.
 - Other subjects: **APIs, SQL and OOP** are recap pages for things the learner has done before (refreshers, not new material). **Software architecture** is new to them: client-server was the only pattern they knew, and they'd forgotten why and when to use it.
 
@@ -32,10 +27,11 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 |---|---|
 | `index.html` | Home page with one link card per page below. |
 | `python-prep.html` | **Study page**: a 10-stage learning path, a topic map, 11 lesson sections with quizzes, and a cheat sheet. |
-| `python-drill-log.html` | **Drill log**: pattern templates, syntax notes, code-review bug patterns, quick-reference tables, and a progress card. |
+| `python-drill-log.html` | **Drill log**: pattern templates, syntax notes, code-review bug patterns, quick-reference tables, and a per-visitor progress tracker. |
 | `architecture.html` | **Architecture page**: software architecture beyond LeetCode (client-server, layers/MVC, monolith vs microservices, queues and pub/sub, building blocks, P2P, serverless, a worked example), with diagrams and quizzes. |
 | `apis.html` | **Web APIs recap**: requests and responses, methods, status codes, JSON, REST, auth, errors, and calling and building APIs, in Python and JavaScript. |
 | `sql.html` | **SQL recap**: tables and keys, SELECT, NULL, changing data, GROUP BY, joins, subqueries, SQLite from Python and practice queries, plus short extras (window functions, normalisation, indexes, transactions, SQL vs NoSQL). |
+| `plan.html` | **Study plan**: an interactive 4-week plan (2 LeetCode problems plus one subject page a day), then a "staying ready" routine. Ticks, streak, shift, redo list, mock log, and Copy/Paste progress for moving every page's progress between devices. |
 | `oop.html` | **OOP recap**: objects, classes, how classes connect, inheritance, interfaces, polymorphism, Python specifics, composition and SOLID, with Python and Java side by side. |
 | `sync_nav.py` | Writes the shared navbar into every page (see "Site navbar" below). |
 | `check_examples.py` | Checks every `>>>` example in a page gives the output shown. Use it on the study, architecture and OOP pages. It needs a `<section id="cheatsheet">` and only checks examples above it. |
@@ -45,10 +41,10 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 
 ### Site navbar (every page)
 
-- A slim sticky bar at the very top of every page: **Home · Study · Drill log · Architecture · APIs · SQL · OOP**. The current page's link has `aria-current="page"` (accent colour and underline).
+- A slim sticky bar at the very top of every page: **Home · Study · Drill log · Architecture · APIs · SQL · OOP · Plan**. The current page's link has `aria-current="page"` (accent colour and underline).
 - **`sync_nav.py` is the only place to edit it.** Its `PAGES` list holds every page (file, label); the CSS, markup and a small script live in the same file. `python sync_nav.py` writes the block between `<!-- site-nav start ... -->` and `<!-- site-nav end -->` into every page, marking that page as current. A page in `PAGES` only gets a link once its file exists, so `apis.html`, `sql.html` and `oop.html` are already listed and appear the first time the script runs after they're created. Never hand-edit inside the markers: the next run overwrites it.
 - A page that doesn't have the markers yet gets the block where it has `<!-- site-nav goes here -->`, or else right after its `<body>` tag. It's a `div role="navigation"`, deliberately not a `<nav>`: the study page styles every bare `nav`. Its CSS uses only the shared token names (`--bg`, `--fg`, `--muted`, `--line`, `--accent`), so it picks up each page's own light/dark colours. `index.html` sets `--nav-max: 640px` in its own CSS so the links line up with its narrow column.
-- **Phones:** 7 links don't fit at 375px, so the bar scrolls sideways. On load the current page is scrolled into the middle, and the edge with more links fades out as a hint. Tap targets are 44px tall. On desktop all links fit in one row.
+- **Phones:** 8 links don't fit at 375px, so the bar scrolls sideways. On load the current page is scrolled into the middle, and the edge with more links fades out as a hint. Tap targets are 44px tall. On desktop all links fit in one row.
 - `--navh` (45px + the iPhone safe-area inset) is the bar's height. A page's own sticky parts must add it: sidebars use `top: calc(var(--navh) + 24px)`, phone chip bars use `top: calc(var(--navh) - 1px)` (a 1px overlap so no content peeks through), and `scroll-padding-top` / `scroll-margin-top` include it so jumps land below the bar.
 - The bar is full-bleed: it assumes the body has `margin: 0`, side padding of `max(16px, env(safe-area-inset-left/right))` and **no top padding** (put any top gap on the main wrapper instead, as `.wrap`/`.layout` `margin-top` does).
 
@@ -59,6 +55,7 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 3. Add a link card to `index.html` (copy an existing `<a class="card">`).
 4. Add it to the files table and give it a section in this handoff.
 5. Check it at 375px and desktop, in light and dark mode (section 4).
+6. If it saves anything, use a new localStorage key, wrap every access in `try/catch`, start blank, and add the key to `SITE_KEYS` in `plan.html` and to the "Saved progress" table.
 
 ### Study page (`python-prep.html`)
 
@@ -66,9 +63,9 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
   - 6 is the standard library (6.8 is itertools/string). 9 is the pattern templates (DP includes climbing stairs, coin change and LIS). 10 is code review with worked examples.
 - Code examples are REPL sessions inside `<pre>`: lines start with `&gt;&gt;&gt; ` or `... `, and output is wrapped in `<span class="out">`. Errors use `<span class="err">`. Template code that later examples rely on goes in `<pre class="tpl">`. Escape `<`, `>`, `&` in HTML.
 - Each section ends with a "Check yourself" quiz: `<div class="quiz">` containing `<details><summary>Q…</summary><pre>code</pre><div class="ans">answer</div></details>`. Passing 75% ticks the section off automatically.
-- **Topic map** (`#topics`): every LeetCode topic tag in three groups (Core, Next step, Advanced or rare), each with a status and one starter problem. It's static HTML: `<li class="t-done|t-part|t-new">` with a matching `<span class="tchip done|part|new">`, sorted not-tried first. **When the learner finishes a topic, update its status here** and the three counts in `.tsum` and the "Still to try in Core" sentence at the top. Like `countdown` and `cheatsheet`, it's excluded from the numbered `STUDY` sections in the script.
+- **Topic map** (`#topics`): every LeetCode topic tag in three groups (Core, Next step, Advanced or rare), each with a description and one starter problem. In the HTML every topic is `<li class="t-new" data-topic="slug">` with a `<button class="tchip new">Not tried</button>`. **Never hard-code a status.** Each visitor taps the button to cycle Not tried → Seen, needs practice → Done; a small script at the end of the file saves it under `pyprep-topics-v1` (`{slug: "part"|"done"}`) and works out the three counts in `.tsum` and the "Still to try in Core" sentence (`#tcore`, from the first `.tmap`, which must stay the Core group). To add a topic, copy an `<li>` and give it a new unique `data-topic`; don't rename existing ones (saved statuses use them). Like `countdown` and `cheatsheet`, it's excluded from the numbered `STUDY` sections in the script.
 - **Learning path:** the `var DAYS = [...]` array in the script, one object per stage: `{ title, items }`. Items are `["sec", n]` (section n's quiz), `["prob", "leetcode-slug"]` or `["task", "unique-id", "text"]`. Every problem slug must also be in the `PROBS` list above it (slug, title, `E`/`M`/`H`). `SPARE` is the extra-practice list. The first unfinished stage is marked "Up next".
-- **Progress saving:** localStorage key `pyprep-v2` (`{sections, quiz, probs, plan}`), so never rename section ids, problem slugs or task ids that already exist. `readLocal()` returns built-in default progress when nothing is stored. When opened as a claude.ai artifact it also tries `window.claude.use("db")`; elsewhere that's skipped silently.
+- **Progress saving:** localStorage key `pyprep-v2` (`{sections, quiz, probs, plan}`), so never rename section ids, problem slugs or task ids that already exist. `readLocal()` returns blank progress when nothing is stored (it used to return built-in default progress: never add that back). When opened as a claude.ai artifact it also tries `window.claude.use("db")`; elsewhere that's skipped silently.
 - `[hidden] { display: none !important; }` is at the top of the CSS on purpose. Without it the checkpoint pop-up can't be closed. Keep it.
 - A `<noscript>` reading-mode note and static section list exist for viewers that don't run JS (like the iPhone Files preview). If you rename or add sections, update that list too.
 
@@ -77,8 +74,9 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 - Layout: sidebar `<nav class="side">` + `<main>`. Groups are `<h2 class="group">`: Start here, Patterns, Python syntax, Code review, Quick reference. Each topic is `<section class="card" id="slug">`.
 - **When adding a card, also add its link to the sidebar list** in the matching group.
 - Tables use `class="c2"` (2 columns) or `class="c3"` (3 columns) for sensible column widths. Don't add `white-space: nowrap` to first columns; it squeezed the tables before.
-- Progress items: `<div class="prog-item done|part|todo|skip">` with a matching `<span class="chip ...">`.
-- Update the "Last updated" date in the header when you change it.
+- **Progress card** (`#progress`): a per-visitor tracker. Each topic is `<div class="prog-item todo" data-topic="key">` with a status chip and three buttons (Not started / In progress / Done). The HTML always says Not started; a script at the end saves choices under `drill-progress-v1` (`{key: "part"|"done"}`). To add a topic, copy an item with a new unique `data-topic`. No personal notes.
+- The `.pill` labels on cards are content categories (Pattern, Syntax, Reference, For code review, Worked example), shown in a neutral colour. Don't use them for progress.
+- There's no "Last updated" line any more; don't add one.
 
 ### Architecture page (`architecture.html`)
 
@@ -96,6 +94,36 @@ All three share the architecture page's look and layout: the same colour tokens,
 - **SQL** (`sql.html`). Sections 1–9: `tables`, `select`, `null`, `changes`, `groups`, `joins`, `subqueries`, `python`, `practice` (after an unnumbered `start`). Then an "Extras" group: `windows`, `normalise`, `indexes`, `transactions`, `nosql`. Every example uses the same small school database, shown in `#start`. Queries are `<pre class="sql">` with `<span class="kw">` keywords, and each result is a `<div class="res">` table under its query. **The results came from real SQLite runs**: if you change a query or the sample data, run it again in SQLite (the Python setup in `#python` builds the database) and paste in the real output.
 - **OOP** (`oop.html`). Sections: `what`, `objects`, `classes`, `links`, `inheritance`, `interfaces`, `polymorphism`, `python`, `composition`, `solid`, `cheatsheet`. Python comes first, with Java beside it (two columns that stack on phones). The Python examples are checked REPL sessions (`<pre>` with `>>>`, setup code in `<pre class="tpl">`): `check_examples.py oop.html` runs **66 examples**. Java blocks are `<pre class="java">` and aren't run.
 
+### Plan page (`plan.html`)
+
+- Same tokens, fonts and light/dark blocks as the architecture page; one centred column (no sidebar). Sections: `today` (Today card), `stats` (overall progress, streak, behind/ahead), `weeks`, `redo`, `mocks`, `after`, `sync` (Copy/Paste progress; the home page and drill log link to `plan.html#sync`), `settings`.
+- **The plan is data at the top of the script.** To edit it:
+  - `PROBS`: LeetCode number → `[slug, title, "E"|"M"|"H"]`. Every number used in `WEEKS` must be here; check slugs on leetcode.com.
+  - `SECS`: for each subject page, section `id` → label. The ids must exist in that page (`<section id="...">`).
+  - `WEEKS`: 4 weeks, each `{ title, page, subject, lc, days }`. `days` is 5 entries (Mon–Fri), each `[[problem, problem], [sectionId, ...]]`. A problem is a number, or `"sql50"` for "any problem from LeetCode's SQL 50".
+  - A Saturday review day is added after each week automatically (mock, redo list, that page's quizzes, its cheat sheet). Sunday is rest.
+  - Item ids are `w<week>d<day>:p<num>`, `w<week>d<day>:s:<sectionId>`, `w<week>d<day>:sql50-<n>` and `w<week>sat:mock|redo|quiz|sheet`. Saved ticks use these ids, so changing a day's content means visitors lose ticks for the changed items only.
+- **Calendar:** `anchors` (`[{i: planIndex, d: "YYYY-MM-DD"}]`). The first is the start date; each plan day after an anchor takes the next calendar day, skipping Sundays. "Behind" = unfinished plan days dated before today. **Shift plan** adds an anchor that puts the first unfinished day on today (Monday if today is Sunday). Setting a new start date resets the anchors.
+- **Streak:** consecutive days with at least one tick (plan ticks, redone problems, logged mocks, daily-tracker ticks). Sundays never break it, and it stays alive until the end of a day with no tick.
+- **After week 4** (today later than the last plan day): the Today card becomes a daily checklist (2 problems from Top Interview 150; on Tuesday and Friday a cheat-sheet review rotating OOP → SQL → APIs → Architecture; a mock on Saturday), saved in `daily`.
+- **Testing:** add `?today=YYYY-MM-DD` to the URL to pretend it's another day (ticks are then dated that day). Useful for checking the streak, Shift and Saturday mode.
+- **Copy / Paste progress:** bundles every key in `SITE_KEYS` (see below) as JSON, deflate-compressed when the browser has `CompressionStream` (`PP2.` + base64url) or plain (`PP1.` + base64url). Paste shows a confirm that lists what will be overwritten, writes only the keys in the code, and leaves the rest. **If you add a new localStorage key anywhere on the site, add it to `SITE_KEYS` in `plan.html` and to the table below.**
+
+### Saved progress (localStorage keys)
+
+Every visitor starts blank. All storage access is wrapped in `try/catch`, and every page still works (without saving) if storage is blocked; the drill log and plan show a note when it is.
+
+| Key | Page | Shape |
+|---|---|---|
+| `pyprep-v2` | Study page | `{sections, quiz, probs, plan}` (lesson ticks, quiz marks, learning-path problems and tasks) |
+| `pyprep-done` | Study page | Old format, only read once to migrate. Never written now. |
+| `pyprep-topics-v1` | Study page, topic map | `{topicSlug: "part"|"done"}` |
+| `drill-progress-v1` | Drill log, progress card | `{topicKey: "part"|"done"}` |
+| `arch-v1` | Architecture | `{done: {sectionId: true}}` |
+| `plan-v1` | Plan | `{anchors, ticks: {itemId: dateTicked}, redo: [{num, from, added, done}], mocks: [{d, solved, note}], daily: {date: {lc1, lc2, rev, mock}}}` |
+
+The APIs, SQL and OOP pages save nothing.
+
 ### Layout on different screens (all pages)
 
 - All pages: the site navbar sticks to the top; everything else sticks below it.
@@ -110,12 +138,13 @@ All three share the architecture page's look and layout: the same colour tokens,
 1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html` and `oop.html`. Each must end `failed: 0` (638, 33 and 66 examples as of this handoff). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
 2. JS syntax: extract the `<script>` contents of each page and run `node --check` on them.
 3. Navbar: `python sync_nav.py` should say every page is "already up to date". If it rewrites one, a page was hand-edited inside the markers.
-4. Look at it: from this folder run `python -m http.server 8765`, open `http://localhost:8765/`, and check desktop and phone widths (375px) in light and dark mode. Add `?v=2` etc. to the URL to dodge browser caching.
+4. Fresh-visitor check: in a private window (or after `localStorage.clear()`), every page must show no progress at all: no ticks, every topic Not tried / Not started, the plan asking for a start date.
+5. Look at it: from this folder run `python -m http.server 8765`, open `http://localhost:8765/`, and check desktop and phone widths (375px) in light and dark mode. Add `?v=2` etc. to the URL to dodge browser caching.
 
 ## 5. Publishing (git)
 
 - This folder is a git repo. Remote: `https://github.com/Yikbing/python-prep.git`, branch `main`.
 - Live site: **https://yikbing.github.io/python-prep/**. GitHub Pages deploys `main` (root folder) automatically about a minute after each push.
-- Workflow: edit → run the checks above → `git add -A` → `git commit -m "..."` → `git push`. Ask the learner before pushing if they haven't said to.
-- Each device keeps its own ticks and quiz marks (localStorage), so phone and laptop progress don't sync.
+- Workflow: edit → run the checks above → `git add <the files you changed>` → `git commit -m "..."` → `git push`. Ask the learner before pushing if they haven't said to.
+- Each device keeps its own ticks and quiz marks (localStorage), so phone and laptop progress don't sync by themselves. Copy progress / Paste progress on the Plan page moves them by hand.
 - Older claude.ai artifact copies of both pages exist but are out of date. This repo is the source of truth.
