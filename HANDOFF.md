@@ -222,4 +222,5 @@ The APIs, SQL, OOP, Git and testing pages save nothing.
 - **To finish (owner):**
   1. Review `integrate-cloud-pages` on GitHub.
   2. Merge it into `main` yourself, through a PR or with `git checkout main && git pull && git merge integrate-cloud-pages && git push`.
-  3. Delete this subsection once everything is on `main`.
+  3. Close the four draft PRs into `main` (#1 interview, #2 testing, #3 git, #4 pattern templates) once `integrate-cloud-pages` is merged. They hold the branches without the fixes and wiring above, so don't merge them on their own.
+  4. Delete this subsection once everything is on `main`.
