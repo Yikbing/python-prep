@@ -4,7 +4,8 @@
 # The navbar lives between <!-- site-nav start --> and <!-- site-nav end --> in each page.
 # Edit the bar HERE, never inside a page: running this script overwrites that block.
 # A page in PAGES gets a link only once its file exists, so a page can be listed before it's built.
-# A page without the markers yet gets the block inserted right after its <body> tag.
+# A page without the markers yet gets the block where it has <!-- site-nav goes here -->,
+# or else right after its <body> tag.
 import os, re, sys
 
 PAGES = [  # (file, label in the bar)
@@ -50,8 +51,14 @@ JS = """
     bar.classList.toggle("more-right", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4);
   }
   var cur = bar.querySelector('[aria-current="page"]');
-  if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
-  edges();
+  function centre() {
+    if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+    edges();
+  }
+  centre();
+  // Web fonts can arrive after this runs and change the link widths, so centre again once they're in.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(centre);
+  window.addEventListener("load", centre);
   bar.addEventListener("scroll", edges, { passive: true });
   window.addEventListener("resize", edges);
 })();
@@ -61,6 +68,7 @@ HOME_SVG = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
             'stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>')
 
 START, END = "<!-- site-nav start", "<!-- site-nav end -->"
+PLACEHOLDER = "<!-- site-nav goes here -->"  # a new page may mark the spot with this instead
 BLOCK_RE = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
 
 
@@ -93,6 +101,8 @@ def main():
         new = block(f, live)
         if BLOCK_RE.search(text):
             out = BLOCK_RE.sub(lambda m: new, text, count=1)
+        elif PLACEHOLDER in text:
+            out = text.replace(PLACEHOLDER, new, 1)
         else:
             m = re.search(r"<body[^>]*>\n?", text)
             if not m:

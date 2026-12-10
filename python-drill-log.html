@@ -149,6 +149,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <a href="python-prep.html">Study</a>
   <a href="python-drill-log.html" aria-current="page">Drill log</a>
   <a href="architecture.html">Architecture</a>
+  <a href="apis.html">APIs</a>
+  <a href="sql.html">SQL</a>
+  <a href="oop.html">OOP</a>
 </div></div>
 <script>
 // Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
@@ -160,8 +163,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     bar.classList.toggle("more-right", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4);
   }
   var cur = bar.querySelector('[aria-current="page"]');
-  if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
-  edges();
+  function centre() {
+    if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+    edges();
+  }
+  centre();
+  // Web fonts can arrive after this runs and change the link widths, so centre again once they're in.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(centre);
+  window.addEventListener("load", centre);
   bar.addEventListener("scroll", edges, { passive: true });
   window.addEventListener("resize", edges);
 })();

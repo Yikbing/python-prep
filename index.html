@@ -80,6 +80,9 @@ footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
   <a href="python-prep.html">Study</a>
   <a href="python-drill-log.html">Drill log</a>
   <a href="architecture.html">Architecture</a>
+  <a href="apis.html">APIs</a>
+  <a href="sql.html">SQL</a>
+  <a href="oop.html">OOP</a>
 </div></div>
 <script>
 // Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
@@ -91,8 +94,14 @@ footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
     bar.classList.toggle("more-right", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4);
   }
   var cur = bar.querySelector('[aria-current="page"]');
-  if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
-  edges();
+  function centre() {
+    if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+    edges();
+  }
+  centre();
+  // Web fonts can arrive after this runs and change the link widths, so centre again once they're in.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(centre);
+  window.addEventListener("load", centre);
   bar.addEventListener("scroll", edges, { passive: true });
   window.addEventListener("resize", edges);
 })();
@@ -113,6 +122,18 @@ footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
     <a class="card" href="architecture.html">
       <b>Software architecture</b>
       <span>Client-server, layers, microservices, queues, caching and more, with diagrams and quizzes.</span>
+    </a>
+    <a class="card" href="apis.html">
+      <b>Web APIs</b>
+      <span>Recap of requests, methods, status codes, JSON, REST and auth, in Python and JavaScript.</span>
+    </a>
+    <a class="card" href="sql.html">
+      <b>SQL and databases</b>
+      <span>Recap of tables, SELECT, GROUP BY, joins and using SQLite from Python, with practice queries.</span>
+    </a>
+    <a class="card" href="oop.html">
+      <b>Object-oriented programming</b>
+      <span>Recap of classes, inheritance, polymorphism and SOLID, in Python and Java side by side.</span>
     </a>
   </div>
   <footer>Ticks and quiz answers are saved in this browser only, so each device keeps its own progress.</footer>
