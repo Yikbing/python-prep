@@ -60,6 +60,7 @@ a { color: var(--accent); }
 .lede { color: var(--muted); font-size: 17px; }
 .oneline { font-size: 17px; color: var(--muted); margin-top: 0; }
 section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--navh, 0px) + 16px); }
+h3[id] { scroll-margin-top: calc(var(--navh, 0px) + 16px); }
 pre {
   background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono);
   font-size: 13.5px; line-height: 1.55; margin: 12px 0; tab-size: 4;
@@ -106,6 +107,7 @@ summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outli
   .toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 13.5px; }
   .toc a[aria-current] { border-color: var(--accent); }
   section { scroll-margin-top: 0; padding-top: 28px; margin-top: 28px; }
+  h3[id] { scroll-margin-top: 0; }
   header.hero { margin: 20px 0 28px; }
   h1 { font-size: 30px; }
   h2 { font-size: 23px; }
@@ -256,7 +258,7 @@ Content-Type: application/json
       <div class="quiz">
         <details><summary>Q1. In <code>/users/7?sort=name</code>, which part is the path parameter and which is the query parameter?</summary><div class="ans"><b><code>7</code></b> is the path parameter (which user). <b><code>sort=name</code></b> is a query parameter (an option).</div></details>
         <details><summary>Q2. Where would you say "the body I'm sending is JSON"?</summary><div class="ans">In a header: <code>Content-Type: application/json</code>.</div></details>
-        <details><summary>Q3. Can one request get two responses?</summary><div class="ans"><b>No.</b> One request gets one final response (it can be preceded by informational 1xx responses).</div></details>
+        <details><summary>Q3. Can one request receive two final responses?</summary><div class="ans"><b>No.</b> There is only one final response, though informational 1xx responses can come before it.</div></details>
       </div>
     </section>
 
