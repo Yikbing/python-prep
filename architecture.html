@@ -570,7 +570,13 @@ Content-Type: text/html
         <li><b>Survives failures.</b> A real queue doesn't delete a job when a worker takes it. It waits for the worker to <b>acknowledge</b> ("done!"). If the worker crashes first, the queue hands the job out again to another worker.</li>
         <li><b>Fast replies.</b> The user sees "Upload done!" straight away; the slow resizing happens in the background.</li>
       </ul>
-      <div class="trap"><b>The catch with redelivery: a job can run twice.</b> If a worker finishes the job but crashes just before it acknowledges, the queue thinks the job failed and gives it to someone else. So write jobs that are <b>safe to repeat</b> (the word is <b>idempotent</b>). "Make a thumbnail of photo 7" is fine to do twice. "Charge the customer $10" is not, unless you first check whether that order was already charged.</div>
+      <div class="trap"><b>The catch with redelivery: a job can run twice.</b> If a worker finishes the job but crashes just before it acknowledges, the queue thinks the job failed and gives it to someone else. So write jobs that are <b>safe to repeat</b> (the word is <b>idempotent</b>). "Make a thumbnail of photo 7" is fine to do twice. "Charge the customer $10" is not.</div>
+      <p>How to make a risky job safe to repeat:</p>
+      <ul>
+        <li><b>A plain "was it already done?" check isn't enough.</b> Two workers can both check, both see "not yet", and both charge. Or a worker can charge and then crash before it writes down that it did.</li>
+        <li><b>Payments: send an idempotency key.</b> Give each order its own key (say <code>order-42</code>) and send that same key with every attempt. The payment provider (Stripe supports this, for example) remembers the key and only charges once, however many times you retry.</li>
+        <li><b>Your own database: check and change in one step.</b> Let the database do both at once, for example with a unique rule on the order id or one transaction, so a second attempt simply fails instead of doing the work again.</li>
+      </ul>
 
       <h3>Pub/sub: announce once, many listen</h3>
       <p>A <b>publisher</b> announces an event on a <b>topic</b>. Every <b>subscriber</b> to that topic gets a copy. The publisher doesn't know or care who's listening.</p>
@@ -880,7 +886,7 @@ users
       <div class="stage">
         <h4>Step 1: one server and one database (client-server + layers)</h4>
         <p>Two REST endpoints: <code>POST /links</code> saves a long URL and returns a short code. <code>GET /4c92</code> looks up the code and replies with a <b>redirect</b> to the long URL.</p>
-        <p>Which redirect? A <code>301</code> means "moved forever", so browsers may remember it and go straight to the long URL next time without asking your server. That's faster and saves load, but your server never sees those clicks. Since step 4 counts clicks, use a <code>302</code> (or <code>307</code>), which means "moved for now" so the browser asks every time. You can also add <code>Cache-Control: no-store</code> to say "don't remember this".</p>
+        <p>Which redirect? A <code>301</code> means "moved forever", so browsers may remember it and go straight to the long URL next time without asking your server. That's faster and saves load, but your server never sees those clicks. Since step 4 counts clicks, use a <code>302</code> (or <code>307</code>), which means "moved for now", <b>together with</b> <code>Cache-Control: no-store</code>, which says "don't remember this". You need both: even a temporary redirect can be cached if the headers allow it.</p>
         <p>How to make a short code? Give each link a number from the database (1, 2, 3, …) and write that number using 62 characters (0–9, a–z, A–Z), like writing numbers in base 62:</p>
         <pre>&gt;&gt;&gt; import string
 &gt;&gt;&gt; ALPHABET = string.digits + string.ascii_lowercase + string.ascii_uppercase
