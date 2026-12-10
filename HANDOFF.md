@@ -161,7 +161,7 @@ The APIs, SQL, OOP, Git and testing pages save nothing.
 
 ## 4. How to check changes
 
-1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html`, `oop.html`, `interview.html`, `testing.html` and `git.html`. Each must end `failed: 0` (638, 33, 66, 10, 33 and 0 examples as of this handoff; `git.html` has none but must not crash). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
+1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html`, `oop.html`, `interview.html`, `testing.html` and `git.html`. Each must end `failed: 0` (658, 33, 66, 10, 33 and 0 examples as of this handoff; `git.html` has none but must not crash). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
 2. JS syntax: extract the `<script>` contents of each page and run `node --check` on them.
 3. Navbar: `python sync_nav.py` should say every page is "already up to date". If it rewrites one, a page was hand-edited inside the markers.
 4. Fresh-visitor check: in a private window (or after `localStorage.clear()`), every page must show no progress at all: no ticks, every topic Not tried / Not started, the plan asking for a start date.
@@ -178,7 +178,7 @@ The APIs, SQL, OOP, Git and testing pages save nothing.
 ### Branches and the cloud pages (in progress)
 
 - Only `main` is published. Work that isn't approved yet lives on other branches and is merged into `main` only after the learner says so.
-- Four cloud sessions built these on their own branches (status below):
+- Four cloud sessions built these on their own branches. All are merged into `integrate-cloud-pages` (status below):
 
 | Branch | Adds |
 |---|---|
@@ -199,19 +199,19 @@ The APIs, SQL, OOP, Git and testing pages save nothing.
 
 #### Integration status (orchestrator, 2026-12-10)
 
-- **Local only, not pushed.** Pushing to `Yikbing/python-prep` was refused with a 403 for every cloud session, this one included. The Claude GitHub App needs reconnecting or installing. The owner asked for everything to stay local until they're back, so `integrate-cloud-pages` and the `cloud/*` branches exist only inside the cloud sessions' containers. The pages were copied into the orchestrator session as git bundles: sha256 matched and `git bundle verify` passed. All branches are based on `main` `b927c29`.
+- **All four pages are merged into `integrate-cloud-pages`, and it's pushed. `main` is untouched.** At first, every push was refused with a 403, so three pages were copied between sessions as git bundles: sha256 matched and `git bundle verify` passed. After the owner reconnected GitHub, every `cloud/*` branch and `integrate-cloud-pages` was pushed. All branches are based on `main` `b927c29`.
 - **Integrated on `integrate-cloud-pages`:**
 
 | Branch (tip) | Merge commit | Fixes made after merging |
 |---|---|---|
 | `cloud/interview-page` (`dfc864d`) | `788e3ac` | `eeb791a`: the mock interview said the heap suits streams and saves memory "since it only keeps k items", but both versions build a full Counter. It now says the bucket trick needs counts bounded by n, while the heap works for any score. The quiz answer was changed to match. |
 | `cloud/testing-page` (`8eea4bb`) | `636a12a` | None needed. |
+| `cloud/pattern-templates` (`8de2357`) | `ac7ffd0` | None needed. It changes only `python-prep.html`: five section 9 templates (Backtracking, Greedy, Union Find, Dijkstra, Trie), quiz Q8–Q12 and 5 Pattern signals rows. The one line removed is the quiz pass mark, which went from 6 of 7 to 9 of 12; the script works it out as 75%, so they match. Existing sections are unchanged. |
 | `cloud/git-page` (`220b831`) | `25b616b` | `e2bc2cd`: the conflict-marker block is now `class="plain"`; before, `check_examples.py` crashed on `>>>>>>>`. `4af0085`: three fixes. The push output after `pull --rebase` now shows `933b84d..0f39e5a`, with an explanatory sentence; this was checked in a scratch repo. "lists" became "list". Reflog expiry is now 90 days (30 for unreachable commits). |
 
 - Wiring commits: `702dbd4` (interview and testing: home cards, `interview-v1` in `SITE_KEYS` and the Saved progress table, handoff sections), `3175f3e` (`sync_nav.py` navbar links) and `fb706ae` (the same for the git page). On the other pages, only navbar link lines changed.
-- **Not integrated: `cloud/pattern-templates`** (commit `8de2357`, `python-prep.html` +203/-1). It adds Backtracking, Greedy, Union Find, Dijkstra and Trie to section 9, quiz Q8–Q12 (pass mark 9 of 12) and 5 Pattern signals rows. Its session reports 658 examples, 0 failed. Its bundle was held by a permission prompt in that session, waiting for the owner's approval. When it's merged, keep the existing sections intact, re-run the checks and change this handoff's 638 to 658.
 - **Checks run on the final `integrate-cloud-pages` (all pass):**
-  - `check_examples.py`: `python-prep.html` 638/0 failed, `architecture.html` 33/0, `oop.html` 66/0, `interview.html` 10/0, `testing.html` 33/0, `git.html` 0 (runs without crashing).
+  - `check_examples.py`: `python-prep.html` 658/0 failed, `architecture.html` 33/0, `oop.html` 66/0, `interview.html` 10/0, `testing.html` 33/0, `git.html` 0 (runs without crashing).
   - `node --check` on all 24 inline scripts: OK.
   - `sync_nav.py`: every page is up to date. All 11 pages have the 11 links, with the right `aria-current`.
   - Playwright on every page at 375px and 1280px, light and dark: no sideways scroll and no console errors.
@@ -220,8 +220,6 @@ The APIs, SQL, OOP, Git and testing pages save nothing.
   - Light code-comment colour `#566a6d`, light and dark tokens, and no personal details were checked on all three pages.
 - **Unsure:** git command outputs that I couldn't reproduce exactly (hashes, timings) are illustrative. Only the `pull --rebase` push range was checked by hand.
 - **To finish (owner):**
-  1. Reconnect GitHub at claude.ai/connect-github and install the Claude GitHub App on `Yikbing/python-prep`.
-  2. Have the orchestrator session push `integrate-cloud-pages` (`git push -u origin integrate-cloud-pages`). The page sessions can then push their own `cloud/*` branches. The pattern-templates session needs its permission prompt approved.
-  3. Merge `cloud/pattern-templates` into `integrate-cloud-pages` and re-run section 4's checks.
-  4. Review `integrate-cloud-pages` on GitHub, then merge it into `main` yourself, through a PR or with `git checkout main && git merge integrate-cloud-pages && git push`.
-  5. Delete this subsection once everything is on `main`.
+  1. Review `integrate-cloud-pages` on GitHub.
+  2. Merge it into `main` yourself, through a PR or with `git checkout main && git pull && git merge integrate-cloud-pages && git push`.
+  3. Delete this subsection once everything is on `main`.
