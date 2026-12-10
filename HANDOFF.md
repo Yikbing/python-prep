@@ -224,3 +224,5 @@ The APIs, SQL, OOP, Git and testing pages save nothing.
   2. Merge it into `main` yourself, through a PR or with `git checkout main && git pull && git merge integrate-cloud-pages && git push`.
   3. Close the four draft PRs into `main` (#1 interview, #2 testing, #3 git, #4 pattern templates) once `integrate-cloud-pages` is merged. They hold the branches without the fixes and wiring above, so don't merge them on their own.
   4. Delete this subsection once everything is on `main`.
+
+- **2026-12-10 re-check (scheduled run): verified, nothing to do.** All four cloud branches are merged into `integrate-cloud-pages`; `check_examples.py` passes (python-prep 658/0, architecture 33/0, oop 66/0, interview 10/0, testing 33/0, git 0/0), `node --check` passes on every inline script, and `sync_nav.py` reports every page up to date. Owner steps are unchanged (see 'To finish' above).
