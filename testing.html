@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden] { display: none !important; }</style>
+<title>Testing and debugging</title>
+<meta name="theme-color" content="#f6f8f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1617" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky contents sidebar + one reading column, same look as the OOP page. */
+:root {
+  --bg: #f6f8f8; --surface: #ffffff; --fg: #172224; --muted: #5a6b6e; --line: #d7e0e1;
+  --accent: #0f6f74; --accent-soft: #e0f0f0; --warn: #9a5b00; --warn-soft: #fbf0dc;
+  --code-bg: #eef3f3; --comment: #566a6d;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+    --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+    --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+  --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+  --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 80px;
+}
+.wrap { max-width: 1180px; margin: 32px auto 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+.toc { position: sticky; top: calc(var(--navh, 0px) + 24px); align-self: start; font-size: 14px; }
+@media (max-width: 900px) { .toc { position: static; } }
+.toc .brand { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+@media (max-width: 900px) { .toc ol { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
+.toc a { color: var(--fg); text-decoration: none; display: flex; gap: 8px; padding: 4px 8px; border-radius: 6px; }
+.toc a:hover, .toc a:focus-visible { background: var(--accent-soft); outline: none; }
+.toc a[aria-current] { color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+.toc a .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+main { min-width: 0; }
+header.hero { margin-bottom: 40px; max-width: 70ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 26px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 18px; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
+.lede { color: var(--muted); font-size: 17px; }
+section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--navh, 0px) + 16px); }
+.oneline { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+.how { background: var(--accent-soft); border-radius: 8px; padding: 12px 16px; margin: 16px 0; max-width: 78ch; font-size: 15px; }
+.how code { background: var(--surface); }
+.how ol, .how ul { margin: 6px 0; padding-left: 22px; }
+.trap { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 78ch; }
+.trap b { color: var(--warn); }
+.trap code { background: var(--surface); }
+.trap ul { margin: 6px 0 2px; padding-left: 20px; }
+.trap li { margin: 4px 0; }
+pre {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono);
+  font-size: 13.5px; line-height: 1.55; margin: 12px 0; tab-size: 4;
+}
+code { font-family: var(--f-mono); font-size: .9em; }
+p code, li code, td code, summary code, .ans code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.out { color: var(--accent); font-weight: 500; }
+.err { color: var(--warn); font-weight: 500; }
+.cm { color: var(--comment); font-style: italic; }
+/* terminal sessions: a $ prompt, then real pytest / python output */
+pre.term { border-left: 3px solid var(--muted); }
+.pr { color: var(--muted); user-select: none; -webkit-user-select: none; }
+.cmd { font-weight: 500; }
+.file { font-family: var(--f-mono); font-size: 12px; letter-spacing: .04em; color: var(--muted); margin: 14px 0 -8px; }
+.tbl { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+/* buggy and fixed side by side; stacks on narrow screens */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 14px; margin: 12px 0; }
+.pair > div { min-width: 0; display: flex; flex-direction: column; }
+.pair pre { margin: 4px 0 8px; flex: 1; }
+.lang { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* diagrams */
+.dg { display: block; width: 100%; max-width: 520px; height: auto; margin: 18px 0; }
+.dg text { font-family: var(--f-body); font-size: 13px; fill: var(--fg); }
+.dg text.s { font-size: 11.5px; fill: var(--muted); }
+.dg text.t { font-family: var(--f-display); font-size: 14px; font-weight: 700; }
+.dg .box { fill: var(--surface); stroke: var(--muted); stroke-width: 1.3; }
+.dg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.dg .ln { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.mk { fill: var(--muted); }
+.cap { font-size: 13.5px; color: var(--muted); margin: -10px 0 16px; }
+/* bug cards */
+.bug { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; margin: 28px 0; }
+.bug h3 { margin: 0 0 4px; }
+.bug p { margin: 4px 0; }
+/* self-check quiz */
+.quiz { display: grid; gap: 10px; margin-top: 12px; max-width: 78ch; }
+.quiz-h { margin-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; min-width: 0; }
+details pre { margin: 4px 0 8px; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 500; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.ans { border-top: 1px dashed var(--line); padding: 8px 0 10px; }
+.ans b { color: var(--accent); }
+.note { color: var(--muted); font-size: 14px; }
+/* ---- phone layout ---- */
+@media (max-width: 700px) {
+  html { scroll-padding-top: calc(var(--navh, 0px) + 96px); }
+  .wrap { gap: 8px; margin-top: 0; }
+  .toc { position: sticky; top: calc(var(--navh, 0px) - 1px); z-index: 20; background: var(--bg); margin: 0 -16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .toc .brand { font-size: 16px; margin: 0; }
+  .toc ol { display: flex; grid-template-columns: none; gap: 6px; overflow-x: auto; margin: 8px -16px 0; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc li { flex: none; max-width: none; }
+  .toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 13.5px; }
+  .toc a[aria-current] { border-color: var(--accent); background: var(--accent-soft); }
+  section { scroll-margin-top: 16px; padding-top: 28px; margin-top: 28px; }
+  header.hero { margin: 20px 0 28px; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 23px; }
+  .lede, .oneline { font-size: 16px; }
+  pre { font-size: 12.5px; padding: 12px; margin-left: -4px; margin-right: -4px; }
+  .pair pre { margin-left: -4px; margin-right: -4px; }
+  table { font-size: 13.5px; }
+  th, td { padding: 7px 6px; }
+  summary { padding: 10px 0; }
+}
+</style>
+</head>
+<body>
+<!-- site-nav goes here -->
+
+<!-- arrowhead shared by the diagrams below -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Topics">
+    <div class="brand">Testing &amp; debugging</div>
+    <ol id="toc">
+      <li><a href="#why"><span class="n">1</span><span>Why test</span></a></li>
+      <li><a href="#first"><span class="n">2</span><span>First pytest tests</span></a></li>
+      <li><a href="#cases"><span class="n">3</span><span>Choosing test cases</span></a></li>
+      <li><a href="#tools"><span class="n">4</span><span>raises, parametrize, fixtures</span></a></li>
+      <li><a href="#mocks"><span class="n">5</span><span>Mocks and fakes</span></a></li>
+      <li><a href="#tdd"><span class="n">6</span><span>Test-driven development</span></a></li>
+      <li><a href="#debugging"><span class="n">7</span><span>Debugging habits</span></a></li>
+      <li><a href="#bugs"><span class="n">8</span><span>Common Python bugs</span></a></li>
+      <li><a href="#cheatsheet"><span class="n">·</span><span>Cheat sheet</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">New topic · Python + pytest</div>
+      <h1>Testing and debugging</h1>
+      <p class="lede">How to check your code works, and what to do when it doesn't. Each part has a plain explanation, short code, the usual mistakes and a few questions to check yourself. Every test run and every output on this page is real (pytest 9, Python 3.13), with long paths shortened to <code>…</code>.</p>
+    </header>
+
+    <!-- ===================================================== 1 WHY -->
+    <section id="why">
+      <h2>1. Why test</h2>
+      <p class="oneline">A test is a small piece of code that runs your code with a known input and checks the answer.</p>
+      <p>You already test by hand: you run your function, print the result and look at it. An automated test does the same thing, but it remembers the expected answer and can be re-run in a second, every time you change something. That gives you:</p>
+      <ul>
+        <li><b>Bugs found early</b>, while you still remember what you changed.</li>
+        <li><b>Safe changes.</b> You can tidy or speed up code and know straight away if you broke it.</li>
+        <li><b>Examples of how the code should behave</b>, which other people (and future you) can read.</li>
+      </ul>
+      <p>In interviews, "how would you test this?" is a common follow-up question, and naming edge cases before you code is a strong signal.</p>
+
+      <h3>Three sizes of test</h3>
+      <div class="tbl"><table>
+        <tr><th>Kind</th><th>Checks</th><th>Example (an online shop)</th></tr>
+        <tr><td><b>Unit</b><br><span class="note">milliseconds</span></td><td>One function or class on its own</td><td><code>apply_discount(50, 10)</code> returns <code>45</code></td></tr>
+        <tr><td><b>Integration</b><br><span class="note">slower</span></td><td>Several parts working together: your code plus a database, a file, another module</td><td>Saving an order really writes the right row to the database</td></tr>
+        <tr><td><b>End-to-end (E2E)</b><br><span class="note">seconds or more</span></td><td>The whole system the way a user sees it</td><td>A script opens the site in a browser, logs in and buys a pen</td></tr>
+      </table></div>
+
+      <svg class="dg" viewBox="0 0 400 250" role="img" aria-label="The testing pyramid. A small top band labelled E2E, a middle band labelled Integration and a wide bottom band labelled Unit. An arrow on the right points up from more, faster, cheaper to fewer, slower, costlier.">
+        <polygon class="box" points="150,20 193.3,90 106.7,90"/>
+        <polygon class="box" points="106.7,90 193.3,90 236.7,160 63.3,160"/>
+        <polygon class="acc" points="63.3,160 236.7,160 280,230 20,230"/>
+        <text class="t" x="150" y="75" text-anchor="middle">E2E</text>
+        <text class="t" x="150" y="126" text-anchor="middle">Integration</text>
+        <text class="s" x="150" y="144" text-anchor="middle">some</text>
+        <text class="t" x="150" y="196" text-anchor="middle">Unit</text>
+        <text class="s" x="150" y="214" text-anchor="middle">lots: small, fast, precise</text>
+        <path class="ln" d="M340,210 V44" marker-end="url(#arr)"/>
+        <text class="s" x="340" y="24" text-anchor="middle">fewer, slower,</text>
+        <text class="s" x="340" y="37" text-anchor="middle">costlier</text>
+        <text class="s" x="340" y="226" text-anchor="middle">more, faster,</text>
+        <text class="s" x="340" y="239" text-anchor="middle">cheaper</text>
+      </svg>
+      <p class="cap">The testing pyramid: many unit tests at the bottom, fewer integration tests, a handful of E2E tests on top.</p>
+      <p>Why this shape? Unit tests are fast and point straight at the broken function. E2E tests catch problems nothing else can (the parts really do fit together), but they are slow, break for unrelated reasons (a slow network, a moved button) and when one fails you still have to hunt for the cause.</p>
+
+      <p>A unit test and an integration test for the same shop code:</p>
+      <div class="file">orders.py</div>
+<pre class="plain">def apply_discount(price, percent):
+    return price - price * percent / 100
+
+
+def save_order(conn, item, price, percent):
+    conn.execute("INSERT INTO orders VALUES (?, ?)",
+                 (item, apply_discount(price, percent)))</pre>
+      <div class="file">test_orders.py</div>
+<pre class="plain">import sqlite3
+from orders import apply_discount, save_order
+
+
+def test_discount():                       <span class="cm"># unit: one function, no database</span>
+    assert apply_discount(50, 10) == 45
+
+
+def test_order_is_saved_with_discount():   <span class="cm"># integration: our code + real SQLite</span>
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE orders (item TEXT, price REAL)")
+    save_order(conn, "pen", 50, 10)
+    rows = conn.execute("SELECT item, price FROM orders").fetchall()
+    assert rows == [("pen", 45.0)]</pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -v</span>
+test_orders.py::test_discount <span class="out">PASSED</span>                                     [ 50%]
+test_orders.py::test_order_is_saved_with_discount <span class="out">PASSED</span>                 [100%]
+
+<span class="out">============================== 2 passed in 0.01s ===============================</span></pre>
+      <p class="note">(The first few header lines of <code>-v</code> output are trimmed here; section 2 shows them.)</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>Only testing through the whole app (clicking around, or only E2E tests). Slow, and a failure doesn't tell you where the bug is.</li>
+          <li>Testing <i>how</i> the code works (which helper it calls, the order of internal steps) instead of <i>what</i> it returns. Those tests break every time you tidy the code.</li>
+          <li>Thinking "all tests pass" means "no bugs". It only means no bugs <i>in the cases you thought of</i>. Section 3 is about thinking of better cases.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>A test signs up a user and then checks a row really appeared in a real database. Unit, integration or E2E?</summary><div class="ans"><b>Integration.</b> It checks your code and the database together, but without a browser or the whole running app.</div></details>
+        <details><summary>Why have many more unit tests than E2E tests?</summary><div class="ans">Unit tests are <b>fast, reliable and precise</b>: you can run hundreds in a second, and a failure names the exact function. E2E tests are slow, can fail for reasons that aren't bugs, and only tell you "something is broken somewhere".</div></details>
+        <details><summary>A script opens the site in a browser, logs in and checks the basket shows 2 items. Which kind?</summary><div class="ans"><b>End-to-end.</b> It uses the whole system the way a user would.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 2 FIRST TESTS -->
+    <section id="first">
+      <h2>2. Your first pytest tests</h2>
+      <p class="oneline"><code>pytest</code> finds functions named <code>test_…</code>, runs them, and reports which <code>assert</code>s failed.</p>
+      <p>Install it once (inside a virtual environment if you use one): <code>pip install pytest</code>. A test is just a function that uses a plain Python <code>assert</code>. If the assert is true, nothing happens; if it's false, the test fails.</p>
+      <p>You can see <code>assert</code> on its own in the REPL. Here's the function we'll test:</p>
+      <div class="file">cart.py</div>
+<pre class="tpl">def total(prices):
+    result = 0
+    for p in prices:
+        result += p
+    return result
+
+
+def apply_discount(price, percent):
+    return price - price * percent / 100</pre>
+<pre>&gt;&gt;&gt; assert total([2, 3, 5]) == 10          <span class="cm"># true: no output</span>
+&gt;&gt;&gt; assert total([2, 3]) == 10
+<span class="err">AssertionError</span></pre>
+
+      <h3>Naming rules</h3>
+      <ul>
+        <li>Test <b>files</b>: <code>test_something.py</code> (or <code>something_test.py</code>).</li>
+        <li>Test <b>functions</b>: start with <code>test_</code>. Name them after the behaviour: <code>test_total_of_empty_list_is_zero</code> tells you what broke when it fails.</li>
+        <li>You can group tests in a class called <code>TestSomething</code> (no <code>__init__</code>), but plain functions are fine.</li>
+      </ul>
+      <div class="file">test_cart.py</div>
+<pre class="plain">from cart import total, apply_discount
+
+
+def test_total_adds_prices():
+    assert total([2, 3, 5]) == 10
+
+
+def test_total_of_empty_list_is_zero():
+    assert total([]) == 0
+
+
+def test_discount_takes_off_percent():
+    assert apply_discount(50, 10) == 45</pre>
+
+      <h3>Running it</h3>
+      <p>From the folder with both files, run <code>pytest</code>. Each dot is a passing test.</p>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest</span>
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: …/shop
+collected 3 items
+
+test_cart.py ...                                                         [100%]
+
+<span class="out">============================== 3 passed in 0.01s ===============================</span></pre>
+
+      <h3>Reading a failure</h3>
+      <p>Now break <code>apply_discount</code> by mistake, so it returns the discount instead of the new price:</p>
+<pre class="plain">def apply_discount(price, percent):
+    return price * percent / 100          <span class="cm"># bug: forgot "price - "</span></pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest</span>
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: …/shop
+collected 3 items
+
+test_cart.py ..<span class="err">F</span>                                                         [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_discount_takes_off_percent ________________________
+
+    def test_discount_takes_off_percent():
+&gt;       assert apply_discount(50, 10) == 45
+<span class="err">E       assert 5.0 == 45</span>
+<span class="err">E        +  where 5.0 = apply_discount(50, 10)</span>
+
+test_cart.py:13: AssertionError
+=========================== short test summary info ============================
+FAILED test_cart.py::test_discount_takes_off_percent - assert 5.0 == 45
+<span class="err">========================= 1 failed, 2 passed in 0.02s ==========================</span></pre>
+      <div class="how"><b>How to read it, top to bottom:</b>
+        <ol>
+          <li><code>..F</code>: the first two tests passed, the third failed.</li>
+          <li>The <code>_____ test_discount_takes_off_percent _____</code> heading names the failing test.</li>
+          <li>The line marked <code>&gt;</code> is the line that failed.</li>
+          <li>The <code>E</code> lines show the values: the left side was <code>5.0</code>, you expected <code>45</code>. "where 5.0 = apply_discount(50, 10)" tells you which call produced it. pytest rewrites plain <code>assert</code>s to show this, so you don't need special methods.</li>
+          <li><code>test_cart.py:13</code> is the file and line.</li>
+          <li>The short summary at the end lists every failure in one line each.</li>
+        </ol>
+      </div>
+      <p>In the progress line, <code>F</code> means a test <b>failed</b> (an assert was false, or the test itself raised an exception). <code>E</code> means an <b>error</b> outside the test body, usually in a fixture (section 4) that it needed. Both need fixing.</p>
+
+      <h3>Useful ways to run it</h3>
+      <div class="tbl"><table>
+        <tr><th>Command</th><th>Does</th></tr>
+        <tr><td><code>pytest -q</code></td><td>Quiet: just dots and the summary</td></tr>
+        <tr><td><code>pytest -v</code></td><td>One line per test with PASSED / FAILED</td></tr>
+        <tr><td><code>pytest -x</code></td><td>Stop at the first failure</td></tr>
+        <tr><td><code>pytest -k discount</code></td><td>Only tests whose name contains "discount"</td></tr>
+        <tr><td><code>pytest test_cart.py::test_total_adds_prices</code></td><td>One test only</td></tr>
+      </table></div>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q -k discount --tb=no</span>
+<span class="err">F</span>                                                                        [100%]
+=========================== short test summary info ============================
+FAILED test_cart.py::test_discount_takes_off_percent - assert 5.0 == 45
+<span class="err">1 failed, 2 deselected in 0.00s</span></pre>
+      <p class="note"><code>--tb=no</code> hides the traceback; <code>--tb=short</code> (used later on this page) shows a shorter one.</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li><b>A file pytest never finds.</b> <code>cart_tests.py</code> (with an <i>s</i>) doesn't match either naming rule, so pytest says <code>collected 0 items</code> and <code>no tests ran</code>. The same happens to a function called <code>check_total</code>.</li>
+          <li><b>Forgetting <code>assert</code>.</b> A line like <code>total([2, 3]) == 5</code> on its own works out <code>True</code> or <code>False</code> and throws it away. The test always passes.</li>
+          <li><b>Comparing floats with <code>==</code>.</b> <code>0.1 + 0.2</code> is not exactly <code>0.3</code> (see below). Use <code>assert x == pytest.approx(0.3)</code>.</li>
+          <li><b>Printing instead of asserting.</b> A test that only prints passes whatever the output is.</li>
+          <li><b>Tests that depend on each other</b> (test B only works if test A ran first). Each test should set up what it needs.</li>
+        </ul>
+      </div>
+<pre>&gt;&gt;&gt; 0.1 + 0.2
+<span class="out">0.30000000000000004</span>
+&gt;&gt;&gt; 0.1 + 0.2 == 0.3
+<span class="out">False</span></pre>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>You wrote <code>def check_total(): assert total([1]) == 1</code> in <code>test_cart.py</code>, but pytest's count didn't go up. Why?</summary><div class="ans">The function name must start with <b><code>test_</code></b>. Rename it <code>test_total_of_one_item</code>.</div></details>
+        <details><summary>A failure shows <code>E  assert [3, 1] == [1, 3]</code>. Which side is your function's answer?</summary><div class="ans"><b>The left</b>, if you wrote the test as <code>assert my_function(...) == expected</code>. Keep that order every time so failures are easy to read. Here the function returned <code>[3, 1]</code>: it probably forgot to sort.</div></details>
+        <details><summary>What's the difference between <code>F</code> and <code>E</code> in pytest's progress line?</summary><div class="ans"><code>F</code>: the test ran and <b>failed</b> (false assert or an exception in the test). <code>E</code>: an <b>error</b> happened outside the test itself, typically in a fixture it uses.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 3 CASES -->
+    <section id="cases">
+      <h2>3. Choosing test cases</h2>
+      <p class="oneline">Good tests come from good inputs: one normal case, then the edges, then the invalid ones.</p>
+      <p>Most bugs hide at the edges: the empty list, the single item, the duplicate, the answer in the last position. Use this checklist for any function that takes a list or a number:</p>
+      <div class="tbl"><table>
+        <tr><th>Kind</th><th>Try</th><th>Catches</th></tr>
+        <tr><td><b>Normal</b></td><td>A small, ordinary input: <code>[3, 1, 4]</code></td><td>The main idea is wrong</td></tr>
+        <tr><td><b>Empty</b></td><td><code>[]</code>, <code>""</code>, <code>0</code></td><td><code>nums[0]</code> crashes, divide by zero</td></tr>
+        <tr><td><b>One item</b></td><td><code>[7]</code></td><td>Loops that assume two items</td></tr>
+        <tr><td><b>Duplicates</b></td><td><code>[5, 5, 3]</code>, all the same <code>[2, 2, 2]</code></td><td><code>&lt;</code> vs <code>&lt;=</code>, "distinct" mistakes</td></tr>
+        <tr><td><b>Negatives and zero</b></td><td><code>[-2, -7, -1]</code>, <code>[0]</code></td><td>Starting <code>best = 0</code> instead of <code>nums[0]</code></td></tr>
+        <tr><td><b>Order</b></td><td>Already sorted, reverse sorted, answer first, answer last</td><td>Off-by-one at the ends</td></tr>
+        <tr><td><b>Large</b></td><td><code>list(range(100_000))</code></td><td>Too slow (O(n²)), recursion too deep</td></tr>
+        <tr><td><b>Invalid</b></td><td><code>None</code>, wrong type, a value the rules don't allow</td><td>Decide: raise an error, or return something?</td></tr>
+      </table></div>
+
+      <h3>Example: second largest</h3>
+      <p>Task: return the second-largest <i>different</i> value. A quick first attempt:</p>
+      <div class="file">nums.py</div>
+<pre class="plain">def second_largest(nums):
+    return sorted(nums)[-2]</pre>
+      <p>It works on the "normal" input, so it's tempting to stop there. Write one test per kind instead:</p>
+      <div class="file">test_nums.py</div>
+<pre class="plain">from nums import second_largest
+
+
+def test_normal():
+    assert second_largest([3, 1, 4]) == 3
+
+
+def test_duplicates():
+    assert second_largest([5, 5, 3]) == 3
+
+
+def test_negatives():
+    assert second_largest([-2, -7, -1]) == -2
+
+
+def test_large():
+    assert second_largest(list(range(100_000))) == 99_998</pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q</span>
+.<span class="err">F</span>..                                                                     [100%]
+=================================== FAILURES ===================================
+_______________________________ test_duplicates ________________________________
+
+    def test_duplicates():
+&gt;       assert second_largest([5, 5, 3]) == 3
+<span class="err">E       assert 5 == 3</span>
+<span class="err">E        +  where 5 = second_largest([5, 5, 3])</span>
+
+test_nums.py:9: AssertionError
+=========================== short test summary info ============================
+FAILED test_nums.py::test_duplicates - assert 5 == 3
+<span class="err">1 failed, 3 passed in 0.01s</span></pre>
+<pre>&gt;&gt;&gt; sorted([5, 5, 3])
+<span class="out">[3, 5, 5]</span>
+&gt;&gt;&gt; sorted([5, 5, 3])[-2]                <span class="cm"># the second 5, not the second-largest value</span>
+<span class="out">5</span></pre>
+      <p>Only the duplicates case caught it. Empty, one item and "all the same" would also crash or give a wrong answer: section 4 fixes the function and tests those too.</p>
+
+      <h3>The same habit on LeetCode</h3>
+      <div class="how">
+        <ul>
+          <li><b>Read the constraints first.</b> "1 &lt;= nums.length" means you'll never get an empty list there; "-10⁴ &lt;= nums[i]" means negatives are coming. Constraints tell you which edges matter.</li>
+          <li><b>Write your cases before your code</b>, as a short list: normal, smallest allowed, duplicates, negatives, answer at the end. Trace the small ones by hand, like <code>[2, 5, 3, 7]</code>.</li>
+          <li><b>Add the custom test cases</b> to LeetCode's test box before you press Submit, not after.</li>
+          <li><b>Every "Wrong Answer" is a free test case.</b> Copy the failing input into your list and work out why before changing code.</li>
+          <li><b>The large case checks speed.</b> If n can be 10⁵, an O(n²) loop does about 10¹⁰ steps and will time out.</li>
+        </ul>
+      </div>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li>Only testing the example given in the problem.</li>
+          <li>Picking inputs where the answer is in the middle, so mistakes at the first or last position never show.</li>
+          <li>Never deciding what invalid input should do. Decide (raise <code>ValueError</code>? return <code>None</code>?) and write a test that pins it down.</li>
+          <li>Ten tests that are all the same kind of input. Ten normal cases catch fewer bugs than one of each kind.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>Why didn't <code>[3, 1, 4]</code> catch the <code>sorted(nums)[-2]</code> bug?</summary><div class="ans">It has <b>no duplicates</b>, so the second-last sorted item really is the second-largest value. The bug only shows when the largest value appears twice.</div></details>
+        <details><summary>List five test inputs for <code>is_palindrome(s)</code>.</summary><div class="ans">For example: <code>"racecar"</code> (normal, true), <code>"hello"</code> (normal, false), <code>""</code> (empty), <code>"a"</code> (one character), <code>"ab"</code> (two different), <code>"abba"</code> (even length). Then decide about <code>"Abba"</code> (case) and <code>"a b a"</code> (spaces), because the rules have to say.</div></details>
+        <details><summary>LeetCode says <code>1 &lt;= nums.length &lt;= 10⁵</code>. Which two of your usual edge cases does that change?</summary><div class="ans"><b>Empty</b> can't happen (skip it for the submission; real code should still decide). <b>Large</b> definitely can: your solution must handle 100,000 items fast enough, so aim for O(n) or O(n log n).</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 4 TOOLS -->
+    <section id="tools">
+      <h2>4. <code>pytest.raises</code>, parametrize and fixtures</h2>
+      <p class="oneline">Three tools that keep tests short: check an error is raised, run one test on many inputs, and share setup.</p>
+      <p>Here's a fixed <code>second_largest</code> that rejects input with fewer than two different values:</p>
+      <div class="file">nums.py</div>
+<pre class="plain">def second_largest(nums):
+    distinct = sorted(set(nums))
+    if len(distinct) &lt; 2:
+        raise ValueError("need two different values")
+    return distinct[-2]</pre>
+
+      <h3><code>pytest.raises</code>: the code should raise an error</h3>
+      <p>Put the call that should fail inside <code>with pytest.raises(SomeError):</code>. The test passes only if that error is raised. Add <code>match=</code> to check the message too.</p>
+      <h3><code>@pytest.mark.parametrize</code>: one test, many inputs</h3>
+      <p>Instead of copying a test five times, list the inputs and expected answers. pytest runs the function once per row and reports each row as its own test. <code>ids=</code> gives each row a readable name.</p>
+      <div class="file">test_nums.py</div>
+<pre class="plain">import pytest
+from nums import second_largest
+
+
+@pytest.mark.parametrize("nums, expected", [
+    ([3, 1, 4], 3),
+    ([5, 5, 3], 3),
+    ([-2, -7, -1], -2),
+    ([1, 2], 1),
+    (list(range(100_000)), 99_998),
+], ids=["normal", "duplicates", "negatives", "two items", "large"])
+def test_second_largest(nums, expected):
+    assert second_largest(nums) == expected
+
+
+@pytest.mark.parametrize("nums", [[], [4], [2, 2, 2]],
+                         ids=["empty", "one item", "all same"])
+def test_too_few_values_raises(nums):
+    with pytest.raises(ValueError, match="two different"):
+        second_largest(nums)</pre>
+
+      <h3>Fixtures: shared setup</h3>
+      <p>A <b>fixture</b> is a function marked <code>@pytest.fixture</code> that builds something a test needs. A test asks for it by using its name as a parameter. pytest calls the fixture <b>fresh for every test</b>, so one test changing the data can't affect another. pytest also has built-in fixtures, such as <code>tmp_path</code> (a new empty folder for each test).</p>
+      <div class="file">test_scores.py</div>
+<pre class="plain">import pytest
+from nums import second_largest
+
+
+@pytest.fixture
+def scores():
+    return {"ana": 72, "ben": 91, "cai": 85}
+
+
+def test_runner_up(scores):
+    assert second_largest(scores.values()) == 85
+
+
+def test_tie_for_first(scores):
+    scores["dee"] = 91          <span class="cm"># changes this test's copy only</span>
+    assert second_largest(scores.values()) == 85
+
+
+def test_each_test_gets_a_fresh_copy(scores):
+    assert len(scores) == 3
+
+
+def test_save_and_load(tmp_path):      <span class="cm"># tmp_path: built-in fixture, a fresh folder</span>
+    f = tmp_path / "scores.txt"
+    f.write_text("72\n91\n85\n")
+    nums = [int(line) for line in f.read_text().split()]
+    assert second_largest(nums) == 85</pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -v</span>
+<span class="cm">… (header trimmed)</span>
+collecting ... collected 12 items
+
+test_nums.py::test_second_largest[normal] <span class="out">PASSED</span>                         [  8%]
+test_nums.py::test_second_largest[duplicates] <span class="out">PASSED</span>                     [ 16%]
+test_nums.py::test_second_largest[negatives] <span class="out">PASSED</span>                      [ 25%]
+test_nums.py::test_second_largest[two items] <span class="out">PASSED</span>                      [ 33%]
+test_nums.py::test_second_largest[large] <span class="out">PASSED</span>                          [ 41%]
+test_nums.py::test_too_few_values_raises[empty] <span class="out">PASSED</span>                   [ 50%]
+test_nums.py::test_too_few_values_raises[one item] <span class="out">PASSED</span>                [ 58%]
+test_nums.py::test_too_few_values_raises[all same] <span class="out">PASSED</span>                [ 66%]
+test_scores.py::test_runner_up <span class="out">PASSED</span>                                    [ 75%]
+test_scores.py::test_tie_for_first <span class="out">PASSED</span>                                [ 83%]
+test_scores.py::test_each_test_gets_a_fresh_copy <span class="out">PASSED</span>                  [ 91%]
+test_scores.py::test_save_and_load <span class="out">PASSED</span>                                [100%]
+
+<span class="out">============================== 12 passed in 0.03s ==============================</span></pre>
+      <p>Two parametrized functions became 8 tests. If you run the "all same" test against the old <code>sorted(nums)[-2]</code> version, nothing is raised, and pytest says so:</p>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q</span>
+<span class="err">F</span>                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________________ test_all_same_raises _____________________________
+
+    def test_all_same_raises():
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+<span class="err">E       Failed: DID NOT RAISE ValueError</span>
+
+test_raise.py:6: Failed
+=========================== short test summary info ============================
+FAILED test_raise.py::test_all_same_raises - Failed: DID NOT RAISE ValueError
+<span class="err">1 failed in 0.01s</span></pre>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li><b>Extra lines inside <code>with pytest.raises(...)</code>.</b> Once the error is raised, the rest of the block is skipped. Put only the one call that should fail inside it, and any asserts after the block.</li>
+          <li><b>Catching too much.</b> <code>pytest.raises(Exception)</code> also passes on a typo that raises <code>NameError</code>. Name the exact error.</li>
+          <li><b>Parametrize names that don't match.</b> The string <code>"nums, expected"</code> must match the function's parameter names exactly.</li>
+          <li><b>Shared data at the top of the file that tests change.</b> A module-level list is the same object in every test. Put it in a fixture so each test gets a fresh one.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>What's wrong with this test?</summary>
+<pre class="plain">def test_empty():
+    with pytest.raises(ValueError):
+        second_largest([])
+        assert False, "should not get here"</pre>
+          <div class="ans">Nothing fails, but the second line <b>never runs</b>: the <code>ValueError</code> ends the block. It suggests the writer thought it would. Keep only the raising call inside the <code>with</code>.</div></details>
+        <details><summary>A parametrize list has 6 rows. How many tests does pytest report?</summary><div class="ans"><b>6</b>, one per row, each passing or failing on its own.</div></details>
+        <details><summary>How does a test get a fixture's value?</summary><div class="ans">By naming it as a <b>parameter</b>: <code>def test_runner_up(scores):</code>. pytest sees the name, calls the <code>scores</code> fixture and passes in what it returns.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 5 MOCKS -->
+    <section id="mocks">
+      <h2>5. Mocks and fakes, in brief</h2>
+      <p class="oneline">When your code talks to something slow or outside your control, give it a stand-in during the test.</p>
+      <p>Emails, payment services, web APIs, the current time and random numbers all make tests slow, flaky or impossible to check. A <b>test double</b> replaces them:</p>
+      <div class="tbl"><table>
+        <tr><th>Kind</th><th>What it is</th><th>Example</th></tr>
+        <tr><td><b>Fake</b></td><td>A small working version you write yourself</td><td>A mailer that stores messages in a list; a dict instead of a database</td></tr>
+        <tr><td><b>Stub</b></td><td>Returns a fixed answer</td><td>A "weather service" that always says 20°C</td></tr>
+        <tr><td><b>Mock</b></td><td>Records how it was called so you can check</td><td><code>unittest.mock.Mock</code></td></tr>
+      </table></div>
+      <p>This is easiest when the function is <b>given</b> the thing it depends on, instead of creating it inside. That's the "dependency inversion" idea from the OOP page: the code depends on "something with a <code>send</code> method", so a test can pass in anything that has one.</p>
+      <div class="file">reminders.py</div>
+<pre class="plain">def send_reminders(users, mailer):
+    for user in users:
+        if not user["paid"]:
+            mailer.send(user["email"], "Please pay your fee")</pre>
+      <div class="file">test_reminders.py</div>
+<pre class="plain">from unittest.mock import Mock
+from reminders import send_reminders
+
+USERS = [
+    {"email": "a@example.com", "paid": True},
+    {"email": "b@example.com", "paid": False},
+]
+
+
+class FakeMailer:
+    def __init__(self):
+        self.sent = []
+
+    def send(self, to, text):
+        self.sent.append((to, text))
+
+
+def test_with_a_fake():
+    mailer = FakeMailer()
+    send_reminders(USERS, mailer)
+    assert mailer.sent == [("b@example.com", "Please pay your fee")]
+
+
+def test_with_a_mock():
+    mailer = Mock()
+    send_reminders(USERS, mailer)
+    mailer.send.assert_called_once_with("b@example.com", "Please pay your fee")</pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q</span>
+..                                                                       [100%]
+<span class="out">2 passed in 0.04s</span></pre>
+      <p>Now break it so everyone gets an email (<code>if True:</code> instead of <code>if not user["paid"]:</code>). The mock's own check explains what happened:</p>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q --tb=short</span>
+<span class="cm">… (the fake's failure trimmed)</span>
+_______________________________ test_with_a_mock _______________________________
+test_reminders.py:27: in test_with_a_mock
+    mailer.send.assert_called_once_with("b@example.com", "Please pay your fee")
+…/unittest/mock.py:990: in assert_called_once_with
+    raise AssertionError(msg)
+<span class="err">E   AssertionError: Expected 'send' to be called once. Called 2 times.</span>
+<span class="err">E   Calls: [call('a@example.com', 'Please pay your fee'),</span>
+<span class="err">E    call('b@example.com', 'Please pay your fee')].</span></pre>
+      <p>One trap with <code>Mock</code>: it accepts <b>any</b> method name, even a typo. <code>spec=</code> limits it to the real class's methods:</p>
+<pre>&gt;&gt;&gt; from unittest.mock import Mock
+&gt;&gt;&gt; m = Mock()
+&gt;&gt;&gt; m.sned("hi")                         <span class="cm"># typo, but no error</span>
+<span class="out">&lt;Mock name='mock.sned()' id='...'&gt;</span>
+&gt;&gt;&gt; class Mailer:
+...     def send(self, to, text): ...
+...
+&gt;&gt;&gt; m = Mock(spec=Mailer)
+&gt;&gt;&gt; m.sned("hi")
+<span class="err">AttributeError: Mock object has no attribute 'sned'</span></pre>
+      <p class="note">(The real <code>id</code> is a long number; it's shortened to <code>...</code> here.) If you can't pass the dependency in, pytest's built-in <code>monkeypatch</code> fixture can temporarily replace a function or attribute for one test.</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li><b>Mocking everything.</b> If every part is a mock, the tests pass even when the real parts don't fit together. Keep some integration tests with the real thing.</li>
+          <li><b>Mocking the code you're testing.</b> Then you're only testing the mock.</li>
+          <li><b>Typos on a plain <code>Mock</code></b> that silently pass. Use <code>Mock(spec=RealClass)</code>, or a small fake class.</li>
+          <li><b>Checking every internal call.</b> Assert on the result that matters (who got an email), not on every step taken to get there.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>What's the difference between a fake and a mock?</summary><div class="ans">A <b>fake</b> is a simple working stand-in (a list instead of an email server); you check its state afterwards. A <b>mock</b> records how it was called and you check those calls (<code>assert_called_once_with</code>).</div></details>
+        <details><summary><code>roll()</code> calls <code>random.randint(1, 6)</code> inside. How could you make it testable?</summary><div class="ans">Pass the random source in, e.g. <code>roll(rng)</code> and call <code>rng.randint(1, 6)</code>; the test passes <code>random.Random(42)</code> (fixed seed) or a stub that always returns 6. Or replace <code>random.randint</code> for one test with <code>monkeypatch</code>.</div></details>
+        <details><summary>All tests pass, but the real app can't send email. How can that happen?</summary><div class="ans">Every test used a <b>mock or fake mailer</b>, so nothing ever checked the real one. Add at least one integration test (or a manual check) with the real mail code.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 6 TDD -->
+    <section id="tdd">
+      <h2>6. Test-driven development, in brief</h2>
+      <p class="oneline">Write a failing test first, then just enough code to pass it, then tidy up. Repeat.</p>
+      <div class="how"><b>Red → green → refactor</b>
+        <ol>
+          <li><b>Red:</b> write one small test for the next bit of behaviour. Run it and watch it fail.</li>
+          <li><b>Green:</b> write the simplest code that makes it pass.</li>
+          <li><b>Refactor:</b> tidy the code (names, repetition) while the tests stay green.</li>
+        </ol>
+      </div>
+      <p>Example: <code>slugify("Hello World")</code> should give <code>"hello-world"</code> (the kind of text used in web addresses). Start with an empty function and one test:</p>
+      <div class="pair">
+        <div><span class="lang">slug.py</span>
+<pre class="plain">def slugify(title):
+    pass</pre></div>
+        <div><span class="lang">test_slug.py</span>
+<pre class="plain">from slug import slugify
+
+
+def test_lowercase_and_dashes():
+    assert slugify("Hello World") == "hello-world"</pre></div>
+      </div>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q --tb=short</span>                     <span class="cm"># red</span>
+<span class="err">F</span>                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_lowercase_and_dashes ___________________________
+test_slug.py:5: in test_lowercase_and_dashes
+    assert slugify("Hello World") == "hello-world"
+<span class="err">E   AssertionError: assert None == 'hello-world'</span>
+<span class="err">E    +  where None = slugify('Hello World')</span></pre>
+      <p>Green, with the simplest thing that works:</p>
+<pre class="plain">def slugify(title):
+    return title.lower().replace(" ", "-")</pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q</span>
+.                                                                        [100%]
+<span class="out">1 passed in 0.00s</span></pre>
+      <p>Next behaviour: extra spaces. Add a test first:</p>
+<pre class="plain">def test_extra_spaces():
+    assert slugify("  Hello   World ") == "hello-world"</pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q --tb=short</span>                     <span class="cm"># red again</span>
+.<span class="err">F</span>                                                                       [100%]
+=================================== FAILURES ===================================
+______________________________ test_extra_spaces _______________________________
+test_slug.py:9: in test_extra_spaces
+    assert slugify("  Hello   World ") == "hello-world"
+<span class="err">E   AssertionError: assert '--hello---world-' == 'hello-world'</span>
+<span class="err">E     </span>
+<span class="err">E     - hello-world</span>
+<span class="err">E     + --hello---world-</span>
+<span class="err">E     ? ++      ++     +</span></pre>
+      <p>For strings, pytest shows a diff: <code>-</code> is what you expected, <code>+</code> is what you got, and <code>?</code> marks the extra characters. <code>split()</code> with no argument splits on any run of spaces and drops the ends:</p>
+<pre class="plain">def slugify(title):
+    return "-".join(title.lower().split())</pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q</span>
+..                                                                       [100%]
+<span class="out">2 passed in 0.00s</span></pre>
+      <p>Both tests still pass, so the first behaviour wasn't broken by the change. In a live coding interview you can do a light version of this: say your test cases out loud first, then code, then run through them.</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li><b>Skipping "watch it fail".</b> A test you've never seen fail might not be able to fail (wrong name, missing <code>assert</code>, testing the wrong function).</li>
+          <li>Writing ten tests before any code. One test at a time keeps each step small.</li>
+          <li>Writing much more code than the current test needs. The extra parts have no tests.</li>
+          <li>Skipping the refactor step, so the code works but gets messier with each cycle.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>What are the three steps of TDD, in order?</summary><div class="ans"><b>Red</b> (a failing test), <b>green</b> (simplest code to pass), <b>refactor</b> (tidy while green).</div></details>
+        <details><summary>Why run the new test before writing the code?</summary><div class="ans">To see it <b>fail for the right reason</b>. That proves the test runs and can catch the missing behaviour. A test that passes before the code exists is testing nothing.</div></details>
+        <details><summary>What would a good third test for <code>slugify</code> be?</summary><div class="ans">The next behaviour you want, e.g. punctuation: <code>slugify("Hi, there!") == "hi-there"</code>. The current version gives <code>"hi,-there!"</code>, so it would start red.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 7 DEBUGGING -->
+    <section id="debugging">
+      <h2>7. Debugging habits</h2>
+      <p class="oneline">Read the error, make it happen on purpose, make the input tiny, then look inside.</p>
+      <div class="how"><b>The routine</b>
+        <ol>
+          <li><b>Read the traceback</b> properly, all of it.</li>
+          <li><b>Reproduce</b> it: find an input that fails every time. Better still, write it as a failing test.</li>
+          <li><b>Shrink the input</b> until it's as small as possible and still fails.</li>
+          <li><b>Look inside</b> with <code>print</code> or <code>breakpoint()</code>. Check what you <i>think</i> is true.</li>
+          <li><b>Fix the cause</b>, see the test pass, and keep the test so the bug can't come back.</li>
+        </ol>
+      </div>
+
+      <h3>1. Read the traceback</h3>
+      <div class="file">report.py</div>
+<pre class="plain">def average(scores):
+    return sum(scores) / len(scores)
+
+
+def report(classes):
+    for name, scores in classes.items():
+        print(name, average(scores))
+
+
+report({"A": [70, 80], "B": [65, 90, 85], "C": []})</pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">python report.py</span>
+A 75.0
+B 80.0
+Traceback (most recent call last):
+  File "…/report.py", line 10, in &lt;module&gt;
+    report({"A": [70, 80], "B": [65, 90, 85], "C": []})
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "…/report.py", line 7, in report
+    print(name, average(scores))
+                ~~~~~~~^^^^^^^^
+  File "…/report.py", line 2, in average
+    return sum(scores) / len(scores)
+           ~~~~~~~~~~~~^~~~~~~~~~~~~
+<span class="err">ZeroDivisionError: division by zero</span></pre>
+      <ul>
+        <li><b>Start at the bottom:</b> the last line is the error type and message. Division by zero.</li>
+        <li><b>The frame just above it</b> is where it happened: line 2, inside <code>average</code>. The <code>^^^</code> marks the exact part.</li>
+        <li><b>Reading upwards</b> shows who called whom: the module called <code>report</code>, which called <code>average</code>. The bug is often in a caller passing bad data, not in the line that crashed.</li>
+        <li>The output before the traceback helps too: A and B printed, so it failed on the <b>third</b> class.</li>
+      </ul>
+
+      <h3>2–3. Reproduce and shrink</h3>
+      <p>Remove things until it still fails: drop A, drop B, and you're left with <code>{"C": []}</code>, then just <code>average([])</code>. Now the bug fits in one line:</p>
+<pre>&gt;&gt;&gt; def average(scores):
+...     return sum(scores) / len(scores)
+...
+&gt;&gt;&gt; average([])
+<span class="err">ZeroDivisionError: division by zero</span></pre>
+      <p>Turn that into a test before fixing anything. Then decide what <i>should</i> happen for an empty class (return <code>0</code>? <code>None</code>? skip it in the report?), and make the test say so. That decision is part of the fix.</p>
+
+      <h3>4. Look inside: <code>print</code> or <code>breakpoint()</code></h3>
+      <p>This <code>find_max</code> returns the wrong answer, with no error at all:</p>
+<pre class="plain">def find_max(nums):
+    best = nums[0]
+    for i in range(1, len(nums) - 1):
+        print(f"{i=} {nums[i]=} {best=}")      <span class="cm"># f"{x=}" prints the name and the value</span>
+        if nums[i] > best:
+            best = nums[i]
+    return best
+
+
+print(find_max([1, 2, 9]))</pre>
+<pre class="term"><span class="pr">$ </span><span class="cmd">python find_print.py</span>
+i=1 nums[i]=2 best=1
+2</pre>
+      <p>Only one line printed: the loop never reached <code>i=2</code>, where the 9 is. Prints are quick and fine for small problems. For bigger ones, <code>breakpoint()</code> pauses the program and opens <b>pdb</b>, Python's debugger, where you can inspect anything. Replace the print with <code>breakpoint()</code> and run it again (commands typed at <code>(Pdb)</code> are shown after each prompt):</p>
+<pre class="term"><span class="pr">$ </span><span class="cmd">python find.py</span>
+&gt; …/find.py(4)find_max()
+-&gt; breakpoint()
+(Pdb) <span class="cmd">p i, nums[i], best</span>
+(1, 2, 1)
+(Pdb) <span class="cmd">p list(range(1, len(nums) - 1))</span>
+[1]
+(Pdb) <span class="cmd">c</span>
+2</pre>
+      <p>The range is only <code>[1]</code>: the <code>- 1</code> cuts off the last index. Section 8 has the fix and the test.</p>
+      <div class="tbl"><table>
+        <tr><th>pdb command</th><th>Does</th></tr>
+        <tr><td><code>p expr</code></td><td>Print a value (<code>pp</code> pretty-prints)</td></tr>
+        <tr><td><code>n</code></td><td>Next line (steps over function calls)</td></tr>
+        <tr><td><code>s</code></td><td>Step into the function call on this line</td></tr>
+        <tr><td><code>c</code></td><td>Continue until the next breakpoint or the end</td></tr>
+        <tr><td><code>l</code> / <code>ll</code></td><td>List code around here / the whole function</td></tr>
+        <tr><td><code>w</code></td><td>Where am I? (the call stack)</td></tr>
+        <tr><td><code>q</code></td><td>Quit</td></tr>
+      </table></div>
+      <p class="note">Most editors (VS Code, PyCharm) have a visual debugger that does the same: click in the margin to set a breakpoint, then step and hover over variables.</p>
+
+      <h3>Rubber-duck debugging</h3>
+      <p>Explain the code, line by line, out loud, to anyone or anything (traditionally a rubber duck). Saying "and then this loop goes up to the last item…" is often the moment you notice it doesn't. It works well in interviews too: talking through your code is exactly what the interviewer wants to hear.</p>
+
+      <div class="trap"><b>Common mistakes</b>
+        <ul>
+          <li><b>Changing things at random</b> until it works. Change one thing at a time, for a reason.</li>
+          <li>Reading only the error message and not the file and line above it.</li>
+          <li><b>Hiding the error</b> with <code>try: … except: pass</code>. The crash goes away; the bug stays.</li>
+          <li>Leaving <code>print</code>s and <code>breakpoint()</code> calls in finished code.</li>
+          <li>Fixing the bug but not adding a test, so it can quietly come back.</li>
+        </ul>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>A traceback has three <code>File …</code> frames. Which one shows the line that actually raised the error?</summary><div class="ans">The <b>bottom</b> one, just above the error message. The frames above it are the callers that led there.</div></details>
+        <details><summary>A function fails on a 2,000-line input file. What do you do before reading the code?</summary><div class="ans"><b>Shrink the input</b>: cut the file in half and keep the half that still fails, again and again, until a few lines (ideally one) reproduce it. Then write that as a test.</div></details>
+        <details><summary>You're stopped at a <code>breakpoint()</code>. Which pdb command runs on to the next breakpoint?</summary><div class="ans"><b><code>c</code></b> (continue). <code>n</code> would go one line at a time.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 8 BUGS -->
+    <section id="bugs">
+      <h2>8. Common Python bugs and the test that catches each</h2>
+      <p class="oneline">Four bugs that pass a quick try and fail a good test.</p>
+      <p>All four buggy functions below were put in one file with one test each, and run together:</p>
+<pre class="term"><span class="pr">$ </span><span class="cmd">pytest -q --tb=short</span>
+<span class="err">FFFF</span>                                                                     [100%]
+<span class="cm">… (each failure is shown with its bug below)</span>
+=========================== short test summary info ============================
+FAILED test_buggy.py::test_max_at_the_end - assert 2 == 9
+FAILED test_buggy.py::test_default_list_starts_empty_each_call - AssertionErr...
+FAILED test_buggy.py::test_grid_cells_are_independent - assert [[1, 0], [1, 0...
+FAILED test_buggy.py::test_middle_of_odd_list - TypeError: list indices must ...
+<span class="err">4 failed in 0.02s</span></pre>
+      <p>After the four fixes, the same run gives <code>....</code> and <span class="out"><code>4 passed in 0.00s</code></span>.</p>
+
+      <div class="bug">
+        <h3>1. Off-by-one</h3>
+        <p>A loop that stops one step early (or late). It hides when the answer isn't at the end.</p>
+        <div class="pair">
+          <div><span class="lang">Buggy</span>
+<pre class="plain">def find_max(nums):
+    best = nums[0]
+    for i in range(1, len(nums) - 1):
+        if nums[i] &gt; best:
+            best = nums[i]
+    return best</pre></div>
+          <div><span class="lang">Fixed</span>
+<pre class="plain">def find_max(nums):
+    best = nums[0]
+    for i in range(1, len(nums)):
+        if nums[i] &gt; best:
+            best = nums[i]
+    return best</pre></div>
+        </div>
+        <p><b>The test:</b> put the answer in the <b>last</b> position.</p>
+<pre class="plain">def test_max_at_the_end():
+    assert find_max([1, 2, 9]) == 9</pre>
+<pre class="term">test_buggy.py:5: in test_max_at_the_end
+    assert find_max([1, 2, 9]) == 9
+<span class="err">E   assert 2 == 9</span>
+<span class="err">E    +  where 2 = find_max([1, 2, 9])</span></pre>
+<pre>&gt;&gt;&gt; list(range(1, 3 - 1))                <span class="cm"># indices visited for a 3-item list</span>
+<span class="out">[1]</span>
+&gt;&gt;&gt; list(range(1, 3))
+<span class="out">[1, 2]</span></pre>
+      </div>
+
+      <div class="bug">
+        <h3>2. Mutable default argument</h3>
+        <p>A default value is created <b>once</b>, when the function is defined, not on every call. A default list keeps everything from earlier calls.</p>
+        <div class="pair">
+          <div><span class="lang">Buggy</span>
+<pre class="plain">def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags</pre></div>
+          <div><span class="lang">Fixed</span>
+<pre class="plain">def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []
+    tags.append(tag)
+    return tags</pre></div>
+        </div>
+        <p><b>The test:</b> call it <b>twice</b> in the same test. One call alone looks fine.</p>
+<pre class="plain">def test_default_list_starts_empty_each_call():
+    add_tag("a")
+    assert add_tag("b") == ["b"]</pre>
+<pre class="term">test_buggy.py:10: in test_default_list_starts_empty_each_call
+    assert add_tag("b") == ["b"]
+<span class="err">E   AssertionError: assert ['a', 'b'] == ['b']</span>
+<span class="err">E     </span>
+<span class="err">E     At index 0 diff: 'a' != 'b'</span>
+<span class="err">E     Left contains one more item: 'b'</span></pre>
+<pre>&gt;&gt;&gt; def add_tag(tag, tags=[]):
+...     tags.append(tag)
+...     return tags
+...
+&gt;&gt;&gt; add_tag("a")
+<span class="out">['a']</span>
+&gt;&gt;&gt; add_tag("b")                         <span class="cm"># same list as last time</span>
+<span class="out">['a', 'b']</span></pre>
+      </div>
+
+      <div class="bug">
+        <h3>3. Shared list references</h3>
+        <p><code>[[0] * cols] * rows</code> makes <b>one</b> row and repeats a reference to it. Change one row, and they all change. The same thing happens with <code>b = a</code>: it's a second name for the same list, not a copy.</p>
+        <div class="pair">
+          <div><span class="lang">Buggy</span>
+<pre class="plain">def make_grid(rows, cols):
+    return [[0] * cols] * rows</pre></div>
+          <div><span class="lang">Fixed</span>
+<pre class="plain">def make_grid(rows, cols):
+    return [[0] * cols for _ in range(rows)]</pre></div>
+        </div>
+        <p><b>The test:</b> change <b>one</b> cell, then check the <b>whole</b> grid.</p>
+<pre class="plain">def test_grid_cells_are_independent():
+    grid = make_grid(2, 2)
+    grid[0][0] = 1
+    assert grid == [[1, 0], [0, 0]]</pre>
+<pre class="term">test_buggy.py:16: in test_grid_cells_are_independent
+    assert grid == [[1, 0], [0, 0]]
+<span class="err">E   assert [[1, 0], [1, 0]] == [[1, 0], [0, 0]]</span>
+<span class="err">E     </span>
+<span class="err">E     At index 1 diff: [1, 0] != [0, 0]</span></pre>
+<pre>&gt;&gt;&gt; grid = [[0] * 2] * 2
+&gt;&gt;&gt; grid[0][0] = 1
+&gt;&gt;&gt; grid
+<span class="out">[[1, 0], [1, 0]]</span>
+&gt;&gt;&gt; a = [1, 2]
+&gt;&gt;&gt; b = a                                <span class="cm"># not a copy</span>
+&gt;&gt;&gt; b.append(3)
+&gt;&gt;&gt; a
+<span class="out">[1, 2, 3]</span>
+&gt;&gt;&gt; c = a.copy()                         <span class="cm"># a real (shallow) copy</span>
+&gt;&gt;&gt; c.append(4)
+&gt;&gt;&gt; a
+<span class="out">[1, 2, 3]</span></pre>
+      </div>
+
+      <div class="bug">
+        <h3>4. <code>/</code> vs <code>//</code></h3>
+        <p>In Python 3, <code>/</code> always gives a float, even for whole numbers. List indexes must be ints. This bites in binary search (<code>mid = (lo + hi) / 2</code>) and "middle element" code.</p>
+        <div class="pair">
+          <div><span class="lang">Buggy</span>
+<pre class="plain">def middle(nums):
+    return nums[len(nums) / 2]</pre></div>
+          <div><span class="lang">Fixed</span>
+<pre class="plain">def middle(nums):
+    return nums[len(nums) // 2]</pre></div>
+        </div>
+        <p><b>The test:</b> any call at all. This one crashes, so even a single normal case catches it.</p>
+<pre class="plain">def test_middle_of_odd_list():
+    assert middle([1, 2, 3]) == 2</pre>
+<pre class="term">test_buggy.py:20: in test_middle_of_odd_list
+    assert middle([1, 2, 3]) == 2
+           ^^^^^^^^^^^^^^^^^
+buggy.py:19: in middle
+    return nums[len(nums) / 2]
+           ^^^^^^^^^^^^^^^^^^^
+<span class="err">E   TypeError: list indices must be integers or slices, not float</span></pre>
+<pre>&gt;&gt;&gt; 6 / 2
+<span class="out">3.0</span>
+&gt;&gt;&gt; 7 / 2
+<span class="out">3.5</span>
+&gt;&gt;&gt; 7 // 2
+<span class="out">3</span>
+&gt;&gt;&gt; -7 // 2                              <span class="cm"># rounds down, not towards zero</span>
+<span class="out">-4</span></pre>
+        <p>When <code>/</code> is used for a count (pages needed, people per team) there's no crash, just a wrong <code>3.5</code>. A test with an <b>odd</b> number catches it.</p>
+      </div>
+
+      <h3 class="quiz-h">Check yourself</h3>
+      <div class="quiz">
+        <details><summary>What does this print?</summary>
+<pre class="plain">def log(msg, lines=[]):
+    lines.append(msg)
+    return len(lines)
+
+log("a")
+print(log("b"))</pre>
+          <div class="ans"><b>2</b>. The default list is shared between calls, so it already holds <code>"a"</code>. Fix: <code>lines=None</code>, then <code>if lines is None: lines = []</code>.</div></details>
+        <details><summary>Why does <code>find_max([9, 2, 1])</code> give the right answer even with the off-by-one bug?</summary><div class="ans">The maximum is <b>first</b>, so <code>best = nums[0]</code> already holds it. That's why the test must put the answer at the <b>end</b>.</div></details>
+        <details><summary><code>seen = [[False] * 3] * 3</code> in a grid BFS. What goes wrong?</summary><div class="ans">All three rows are the <b>same list</b>, so marking one cell visited marks that column in every row, and the search skips cells it never visited. Use <code>[[False] * 3 for _ in range(3)]</code>.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== CHEAT SHEET -->
+    <section id="cheatsheet">
+      <h2>Cheat sheet</h2>
+      <h3>Writing tests</h3>
+      <div class="tbl"><table>
+        <tr><th>You want</th><th>Write</th></tr>
+        <tr><td>A test</td><td><code>def test_name():</code> in <code>test_x.py</code></td></tr>
+        <tr><td>Check a value</td><td><code>assert f(x) == expected</code></td></tr>
+        <tr><td>Check a float</td><td><code>assert f(x) == pytest.approx(0.3)</code></td></tr>
+        <tr><td>Check an error</td><td><code>with pytest.raises(ValueError, match="msg"):</code></td></tr>
+        <tr><td>Many inputs</td><td><code>@pytest.mark.parametrize("x, want", [(1, 2), …])</code></td></tr>
+        <tr><td>Shared setup</td><td><code>@pytest.fixture</code> function; use its name as a parameter</td></tr>
+        <tr><td>A temp folder</td><td>Built-in fixture <code>tmp_path</code></td></tr>
+        <tr><td>Replace a dependency</td><td>Pass a fake in, or <code>Mock(spec=RealClass)</code></td></tr>
+        <tr><td>Check a mock call</td><td><code>m.send.assert_called_once_with(...)</code></td></tr>
+      </table></div>
+
+      <h3>Running tests</h3>
+      <div class="tbl"><table>
+        <tr><th>Command</th><th>Does</th></tr>
+        <tr><td><code>pytest</code></td><td>Run every test in this folder and below</td></tr>
+        <tr><td><code>pytest -q</code> / <code>-v</code></td><td>Less / more output</td></tr>
+        <tr><td><code>pytest -x</code></td><td>Stop at the first failure</td></tr>
+        <tr><td><code>pytest -k word</code></td><td>Only tests with "word" in the name</td></tr>
+        <tr><td><code>pytest file.py::test_name</code></td><td>One test</td></tr>
+        <tr><td><code>--tb=short</code> / <code>--tb=no</code></td><td>Shorter / no tracebacks</td></tr>
+      </table></div>
+
+      <h3>Test-case checklist</h3>
+      <p>Normal · empty · one item · two items · duplicates · all the same · negatives and zero · sorted and reverse sorted · answer first and last · large (speed) · invalid input.</p>
+
+      <h3>Debugging routine</h3>
+      <div class="tbl"><table>
+        <tr><th>Step</th><th>Do</th></tr>
+        <tr><td>Read</td><td>Traceback bottom-up: error line, then the frame above it</td></tr>
+        <tr><td>Reproduce</td><td>An input that fails every time; write it as a test</td></tr>
+        <tr><td>Shrink</td><td>Smallest input that still fails</td></tr>
+        <tr><td>Look</td><td><code>print(f"{x=}")</code> or <code>breakpoint()</code></td></tr>
+        <tr><td>Explain</td><td>Rubber duck: say each line out loud</td></tr>
+        <tr><td>Fix</td><td>The cause, not the symptom; keep the test</td></tr>
+      </table></div>
+
+      <h3>pdb</h3>
+      <p><code>p x</code> print · <code>n</code> next line · <code>s</code> step in · <code>c</code> continue · <code>ll</code> show function · <code>w</code> call stack · <code>q</code> quit</p>
+
+      <h3>Bugs and the test that catches them</h3>
+      <div class="tbl"><table>
+        <tr><th>Bug</th><th>Test with</th></tr>
+        <tr><td>Off-by-one</td><td>Answer in the last (and first) position</td></tr>
+        <tr><td>Mutable default <code>x=[]</code></td><td>Call the function twice</td></tr>
+        <tr><td><code>[[0]*n]*m</code>, <code>b = a</code></td><td>Change one cell or copy, check the rest</td></tr>
+        <tr><td><code>/</code> instead of <code>//</code></td><td>An odd number</td></tr>
+        <tr><td><code>sorted(x)[-2]</code>-style "distinct" mistakes</td><td>Duplicates, all the same</td></tr>
+        <tr><td><code>best = 0</code> start</td><td>All negatives</td></tr>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Highlight the section being read in the contents list; on phones, keep its chip in view.
+(function () {
+  var list = document.getElementById("toc");
+  var links = [].slice.call(list.querySelectorAll("a"));
+  var secs = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  var current = -1, waiting = false;
+  function update() {
+    waiting = false;
+    var line = window.innerHeight * 0.3, found = 0;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].getBoundingClientRect().top <= line) found = i;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) found = secs.length - 1;
+    if (found === current) return;
+    current = found;
+    links.forEach(function (a, i) {
+      if (i === found) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    if (list.scrollWidth > list.clientWidth) {
+      var a = links[found];
+      list.scrollLeft += a.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - a.offsetWidth) / 2;
+    }
+  }
+  window.addEventListener("scroll", function () {
+    if (!waiting) { waiting = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+</body>
+</html>
