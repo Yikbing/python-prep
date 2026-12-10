@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden] { display: none !important; }</style>
+<title>Web APIs recap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root {
+  --bg: #f6f8f8;
+  --surface: #ffffff;
+  --fg: #172224;
+  --muted: #5a6b6e;
+  --line: #d7e0e1;
+  --accent: #0f6f74;
+  --accent-soft: #e0f0f0;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dc;
+  --code-bg: #eef3f3;
+  --comment: #6f8285;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+    --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+    --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1617; --surface: #162022; --fg: #e3ecec; --muted: #94a7a9; --line: #2a3a3c;
+  --accent: #5cc4c9; --accent-soft: #1a3436; --warn: #f0b860; --warn-soft: #33281a;
+  --code-bg: #1b2729; --comment: #7f9799; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 80px;
+}
+.wrap { max-width: 1180px; margin: 32px auto 0; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+.toc { position: sticky; top: calc(var(--navh, 0px) + 24px); align-self: start; font-size: 14px; }
+.toc .brand { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.toc a { color: var(--fg); text-decoration: none; display: flex; gap: 8px; padding: 4px 8px; border-radius: 6px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--accent-soft); }
+.toc a .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.4em; }
+.toc a[aria-current] { background: var(--accent-soft); border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+@media (max-width: 900px) { .toc { position: static; } .toc ol { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+main { min-width: 0; }
+header.hero { margin-bottom: 40px; max-width: 70ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 8px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-size: 26px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h3 { font-family: var(--f-display); font-size: 18px; margin: 28px 0 8px; }
+p, li { max-width: 72ch; }
+a { color: var(--accent); }
+.lede { color: var(--muted); font-size: 17px; }
+.oneline { font-size: 17px; color: var(--muted); margin-top: 0; }
+section { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--navh, 0px) + 16px); }
+pre {
+  background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono);
+  font-size: 13.5px; line-height: 1.55; margin: 12px 0; tab-size: 4;
+}
+code { font-family: var(--f-mono); font-size: .9em; }
+p code, li code, td code, .ans code, summary code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.cm { color: var(--comment); font-style: italic; }
+.out { color: var(--accent); font-weight: 500; }
+.lang { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 -6px; }
+.tbl { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+.trap { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 78ch; }
+.trap b.h { color: var(--warn); }
+.trap ul { margin: 6px 0 0; padding-left: 20px; }
+.how { background: var(--accent-soft); border-radius: 8px; padding: 12px 16px; margin: 16px 0; max-width: 78ch; font-size: 15px; }
+.how code { background: var(--surface); }
+.quiz { display: grid; gap: 10px; margin-top: 12px; max-width: 78ch; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 500; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.ans { border-top: 1px dashed var(--line); padding: 8px 0 10px; }
+.ans b { color: var(--accent); }
+/* diagrams */
+.dg { display: block; width: 100%; max-width: 520px; height: auto; margin: 16px 0; font-family: var(--f-body); font-size: 13px; }
+.dg text { fill: var(--fg); }
+.dg .s { fill: var(--muted); font-size: 12px; }
+.dg .t { font-weight: 600; font-size: 14px; }
+.dg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.dg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.dg .ln { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+.dg .ah { fill: var(--accent); }
+/* ---- phone layout ---- */
+@media (max-width: 700px) {
+  html { scroll-padding-top: calc(var(--navh, 0px) + 96px); }
+  body { padding-block: 0 64px; }
+  .wrap { gap: 8px; margin-top: 0; }
+  .toc { position: sticky; top: calc(var(--navh, 1px) - 1px); z-index: 20; background: var(--bg); margin: 0 -16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .toc .brand { font-size: 16px; margin: 0; }
+  .toc ol { display: flex; gap: 6px; overflow-x: auto; margin: 8px -16px 0; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc li { flex: none; max-width: none; }
+  .toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); white-space: nowrap; font-size: 13.5px; }
+  .toc a[aria-current] { border-color: var(--accent); }
+  section { scroll-margin-top: 0; padding-top: 28px; margin-top: 28px; }
+  header.hero { margin: 20px 0 28px; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 23px; }
+  .lede, .oneline { font-size: 16px; }
+  pre { font-size: 12.5px; padding: 12px; margin-left: -4px; margin-right: -4px; }
+  table { font-size: 13.5px; }
+  th, td { padding: 7px 6px; }
+  .how, .trap { font-size: 15px; }
+  summary { padding: 10px 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Topics">
+    <div class="brand">Web APIs</div>
+    <ol id="toc">
+      <li><a href="#basics"><span class="n">1</span><span class="t">What an API is</span></a></li>
+      <li><a href="#methods"><span class="n">2</span><span class="t">Methods</span></a></li>
+      <li><a href="#status"><span class="n">3</span><span class="t">Status codes</span></a></li>
+      <li><a href="#json"><span class="n">4</span><span class="t">JSON</span></a></li>
+      <li><a href="#rest"><span class="n">5</span><span class="t">REST design</span></a></li>
+      <li><a href="#auth"><span class="n">6</span><span class="t">Authentication</span></a></li>
+      <li><a href="#errors"><span class="n">7</span><span class="t">When things go wrong</span></a></li>
+      <li><a href="#calling"><span class="n">8</span><span class="t">Calling an API</span></a></li>
+      <li><a href="#building"><span class="n">9</span><span class="t">Building one</span></a></li>
+      <li><a href="#cheatsheet"><span class="n">·</span><span class="t">Cheat sheet</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Recap · Python and JavaScript</div>
+      <h1>Web APIs, one idea at a time</h1>
+      <p class="lede">You've written a GET and a POST before. This page puts the whole picture in one place so you can come back and refresh it. Each section ends with a few questions: answer in your head first, then tap to check.</p>
+    </header>
+
+    <!-- ===================================================== 1 -->
+    <section id="basics">
+      <h2>1. What an API is</h2>
+      <p class="oneline">A way for one program to ask another program for something.</p>
+      <p>A <b>web API</b> does this over HTTP, the same protocol your browser uses. The <b>client</b> sends a <b>request</b>, the <b>server</b> sends back one <b>response</b>.</p>
+      <p>It works with any language. A JavaScript web page can call a Python server, and the other way round, because both just send text over HTTP.</p>
+
+      <svg class="dg" viewBox="0 0 400 190" role="img" aria-label="The client sends the request GET /books/1 to the server. The server sends back the response 200 OK with the book as JSON.">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="4" y="30" width="92" height="130" rx="8"/>
+        <text class="t" x="50" y="90" text-anchor="middle">Client</text>
+        <text class="s" x="50" y="110" text-anchor="middle">browser, app</text>
+        <rect class="acc" x="304" y="30" width="92" height="130" rx="8"/>
+        <text class="t" x="350" y="90" text-anchor="middle">Server</text>
+        <text class="s" x="350" y="110" text-anchor="middle">has the data</text>
+        <text x="200" y="45" text-anchor="middle">1. Request</text>
+        <line class="ln" x1="102" y1="60" x2="298" y2="60" marker-end="url(#arr)"/>
+        <text class="s" x="200" y="78" text-anchor="middle">GET /books/1</text>
+        <text x="200" y="120" text-anchor="middle">2. Response</text>
+        <line class="ln" x1="298" y1="135" x2="102" y2="135" marker-end="url(#arr)"/>
+        <text class="s" x="200" y="153" text-anchor="middle">200 OK + {"title": "Dune"}</text>
+      </svg>
+
+      <h3>The parts of a request</h3>
+<pre><span class="cm"># method, path, query</span>
+<b>POST</b> /books?notify=true HTTP/1.1
+<span class="cm"># headers</span>
+Host: api.example.com
+Content-Type: application/json
+Authorization: Bearer abc123
+
+<span class="cm"># body (after a blank line)</span>
+{"title": "Dune"}</pre>
+
+      <h3>The parts of a URL</h3>
+<pre>https://api.example.com/books/42?lang=en</pre>
+      <div class="tbl"><table>
+        <tr><th>Part</th><th>Example</th><th>What it's for</th></tr>
+        <tr><td>Scheme</td><td><code>https</code></td><td>HTTP, encrypted</td></tr>
+        <tr><td>Host</td><td><code>api.example.com</code></td><td>Which server</td></tr>
+        <tr><td>Path</td><td><code>/books/42</code></td><td>Which thing. The <code>42</code> is a <b>path parameter</b>.</td></tr>
+        <tr><td>Query</td><td><code>?lang=en</code></td><td>Options: filter, sort, page. Join more with <code>&amp;</code>.</td></tr>
+      </table></div>
+
+      <h3>The parts of a response</h3>
+<pre><span class="cm"># status code</span>
+HTTP/1.1 <b>200 OK</b>
+<span class="cm"># headers</span>
+Content-Type: application/json
+
+<span class="cm"># body</span>
+{"id": 42, "title": "Dune"}</pre>
+      <div class="how"><b>Headers</b> are notes about the message (what format it is, who's asking). The <b>body</b> is the actual content.</div>
+
+      <div class="quiz">
+        <details><summary>Q1. In <code>/users/7?sort=name</code>, which part is the path parameter and which is the query parameter?</summary><div class="ans"><b><code>7</code></b> is the path parameter (which user). <b><code>sort=name</code></b> is a query parameter (an option).</div></details>
+        <details><summary>Q2. Where would you say "the body I'm sending is JSON"?</summary><div class="ans">In a header: <code>Content-Type: application/json</code>.</div></details>
+        <details><summary>Q3. Can one request get two responses?</summary><div class="ans"><b>No.</b> In plain HTTP, one request gets exactly one response.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 2 -->
+    <section id="methods">
+      <h2>2. Methods</h2>
+      <p class="oneline">The method says what you want to do. The URL says what you want to do it to.</p>
+      <div class="tbl"><table>
+        <tr><th>Method</th><th>Meaning</th><th>Example</th><th>Safe to repeat?</th></tr>
+        <tr><td><code>GET</code></td><td>Read</td><td><code>GET /books/42</code></td><td>Yes</td></tr>
+        <tr><td><code>POST</code></td><td>Create a new one</td><td><code>POST /books</code></td><td><b>No</b></td></tr>
+        <tr><td><code>PUT</code></td><td>Replace the whole thing</td><td><code>PUT /books/42</code></td><td>Yes</td></tr>
+        <tr><td><code>PATCH</code></td><td>Change part of it</td><td><code>PATCH /books/42</code></td><td>Not guaranteed</td></tr>
+        <tr><td><code>DELETE</code></td><td>Remove</td><td><code>DELETE /books/42</code></td><td>Yes</td></tr>
+      </table></div>
+
+      <h3>Idempotent</h3>
+      <p>The "safe to repeat" column has a name: <b>idempotent</b>. It means doing it twice leaves the server the same as doing it once.</p>
+      <ul>
+        <li><code>PUT /books/42</code> with title "Dune", sent twice: the title is still "Dune".</li>
+        <li><code>DELETE /books/42</code> twice: the book is still gone. (The second reply may be a 404, but nothing else changed.)</li>
+        <li><code>POST /books</code> twice: <b>two books</b>.</li>
+      </ul>
+      <p>This matters when the network drops and you don't know if your request arrived. You can retry a PUT freely. Retrying a POST might charge someone twice.</p>
+
+      <h3>PUT vs PATCH</h3>
+<pre><span class="cm">// the book now</span>
+{"title": "Dune", "year": 1965}
+
+<span class="cm">// PATCH {"year": 1966}  → changes only the year</span>
+{"title": "Dune", "year": 1966}
+
+<span class="cm">// PUT {"year": 1966}    → replaces everything: the title is gone</span>
+{"year": 1966}</pre>
+
+      <div class="trap"><b class="h">Common mistakes</b><ul>
+        <li>Using GET to change data (<code>GET /books/42/delete</code>). Browsers and crawlers follow GET links on their own.</li>
+        <li>Using PUT with only the fields you want to change.</li>
+      </ul></div>
+
+      <div class="quiz">
+        <details><summary>Q1. A user changes only their email address. Which method?</summary><div class="ans"><b>PATCH</b>: you're changing one part.</div></details>
+        <details><summary>Q2. Your "place order" request timed out. Is it safe to just send it again?</summary><div class="ans"><b>No.</b> It's a POST, so the first one may have worked and you'd order twice.</div></details>
+        <details><summary>Q3. Is GET idempotent?</summary><div class="ans"><b>Yes.</b> It only reads, so repeating it changes nothing.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 3 -->
+    <section id="status">
+      <h2>3. Status codes</h2>
+      <p class="oneline">A three-digit number that says how it went. The first digit is the part to remember.</p>
+      <div class="tbl"><table>
+        <tr><th>Family</th><th>Meaning</th></tr>
+        <tr><td><b>2xx</b></td><td>It worked.</td></tr>
+        <tr><td><b>3xx</b></td><td>Look somewhere else (redirect, or use your cached copy).</td></tr>
+        <tr><td><b>4xx</b></td><td><b>You</b> (the client) got something wrong.</td></tr>
+        <tr><td><b>5xx</b></td><td>The <b>server</b> got something wrong.</td></tr>
+      </table></div>
+
+      <h3>The ones you'll actually meet</h3>
+      <div class="tbl"><table>
+        <tr><th>Code</th><th>Name</th><th>When</th></tr>
+        <tr><td><code>200</code></td><td>OK</td><td>Normal success.</td></tr>
+        <tr><td><code>201</code></td><td>Created</td><td>A POST made something new.</td></tr>
+        <tr><td><code>204</code></td><td>No Content</td><td>Worked, nothing to send back (often DELETE).</td></tr>
+        <tr><td><code>301</code></td><td>Moved Permanently</td><td>The URL has changed.</td></tr>
+        <tr><td><code>304</code></td><td>Not Modified</td><td>Your cached copy is still good.</td></tr>
+        <tr><td><code>400</code></td><td>Bad Request</td><td>The request is malformed, like broken JSON.</td></tr>
+        <tr><td><code>401</code></td><td>Unauthorized</td><td>"Who are you?" Not logged in, or bad token.</td></tr>
+        <tr><td><code>403</code></td><td>Forbidden</td><td>"I know who you are, and you can't."</td></tr>
+        <tr><td><code>404</code></td><td>Not Found</td><td>No such thing.</td></tr>
+        <tr><td><code>409</code></td><td>Conflict</td><td>Clashes with what's there, like a taken username.</td></tr>
+        <tr><td><code>422</code></td><td>Unprocessable Content</td><td>Readable, but the values are wrong.</td></tr>
+        <tr><td><code>429</code></td><td>Too Many Requests</td><td>Slow down.</td></tr>
+        <tr><td><code>500</code></td><td>Internal Server Error</td><td>The server's code crashed.</td></tr>
+        <tr><td><code>502</code></td><td>Bad Gateway</td><td>A server in front got a bad reply from the one behind.</td></tr>
+        <tr><td><code>503</code></td><td>Service Unavailable</td><td>Down or overloaded for now.</td></tr>
+      </table></div>
+
+      <div class="trap"><b class="h">Common mistake</b><br>Returning <code>200</code> with <code>{"error": "not found"}</code>. The caller's code will think it worked. Use the real status code.</div>
+
+      <div class="quiz">
+        <details><summary>Q1. A logged-in normal user tries to open an admin page. 401 or 403?</summary><div class="ans"><b>403.</b> The server knows who they are. They just aren't allowed.</div></details>
+        <details><summary>Q2. You get a 500. Should you start by changing your request?</summary><div class="ans">The fault is on the <b>server's</b> side, so check its logs. (Your input may have triggered it, but the server shouldn't crash.)</div></details>
+        <details><summary>Q3. What should a successful "create user" return?</summary><div class="ans"><b>201 Created</b>, usually with the new user in the body.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 4 -->
+    <section id="json">
+      <h2>4. JSON</h2>
+      <p class="oneline">The text format most APIs use to send data. It looks like Python dicts and lists.</p>
+<pre>{
+  "id": 42,
+  "title": "Dune",
+  "available": true,
+  "rating": 4.5,
+  "tags": ["sci-fi", "classic"],
+  "author": {"name": "Frank Herbert"},
+  "borrowedBy": null
+}</pre>
+      <div class="tbl"><table>
+        <tr><th>JSON</th><th>Python</th><th>JavaScript</th></tr>
+        <tr><td>object <code>{}</code></td><td><code>dict</code></td><td>object</td></tr>
+        <tr><td>array <code>[]</code></td><td><code>list</code></td><td>array</td></tr>
+        <tr><td><code>true</code> / <code>false</code></td><td><code>True</code> / <code>False</code></td><td><code>true</code> / <code>false</code></td></tr>
+        <tr><td><code>null</code></td><td><code>None</code></td><td><code>null</code></td></tr>
+      </table></div>
+
+      <h3>Text to data, and back</h3>
+      <div class="lang">Python</div>
+<pre>import json
+
+data = json.loads('{"title": "Dune"}')   <span class="cm"># text → dict</span>
+print(data["title"])                     <span class="cm"># Dune</span>
+text = json.dumps(data)                  <span class="cm"># dict → text</span></pre>
+      <div class="lang">JavaScript</div>
+<pre>const data = JSON.parse('{"title": "Dune"}');  <span class="cm">// text → object</span>
+console.log(data.title);                       <span class="cm">// Dune</span>
+const text = JSON.stringify(data);             <span class="cm">// object → text</span></pre>
+
+      <div class="trap"><b class="h">Common mistakes</b><br>JSON is stricter than Python or JavaScript: keys and strings need <b>double</b> quotes, no trailing commas, no comments. There's no date type, so dates travel as strings like <code>"2026-01-31"</code>.</div>
+
+      <div class="quiz">
+        <details><summary>Q1. Is <code>{'name': 'Sam',}</code> valid JSON?</summary><div class="ans"><b>No.</b> Single quotes and the trailing comma are both wrong. Valid: <code>{"name": "Sam"}</code></div></details>
+        <details><summary>Q2. What does JSON <code>null</code> become in Python?</summary><div class="ans"><code>None</code>.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 5 -->
+    <section id="rest">
+      <h2>5. REST design</h2>
+      <p class="oneline">A popular style: URLs name things, methods say what to do with them.</p>
+      <p>Each "thing" (a book, a user) is a <b>resource</b>. Use plural <b>nouns</b> in the URL and let the method be the verb.</p>
+      <div class="tbl"><table>
+        <tr><th>Instead of</th><th>Write</th></tr>
+        <tr><td><code>GET /getAllBooks</code></td><td><code>GET /books</code></td></tr>
+        <tr><td><code>POST /createBook</code></td><td><code>POST /books</code></td></tr>
+        <tr><td><code>GET /book?action=delete&amp;id=42</code></td><td><code>DELETE /books/42</code></td></tr>
+        <tr><td><code>GET /reviewsForBook/42</code></td><td><code>GET /books/42/reviews</code></td></tr>
+      </table></div>
+
+      <h3>Filtering and pagination</h3>
+      <p>Don't send 10,000 books at once. Send a page at a time, controlled by query parameters.</p>
+<pre>GET /books?author=herbert&amp;page=2&amp;limit=20</pre>
+<pre>{
+  "items": [ ... 20 books ... ],
+  "page": 2,
+  "total": 134
+}</pre>
+      <p>Some APIs use a <b>cursor</b> instead: <code>?after=abc123</code> means "give me the ones after this one". It stays correct even when new items are added while you're paging.</p>
+
+      <h3>Versioning</h3>
+      <p>Once other people use your API, renaming a field breaks their code. So put a version in the URL, like <code>/v1/books</code>, and make breaking changes in <code>/v2</code>.</p>
+
+      <h3>Stateless</h3>
+      <p>Each request carries everything the server needs, including who you are. The server doesn't rely on remembering your last request. That's what lets you run several copies of a server.</p>
+
+      <h3>Not every API is REST</h3>
+      <p>You'll also hear of <b>GraphQL</b> (one URL, the client lists exactly which fields it wants) and <b>gRPC</b> (fast binary messages, mostly between servers). REST is the one to know first.</p>
+
+      <div class="quiz">
+        <details><summary>Q1. Design the URL and method for "delete comment 5 on post 9".</summary><div class="ans"><code>DELETE /posts/9/comments/5</code></div></details>
+        <details><summary>Q2. What's wrong with <code>POST /updateUser</code>?</summary><div class="ans">The verb is in the URL, and it doesn't say which user. Better: <code>PATCH /users/7</code>.</div></details>
+        <details><summary>Q3. Adding a new field to a response: do you need a v2?</summary><div class="ans">Usually <b>no</b>, since old clients just ignore it. Removing or renaming a field does break them.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 6 -->
+    <section id="auth">
+      <h2>6. Authentication</h2>
+      <p class="oneline">How the server knows who's asking.</p>
+      <p>Two words that get mixed up: <b>authentication</b> is <i>who are you?</i> (fail: 401). <b>Authorization</b> is <i>are you allowed?</i> (fail: 403).</p>
+
+      <div class="tbl"><table>
+        <tr><th>Way</th><th>How it works</th><th>Use it for</th></tr>
+        <tr><td><b>API key</b></td><td>A long secret string you send with each request.</td><td>Your server calling a service (maps, weather, AI).</td></tr>
+        <tr><td><b>Session cookie</b></td><td>You log in, the server remembers you and gives your browser an ID. The browser sends it back automatically.</td><td>Ordinary websites.</td></tr>
+        <tr><td><b>Token (often JWT)</b></td><td>You log in and get a signed token. You send it each time; the server checks the signature.</td><td>Mobile apps and APIs.</td></tr>
+        <tr><td><b>OAuth</b></td><td>"Sign in with Google." Another service confirms it's you, and your password never reaches the app.</td><td>Letting one app use your account on another.</td></tr>
+      </table></div>
+
+      <h3>The token flow</h3>
+      <svg class="dg" viewBox="0 0 400 210" role="img" aria-label="Step 1: the client sends a username and password. Step 2: the server returns a token. Step 3: the client sends the token with each later request. Step 4: the server checks it and returns the data.">
+        <text class="t" x="50" y="18" text-anchor="middle">Client</text>
+        <text class="t" x="350" y="18" text-anchor="middle">Server</text>
+        <line x1="50" y1="30" x2="50" y2="202" style="stroke: var(--line); stroke-width: 2"/>
+        <line x1="350" y1="30" x2="350" y2="202" style="stroke: var(--line); stroke-width: 2"/>
+        <text x="200" y="45" text-anchor="middle">1. log in with password</text>
+        <line class="ln" x1="52" y1="54" x2="348" y2="54" marker-end="url(#arr)"/>
+        <text x="200" y="87" text-anchor="middle">2. here's your token</text>
+        <line class="ln" x1="348" y1="96" x2="52" y2="96" marker-end="url(#arr)"/>
+        <text x="200" y="129" text-anchor="middle">3. request + token</text>
+        <line class="ln" x1="52" y1="138" x2="348" y2="138" marker-end="url(#arr)"/>
+        <text x="200" y="171" text-anchor="middle">4. token is valid, here's your data</text>
+        <line class="ln" x1="348" y1="180" x2="52" y2="180" marker-end="url(#arr)"/>
+      </svg>
+      <p>The token goes in a header:</p>
+<pre>Authorization: Bearer eyJhbGciOi...</pre>
+      <div class="how"><b>A JWT is signed, not secret.</b> Anyone holding it can read what's inside. The signature only stops them <i>changing</i> it. So never put a password in one, and give it an expiry time.</div>
+
+      <div class="trap"><b class="h">Common mistakes</b><ul>
+        <li>Writing a key into your code and pushing it to GitHub. Keep it in an <b>environment variable</b> or a <code>.env</code> file that's listed in <code>.gitignore</code>.</li>
+        <li>Putting a secret key in browser JavaScript. Everyone who visits the page can read it.</li>
+        <li>Sending any of these over <code>http://</code>. Always use <code>https://</code>.</li>
+      </ul></div>
+
+      <div class="quiz">
+        <details><summary>Q1. Your web page needs a weather service that requires a secret key. Where does the key go?</summary><div class="ans">On <b>your server</b>. The page calls your server, and your server calls the weather service with the key.</div></details>
+        <details><summary>Q2. Can someone read the data inside your JWT?</summary><div class="ans"><b>Yes.</b> They can't change it without breaking the signature, but they can read it.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 7 -->
+    <section id="errors">
+      <h2>7. When things go wrong</h2>
+      <p class="oneline">Check what comes in, say clearly what was wrong, and expect failure.</p>
+
+      <h3>Validation</h3>
+      <p><b>Never trust input.</b> Anyone can send your API anything, even if your own web page would never send it. The server checks: is the field there? Is it the right type? Is it a sensible value?</p>
+
+      <h3>A useful error response</h3>
+      <p>A correct status code, plus a body that says what to fix:</p>
+<pre>HTTP/1.1 422 Unprocessable Content
+
+{
+  "error": "invalid_input",
+  "message": "year must be a number",
+  "field": "year"
+}</pre>
+      <p>Don't send stack traces or database errors to the caller. Log them on the server.</p>
+
+      <h3>Rate limiting</h3>
+      <p>APIs cap how often you can call them, such as 100 requests a minute. Go over and you get <code>429</code>, often with a <code>Retry-After</code> header saying how many seconds to wait.</p>
+
+      <h3>Retrying</h3>
+      <ul>
+        <li><b>Retry</b> on 429, 502, 503 or a network drop. Wait longer each time: 1s, 2s, 4s.</li>
+        <li><b>Don't retry</b> most 4xx errors. The same bad request will fail again.</li>
+        <li>Be careful retrying a POST (see <a href="#methods">idempotent</a>).</li>
+      </ul>
+
+      <h3>CORS</h3>
+      <p>If your web page calls an API on a <b>different</b> address and the console says <i>"blocked by CORS policy"</i>: the browser is stopping your page from reading the reply, because the API hasn't said your site is allowed. The fix is on the <b>server</b> (it adds an <code>Access-Control-Allow-Origin</code> header). Python and curl don't have this rule, which is why the same call works there.</p>
+
+      <div class="quiz">
+        <details><summary>Q1. You get a 400. Should your code retry it three times?</summary><div class="ans"><b>No.</b> The request itself is wrong. Fix it first.</div></details>
+        <details><summary>Q2. Your form already checks the input in the browser. Does the server still need to?</summary><div class="ans"><b>Yes.</b> Anyone can skip your page and send requests directly.</div></details>
+        <details><summary>Q3. A fetch works in curl but fails in the browser. Likely cause?</summary><div class="ans"><b>CORS.</b> The server needs to allow your page's address.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 8 -->
+    <section id="calling">
+      <h2>8. Calling an API</h2>
+      <p class="oneline">Same request, in Python, JavaScript and the terminal.</p>
+      <p>These call the small book server from <a href="#building">section 9</a>, running on your own computer at <code>localhost:8000</code>.</p>
+
+      <h3>GET</h3>
+      <div class="lang">Python · pip install requests</div>
+<pre>import requests
+
+r = requests.get("http://localhost:8000/books/1", timeout=10)
+print(r.status_code)     <span class="cm"># 200</span>
+r.raise_for_status()     <span class="cm"># raise an error on 4xx / 5xx</span>
+book = r.json()          <span class="cm"># JSON → dict</span>
+print(book["title"])     <span class="cm"># Dune</span></pre>
+      <div class="lang">JavaScript · fetch is built in</div>
+<pre>async function showBook() {
+  const r = await fetch("http://localhost:8000/books/1");
+  console.log(r.status);                  <span class="cm">// 200</span>
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const book = await r.json();            <span class="cm">// JSON → object</span>
+  console.log(book.title);                <span class="cm">// Dune</span>
+}
+
+showBook();</pre>
+      <p><code>await</code> means "wait here until the answer arrives". It only works inside an <code>async</code> function (or at the top of a module).</p>
+
+      <h3>POST</h3>
+      <div class="lang">Python</div>
+<pre>r = requests.post(
+    "http://localhost:8000/books",
+    json={"title": "Emma"},    <span class="cm"># converts to JSON and sets the header</span>
+    timeout=10,
+)
+print(r.status_code)           <span class="cm"># 201</span></pre>
+      <div class="lang">JavaScript</div>
+<pre>async function addBook() {
+  const r = await fetch("http://localhost:8000/books", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title: "Emma" }),
+  });
+  console.log(r.status);   <span class="cm">// 201</span>
+}
+
+addBook();</pre>
+
+      <h3>Query parameters and headers</h3>
+      <div class="lang">Python</div>
+<pre>requests.get(url, params={"page": 2},
+             headers={"Authorization": f"Bearer {token}"}, timeout=10)</pre>
+      <div class="lang">JavaScript</div>
+<pre>const query = new URLSearchParams({ page: 2 });
+await fetch(`${url}?${query}`, {
+  headers: { Authorization: `Bearer ${token}` },
+});</pre>
+
+      <h3>From the terminal: curl</h3>
+      <div class="lang">Mac / Linux</div>
+<pre>curl -i http://localhost:8000/books/1
+
+curl -i -X POST http://localhost:8000/books \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Emma"}'</pre>
+      <div class="lang">Windows PowerShell 5.1</div>
+<pre>curl.exe -i http://localhost:8000/books/1
+
+curl.exe -i -X POST http://localhost:8000/books -H "Content-Type: application/json" -d '{\"title\": \"Emma\"}'</pre>
+      <p><code>-i</code> shows the status and headers, <code>-X</code> sets the method, <code>-H</code> adds a header, <code>-d</code> is the body. If you'd rather click buttons, <b>Postman</b> does the same in a window.</p>
+
+      <div class="trap"><b class="h">Common mistakes</b><ul>
+        <li><code>fetch</code> does <b>not</b> throw on a 404 or 500. Check <code>r.ok</code> yourself.</li>
+        <li><code>requests</code> has no time limit unless you give it one, so it can hang forever. Pass <code>timeout</code>.</li>
+        <li>In JavaScript, forgetting <code>await</code> gives you a Promise instead of the data.</li>
+        <li>In JavaScript, forgetting <code>JSON.stringify</code> on the body.</li>
+      </ul></div>
+
+      <div class="quiz">
+        <details><summary>Q1. The server returns 404. What does <code>fetch</code> do?</summary><div class="ans">It returns normally, with <code>r.ok</code> set to <code>false</code>. It only throws when no response arrives at all (or the browser blocks it).</div></details>
+        <details><summary>Q2. In <code>requests.post</code>, what's the easy way to send a dict as JSON?</summary><div class="ans"><code>json=my_dict</code>. Using <code>data=my_dict</code> sends it as form data instead.</div></details>
+        <details><summary>Q3. Fill the blank: <code>const book = ____ r.json();</code></summary><div class="ans"><code>await</code></div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== 9 -->
+    <section id="building">
+      <h2>9. Building one</h2>
+      <p class="oneline">A tiny book API: list, get one, add one. First in Python, then the same in JavaScript.</p>
+      <p>A server is a list of <b>routes</b>. Each route says: "when this method and path arrive, run this function."</p>
+
+      <h3>Python with FastAPI</h3>
+      <div class="lang">main.py</div>
+<pre>from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+app = FastAPI()
+books = {1: {"id": 1, "title": "Dune"}}
+
+class NewBook(BaseModel):          <span class="cm"># what a POST body must look like</span>
+    title: str
+
+@app.get("/books")
+def list_books():
+    return list(books.values())    <span class="cm"># becomes JSON for you</span>
+
+@app.get("/books/{book_id}")
+def get_book(book_id: int):
+    if book_id not in books:
+        raise HTTPException(status_code=404, detail="Book not found")
+    return books[book_id]
+
+@app.post("/books", status_code=201)
+def add_book(book: NewBook):
+    new_id = len(books) + 1
+    books[new_id] = {"id": new_id, "title": book.title}
+    return books[new_id]</pre>
+      <div class="lang">Run it</div>
+<pre>pip install "fastapi[standard]"
+fastapi dev main.py</pre>
+      <p>Then open <code>http://localhost:8000/docs</code>: a page where you can try every route. Send a POST with no title and FastAPI replies <code>422</code> by itself.</p>
+
+      <h3>JavaScript with Express</h3>
+      <div class="lang">server.js</div>
+<pre>const express = require("express");
+const app = express();
+app.use(express.json());          <span class="cm">// lets us read JSON bodies</span>
+
+const books = [{ id: 1, title: "Dune" }];
+
+app.get("/books", (req, res) =&gt; {
+  res.json(books);
+});
+
+app.get("/books/:id", (req, res) =&gt; {
+  const book = books.find(b =&gt; b.id === Number(req.params.id));
+  if (!book) return res.status(404).json({ detail: "Book not found" });
+  res.json(book);
+});
+
+app.post("/books", (req, res) =&gt; {
+  const title = req.body?.title;
+  if (typeof title !== "string") {          <span class="cm">// we check input ourselves</span>
+    return res.status(422).json({ detail: "title is required" });
+  }
+  const book = { id: books.length + 1, title };
+  books.push(book);
+  res.status(201).json(book);
+});
+
+app.listen(8000, () =&gt; console.log("http://localhost:8000"));</pre>
+      <div class="lang">Run it</div>
+<pre>npm install express
+node server.js</pre>
+
+      <div class="how">The books live in memory, so they reset when you restart. A real app would save them in a <b>database</b>.</div>
+
+      <div class="trap"><b class="h">Common mistakes</b><ul>
+        <li>In Express, forgetting <code>app.use(express.json())</code>: <code>req.body</code> is empty.</li>
+        <li>Path parameters arrive as <b>strings</b> in Express, so convert with <code>Number()</code>. FastAPI converts them using your <code>: int</code>.</li>
+        <li>Running both servers at once: they both want port 8000.</li>
+      </ul></div>
+
+      <div class="quiz">
+        <details><summary>Q1. What would the FastAPI line look like for deleting a book?</summary><div class="ans"><code>@app.delete("/books/{book_id}", status_code=204)</code></div></details>
+        <details><summary>Q2. In Express, what is <code>req.params.id</code> for <code>GET /books/7</code>?</summary><div class="ans">The <b>string</b> <code>"7"</code>, not the number 7.</div></details>
+        <details><summary>Q3. Someone asks for <code>/books/99</code> and it doesn't exist. What should come back?</summary><div class="ans">Status <b>404</b> with a short message.</div></details>
+      </div>
+    </section>
+
+    <!-- ===================================================== CHEAT SHEET -->
+    <section id="cheatsheet">
+      <h2>Cheat sheet</h2>
+      <div class="tbl"><table>
+        <tr><th>I want to</th><th>Method and URL</th><th>Success code</th></tr>
+        <tr><td>List books</td><td><code>GET /books</code></td><td>200</td></tr>
+        <tr><td>Get one</td><td><code>GET /books/42</code></td><td>200</td></tr>
+        <tr><td>Create</td><td><code>POST /books</code></td><td>201</td></tr>
+        <tr><td>Replace</td><td><code>PUT /books/42</code></td><td>200</td></tr>
+        <tr><td>Edit part</td><td><code>PATCH /books/42</code></td><td>200</td></tr>
+        <tr><td>Delete</td><td><code>DELETE /books/42</code></td><td>204</td></tr>
+      </table></div>
+      <div class="tbl"><table>
+        <tr><th>Code</th><th>Think</th></tr>
+        <tr><td>400 / 422</td><td>Your input is wrong</td></tr>
+        <tr><td>401</td><td>Who are you?</td></tr>
+        <tr><td>403</td><td>You can't do that</td></tr>
+        <tr><td>404</td><td>No such thing</td></tr>
+        <tr><td>429</td><td>Slow down</td></tr>
+        <tr><td>500</td><td>The server broke</td></tr>
+      </table></div>
+      <div class="tbl"><table>
+        <tr><th>Task</th><th>Python <code>requests</code></th><th>JavaScript <code>fetch</code></th></tr>
+        <tr><td>Read JSON</td><td><code>r.json()</code></td><td><code>await r.json()</code></td></tr>
+        <tr><td>Status</td><td><code>r.status_code</code></td><td><code>r.status</code></td></tr>
+        <tr><td>Worked?</td><td><code>r.ok</code></td><td><code>r.ok</code></td></tr>
+        <tr><td>Send JSON</td><td><code>json=data</code></td><td><code>body: JSON.stringify(data)</code> + <code>Content-Type</code> header</td></tr>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Highlight the section being read in the contents list.
+(function () {
+  var list = document.getElementById("toc");
+  var links = Array.prototype.slice.call(list.querySelectorAll("a"));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  var current = -1;
+  function update() {
+    var line = window.innerHeight * 0.35;
+    var found = 0;
+    sections.forEach(function (s, i) { if (s.getBoundingClientRect().top <= line) found = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) found = sections.length - 1;
+    if (found === current) return;
+    current = found;
+    links.forEach(function (a, i) {
+      if (i === found) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+    // On phones the list is a sideways bar: keep the current chip in the middle.
+    if (list.scrollWidth > list.clientWidth) {
+      var a = links[found].getBoundingClientRect(), box = list.getBoundingClientRect();
+      list.scrollLeft += a.left - box.left - (box.width - a.width) / 2;
+    }
+  }
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
+</script>
+</body></html>
