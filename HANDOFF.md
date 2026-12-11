@@ -175,6 +175,7 @@ The APIs, SQL, OOP, Git and testing pages save nothing.
 
 - This folder is a git repo. Remote: `https://github.com/Yikbing/python-prep.git`, branch `main`.
 - Live site: **https://yikbing.github.io/python-prep/**. GitHub Pages deploys `main` (root folder) automatically about a minute after each push.
+- Keep the root `.nojekyll` marker: the pages are already static HTML, and the source-file browser needs Python package markers such as `__init__.py` published without Jekyll filtering.
 - Workflow: edit → run the checks above → `git add <the files you changed>` → `git commit -m "..."` → `git push`. Ask the learner before pushing if they haven't said to.
 - Each device keeps its own ticks and quiz marks (localStorage), so phone and laptop progress don't sync by themselves. Copy progress / Paste progress on the Plan page moves them by hand.
 - Older claude.ai artifact copies of both pages exist but are out of date. This repo is the source of truth.
