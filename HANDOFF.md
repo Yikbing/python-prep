@@ -34,6 +34,9 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 | `sql.html` | **SQL recap**: tables and keys, SELECT, NULL, changing data, GROUP BY, joins, subqueries, SQLite from Python and practice queries, plus short extras (window functions, normalisation, indexes, transactions, SQL vs NoSQL). |
 | `plan.html` | **Study plan**: an interactive 4-week plan (2 LeetCode problems plus one subject page a day), then a "staying ready" routine. Ticks, streak, shift, redo list, mock log, and Copy/Paste progress for moving every page's progress between devices. |
 | `oop.html` | **OOP recap**: objects, classes, how classes connect, inheritance, interfaces, polymorphism, Python specifics, composition and SOLID, with Python and Java side by side. |
+| `interview.html` | **Interview skills**: clarifying and restating, talking while you solve, testing out loud, a worked mock interview, STAR behavioural answers (with per-visitor saved notes), online assessments, and questions to ask. |
+| `git.html` | **Git and GitHub recap**: what Git is, everyday commands, branches and HEAD, merging and conflicts, rebase vs merge, remotes, the GitHub pull-request workflow, undoing things safely, and good habits. |
+| `testing.html` | **Testing and debugging**: why test, first pytest tests, choosing test cases, `pytest.raises` / parametrize / fixtures, mocks and fakes, TDD, debugging habits (tracebacks, shrinking, pdb), and common Python bugs with the test that catches each. |
 | `sync_nav.py` | Writes the shared navbar into every page (see "Site navbar" below). |
 | `check_examples.py` | Checks every `>>>` example in a page gives the output shown. Use it on the study, architecture and OOP pages. It needs a `<section id="cheatsheet">` and only checks examples above it. |
 | `HANDOFF.md` | This file. |
@@ -42,10 +45,10 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 
 ### Site navbar (every page)
 
-- A slim sticky bar at the very top of every page: **Home · Study · Drill log · Architecture · APIs · SQL · OOP · Plan**. The current page's link has `aria-current="page"` (accent colour and underline).
-- **`sync_nav.py` is the only place to edit it.** Its `PAGES` list holds every page (file, label); the CSS, markup and a small script live in the same file. `python sync_nav.py` writes the block between `<!-- site-nav start ... -->` and `<!-- site-nav end -->` into every page, marking that page as current. A page in `PAGES` only gets a link once its file exists, so `apis.html`, `sql.html` and `oop.html` are already listed and appear the first time the script runs after they're created. Never hand-edit inside the markers: the next run overwrites it.
+- A slim sticky bar at the very top of every page: **Home · Study · Drill log · Architecture · APIs · SQL · OOP · Plan · Interview · Git · Testing**. The current page's link has `aria-current="page"` (accent colour and underline).
+- **`sync_nav.py` is the only place to edit it.** Its `PAGES` list holds every page (file, label); the CSS, markup and a small script live in the same file. `python sync_nav.py` writes the block between `<!-- site-nav start ... -->` and `<!-- site-nav end -->` into every page, marking that page as current. A page in `PAGES` only gets a link once its file exists, so a new page can be listed before it's created. A new page can start with a `<!-- site-nav goes here -->` placeholder, which the script replaces. Never hand-edit inside the markers: the next run overwrites it.
 - A page that doesn't have the markers yet gets the block where it has `<!-- site-nav goes here -->`, or else right after its `<body>` tag. It's a `div role="navigation"`, deliberately not a `<nav>`: the study page styles every bare `nav`. Its CSS uses only the shared token names (`--bg`, `--fg`, `--muted`, `--line`, `--accent`), so it picks up each page's own light/dark colours. `index.html` sets `--nav-max: 640px` in its own CSS so the links line up with its narrow column.
-- **Phones:** 8 links don't fit at 375px, so the bar scrolls sideways. On load the current page is scrolled into the middle, and the edge with more links fades out as a hint. Tap targets are 44px tall. On desktop all links fit in one row.
+- **Phones:** the links don't all fit at 375px, so the bar scrolls sideways. On load the current page is scrolled into the middle, and the edge with more links fades out as a hint. Tap targets are 44px tall. On desktop all links fit in one row.
 - `--navh` (45px + the iPhone safe-area inset) is the bar's height. A page's own sticky parts must add it: sidebars use `top: calc(var(--navh) + 24px)`, phone chip bars use `top: calc(var(--navh) - 1px)` (a 1px overlap so no content peeks through), and `scroll-padding-top` / `scroll-margin-top` include it so jumps land below the bar.
 - The bar is full-bleed: it assumes the body has `margin: 0`, side padding of `max(16px, env(safe-area-inset-left/right))` and **no top padding** (put any top gap on the main wrapper instead, as `.wrap`/`.layout` `margin-top` does).
 
@@ -61,7 +64,7 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 ### Study page (`python-prep.html`)
 
 - Sections are `<section id="..." data-title="...">`: `countdown` (holds the learning path; the id is kept so saved progress and links still work), `topics` (topic map), `basics`, `strings`, `lists`, `dicts`, `flow`, `stdlib`, `io`, `bigo`, `patterns`, `bugs`, `quiz`, `cheatsheet`.
-  - 6 is the standard library (6.8 is itertools/string). 9 is the pattern templates (DP includes climbing stairs, coin change and LIS). 10 is code review with worked examples.
+  - 6 is the standard library (6.8 is itertools/string). 9 is the pattern templates (DP includes climbing stairs, coin change and LIS; it ends with Backtracking, Greedy, Union Find, Dijkstra and Trie, and its quiz has 12 questions, pass mark 9). Greedy's example calls `coin_change` from the DP template, so keep DP above it. 10 is code review with worked examples.
 - Code examples are REPL sessions inside `<pre>`: lines start with `&gt;&gt;&gt; ` or `... `, and output is wrapped in `<span class="out">`. Errors use `<span class="err">`. Template code that later examples rely on goes in `<pre class="tpl">`. Escape `<`, `>`, `&` in HTML.
 - Each section ends with a "Check yourself" quiz: `<div class="quiz">` containing `<details><summary>Q…</summary><pre>code</pre><div class="ans">answer</div></details>`. Passing 75% ticks the section off automatically.
 - **Topic map** (`#topics`): every LeetCode topic tag in three groups (Core, Next step, Advanced or rare), each with a description and one starter problem. In the HTML every topic is `<li class="t-new" data-topic="slug">` with a `<button class="tchip new">Not tried</button>`. **Never hard-code a status.** Each visitor taps the button to cycle Not tried → Seen, needs practice → Done; a small script at the end of the file saves it under `pyprep-topics-v1` (`{slug: "part"|"done"}`) and works out the three counts in `.tsum` and the "Still to try in Core" sentence (`#tcore`, from the first `.tmap`, which must stay the Core group). To add a topic, copy an `<li>` and give it a new unique `data-topic`; don't rename existing ones (saved statuses use them). Like `countdown` and `cheatsheet`, it's excluded from the numbered `STUDY` sections in the script.
@@ -81,7 +84,7 @@ All pages are single self-contained HTML files: inline CSS and JS, no build step
 
 ### Architecture page (`architecture.html`)
 
-- Same look and tokens as the study page, except the light-mode code-comment colour `--comment` is `#566a6d` (not `#6f8285`) for better contrast (5.1:1 on the code background). The dark value is unchanged. All four new pages (architecture, APIs, SQL, OOP) use `#566a6d`; only the study page and drill log keep the old `#6f8285`.
+- Same look and tokens as the study page, except the light-mode code-comment colour `--comment` is `#566a6d` (not `#6f8285`) for better contrast (5.1:1 on the code background). The dark value is unchanged. All the newer pages (architecture, APIs, SQL, OOP, interview, Git, testing) use `#566a6d`; only the study page and drill log keep the old `#6f8285`.
 - Sidebar `<nav class="toc">` (static list, so it works without JS) + `<main>`; at ≤700px it becomes a sticky chip bar under the navbar, like the study page.
 - Sections: `start`, `client-server`, `layers`, `monolith`, `events`, `blocks`, `p2p`, `serverless`, `example`, `cheatsheet`. Each topic has: a one-line summary, an inline SVG diagram, why/how, a "Use it when / Avoid when" pair (`<div class="uw">`), real examples (`.ex`), and a quiz. Small Python REPL snippets tie ideas to things the learner knows (cache = dict, queue = deque, pub/sub = dict of lists); they use the same `<pre>` format as the study page and are checked by `check_examples.py` (33 examples).
 - Each topic has a build guide (`.project-detail.build-guide`, id `<section>-files`). Seven embedded file browsers display real source, folder structure and file responsibilities from `architecture-examples/`; the URL shortener remains a build exercise. Five companion examples cover client-server/layers/monolith/cache, separate services, a one-worker durable queue, direct peer messaging and a locally tested function handler. Nginx and SAM deployment/container workflows are illustrative and were not executed.
@@ -97,6 +100,28 @@ All three share the architecture page's look and layout: the same colour tokens,
 - **APIs** (`apis.html`). Sections: `basics`, `methods`, `status`, `json`, `rest`, `auth`, `errors`, `calling`, `building`, `cheatsheet`. Python and JavaScript versions sit next to each other, each headed by a `<div class="lang">`. The code is shown as plain `<pre>` blocks, not `>>>` sessions, and **the request/response examples were not run** (they would need a real server). So `check_examples.py` has nothing to check here: read new examples carefully by hand.
 - **SQL** (`sql.html`). Sections 1–9: `tables`, `select`, `null`, `changes`, `groups`, `joins`, `subqueries`, `python`, `practice` (after an unnumbered `start`). Then an "Extras" group: `windows`, `normalise`, `indexes`, `transactions`, `nosql`. Every example uses the same small school database, shown in `#start`. Queries are `<pre class="sql">` with `<span class="kw">` keywords, and each result is a `<div class="res">` table under its query. **The results came from real SQLite runs**: if you change a query or the sample data, run it again in SQLite (the Python setup in `#python` builds the database) and paste in the real output.
 - **OOP** (`oop.html`). Sections: `what`, `objects`, `classes`, `links`, `inheritance`, `interfaces`, `polymorphism`, `python`, `composition`, `solid`, `cheatsheet`. Python comes first, with Java beside it (two columns that stack on phones). The Python examples are checked REPL sessions (`<pre>` with `>>>`, setup code in `<pre class="tpl">`): `check_examples.py oop.html` runs **66 examples**. Java blocks are `<pre class="java">` and aren't run.
+
+### Interview page (`interview.html`)
+
+- Same tokens, layout and sidebar `<nav class="toc">` as the recap pages (chip bar at ≤700px). Sections: `before`, `talking`, `testing`, `mock`, `behavioural`, `oa`, `ask`, `cheatsheet`. Interviewer phrasing is shown in `.say` boxes (`.say.no` for "avoid"), traps in `.trap`, and the mock interview is a `.tr` transcript with `.note` asides. Quizzes are click-to-reveal `<details>` with no scoring.
+- The binary-search and Top K code are checked REPL sessions: `check_examples.py interview.html` runs **10 examples**.
+- **STAR notes** (`#star`, in section 5): three stories with title, "questions it answers", S, T, A and R fields, plus a word count and a spoken-time estimate (140 words a minute, warning over 2.5 minutes). Saved per visitor under `interview-v1` (`{stories: [{title, fits, s, t, a, r} x3]}`), starting blank, every access in `try/catch`, with a visible note if storage is blocked.
+- Online-assessment advice names no platform and hedges scoring rules on purpose (no exam-specific content).
+
+### Git page (`git.html`)
+
+- Same tokens, layout and sidebar as the recap pages. Sections: `what`, `everyday`, `branches`, `merging`, `rebase`, `remotes`, `github`, `undo`, `habits`, `cheatsheet`. Saves nothing. Quizzes are click-to-reveal `<details>`.
+- 8 inline SVG diagrams use the shared diagram classes and the `url(#arr)` / `url(#arra)` markers.
+- **Command output is real**, from Git 2.43 in a scratch repo with a made-up identity (Sam Student, sam@example.com), with a local bare repo standing in for GitHub. Paths are shortened and long outputs trimmed, each trim marked in grey (`p.cm`). The pull-request steps on github.com are prose and weren't run. If you change a command, run it again and paste the real output.
+- Terminal blocks are bare `<pre>` with no `>>>`, so `check_examples.py git.html` reports 0 examples. The merge-conflict block is `<pre class="plain">` because its `>>>>>>>` marker would otherwise look like a prompt to the checker: keep it that way.
+- `:root` sets `--navh: 0px` as a fallback; the navbar CSS later in the page overrides it.
+
+### Testing page (`testing.html`)
+
+- Same tokens, layout and sidebar as the recap pages. Sections: `why`, `first`, `cases`, `tools`, `mocks`, `tdd`, `debugging`, `bugs`, `cheatsheet`. Saves nothing.
+- Code files are `<pre class="plain">` under a `<div class="file">` name; terminal output is `<pre class="term">`; neither is run by the checker. The small REPL snippets are checked: `check_examples.py testing.html` runs **33 examples**.
+- **The pytest output on the page is real.** It came from running the files with pytest. If you change a test or the code under test, run it again in a scratch folder and paste the real output (the header lines are trimmed in places, and marked as trimmed).
+- The testing pyramid is an inline SVG using the architecture page's diagram classes and `url(#arr)` marker.
 
 ### Plan page (`plan.html`)
 
@@ -124,9 +149,10 @@ Every visitor starts blank. All storage access is wrapped in `try/catch`, and ev
 | `pyprep-topics-v1` | Study page, topic map | `{topicSlug: "part"|"done"}` |
 | `drill-progress-v1` | Drill log, progress card | `{topicKey: "part"|"done"}` |
 | `arch-v1` | Architecture | `{done: {sectionId: true}}` |
+| `interview-v1` | Interview, STAR notes | `{stories: [{title, fits, s, t, a, r}, x3]}` |
 | `plan-v1` | Plan | `{anchors, ticks: {itemId: dateTicked}, redo: [{num, from, added, done}], mocks: [{d, solved, note}], daily: {date: {lc1, lc2, rev, mock}}}` |
 
-The APIs, SQL and OOP pages save nothing.
+The APIs, SQL, OOP, Git and testing pages save nothing.
 
 ### Layout on different screens (all pages)
 
@@ -139,7 +165,7 @@ The APIs, SQL and OOP pages save nothing.
 
 ## 4. How to check changes
 
-1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html` and `oop.html`. Each must end `failed: 0` (638, 33 and 66 examples as of this handoff). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
+1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html`, `oop.html`, `interview.html`, `testing.html` and `git.html`. Each must end `failed: 0` (658, 33, 66, 10, 33 and 0 examples as of this handoff; `git.html` has none but must not crash). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
 2. JS syntax: extract the `<script>` contents of each page and run `node --check` on them.
 3. Navbar: `python sync_nav.py` should say every page is "already up to date". If it rewrites one, a page was hand-edited inside the markers.
 4. Fresh-visitor check: in a private window (or after `localStorage.clear()`), every page must show no progress at all: no ticks, every topic Not tried / Not started, the plan asking for a start date.
@@ -152,3 +178,8 @@ The APIs, SQL and OOP pages save nothing.
 - Workflow: edit → run the checks above → `git add <the files you changed>` → `git commit -m "..."` → `git push`. Ask the learner before pushing if they haven't said to.
 - Each device keeps its own ticks and quiz marks (localStorage), so phone and laptop progress don't sync by themselves. Copy progress / Paste progress on the Plan page moves them by hand.
 - Older claude.ai artifact copies of both pages exist but are out of date. This repo is the source of truth.
+
+### Branches
+
+- Only `main` is published (GitHub Pages). Work that isn't approved yet lives on other branches and is merged into `main` only after the learner says so.
+- The interview, git and testing pages and the section 9 templates were built on `cloud/*` branches, combined on `integrate-cloud-pages` and merged into `main` on 2026-12-11. Those branches are kept for the record.

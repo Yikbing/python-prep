@@ -173,6 +173,9 @@ table.week-table { border-collapse: collapse; width: 100%; font-size: 14.5px; ma
   <a href="sql.html">SQL</a>
   <a href="oop.html">OOP</a>
   <a href="plan.html" aria-current="page">Plan</a>
+  <a href="interview.html">Interview</a>
+  <a href="git.html">Git</a>
+  <a href="testing.html">Testing</a>
 </div></div>
 <script>
 // Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
@@ -252,7 +255,7 @@ table.week-table { border-collapse: collapse; width: 100%; font-size: 14.5px; ma
 
   <section class="block" id="sync">
     <h2>Move progress to another device</h2>
-    <p>Progress lives in each browser separately. <b>Copy progress</b> bundles everything this site has saved in this browser (study page ticks and quiz marks, topic map, drill log tracker, architecture quizzes and this plan) into one code. On the other device, open this page, paste the code and press <b>Paste progress</b>.</p>
+    <p>Progress lives in each browser separately. <b>Copy progress</b> bundles everything this site has saved in this browser (study page ticks and quiz marks, topic map, drill log tracker, architecture quizzes, interview STAR notes and this plan) into one code. On the other device, open this page, paste the code and press <b>Paste progress</b>.</p>
     <div class="card">
       <div class="row">
         <button class="btn primary" type="button" id="copybtn">Copy progress</button>
@@ -698,7 +701,8 @@ table.week-table { border-collapse: collapse; width: 100%; font-size: 14.5px; ma
 
   // ---------- copy / paste progress (all of this site's keys) ----------
   var SITE_KEYS = { "pyprep-v2": "Study page ticks and quiz marks", "pyprep-done": "Study page (old format)", "pyprep-topics-v1": "Topic map",
-    "drill-progress-v1": "Drill log progress", "arch-v1": "Architecture quizzes", "plan-v1": "Study plan" };
+    "drill-progress-v1": "Drill log progress", "arch-v1": "Architecture quizzes", "plan-v1": "Study plan",
+    "interview-v1": "Interview STAR notes" };
   var msg = document.getElementById("syncmsg"), area = document.getElementById("synccode");
   function say(t, err) { msg.textContent = t; msg.className = "msg" + (err ? " err" : ""); }
   function b64(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }

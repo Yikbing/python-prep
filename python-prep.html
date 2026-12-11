@@ -337,6 +337,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   <a href="sql.html">SQL</a>
   <a href="oop.html">OOP</a>
   <a href="plan.html">Plan</a>
+  <a href="interview.html">Interview</a>
+  <a href="git.html">Git</a>
+  <a href="testing.html">Testing</a>
 </div></div>
 <script>
 // Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
@@ -2322,6 +2325,198 @@ def lis(nums):
 &gt;&gt;&gt; lis([10, 9, 2, 5, 3, 7, 101, 18])
 <span class="out">4</span></pre>
         </div>
+        <div>
+          <h3>Backtracking: choose, explore, undo</h3>
+          <p class="signal">Signal: "all subsets", "all permutations", "every combination that…".</p>
+<pre class="tpl">def subsets(nums):
+    result = []
+    path = []
+    def explore(start):
+        result.append(path[:])     # save a COPY
+        for i in range(start, len(nums)):
+            path.append(nums[i])   # choose
+            explore(i + 1)         # explore
+            path.pop()             # undo
+    explore(0)
+    return result
+
+def permute(nums):
+    result = []
+    path = []
+    used = [False] * len(nums)
+    def explore():
+        if len(path) == len(nums):
+            result.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            used[i] = True         # choose
+            path.append(nums[i])
+            explore()              # explore
+            path.pop()             # undo
+            used[i] = False
+    explore()
+    return result
+# subsets: O(2^n), permutations: O(n!)</pre>
+<pre>&gt;&gt;&gt; subsets([1, 2, 3])
+<span class="out">[[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]</span>
+&gt;&gt;&gt; len(subsets([1, 2, 3, 4]))   # 2 ** 4
+<span class="out">16</span>
+&gt;&gt;&gt; permute([1, 2, 3])
+<span class="out">[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]</span>
+&gt;&gt;&gt; permute([])                  # one way to order nothing
+<span class="out">[[]]</span></pre>
+        </div>
+        <div>
+          <h3>Greedy</h3>
+          <p class="signal">Signal: "can you reach…", "most meetings", one best move each step.</p>
+<pre class="tpl"># jump game: nums[i] = longest jump from i
+def can_jump(nums):
+    reach = 0                # furthest index we can get to
+    for i in range(len(nums)):
+        if i &gt; reach:
+            return False     # stuck: can't even get to i
+        reach = max(reach, i + nums[i])
+    return True
+
+# greedy coins: always take the biggest coin
+# (fine for real money, WRONG for some coin sets)
+def greedy_coins(coins, amount):
+    count = 0
+    for c in sorted(coins, reverse=True):
+        while amount &gt;= c:
+            amount -= c
+            count += 1
+    return count if amount == 0 else -1</pre>
+<pre>&gt;&gt;&gt; can_jump([2, 3, 1, 1, 4])
+<span class="out">True</span>
+&gt;&gt;&gt; can_jump([3, 2, 1, 0, 4])   # every path lands on the 0
+<span class="out">False</span>
+&gt;&gt;&gt; greedy_coins([1, 3, 4], 6)  # 4 + 1 + 1
+<span class="out">3</span>
+&gt;&gt;&gt; coin_change([1, 3, 4], 6)   # DP finds 3 + 3
+<span class="out">2</span></pre>
+          <p><b>Greedy is safe</b> when the best-looking move now can never block a better answer later. Usually you sort first (meetings: by end time).</p>
+          <p><b>Use DP instead</b> when an early choice changes what is possible later. Try to break greedy with a small example, like coins <code>[1, 3, 4]</code> above. If you can, use DP.</p>
+        </div>
+        <div>
+          <h3>Union Find (disjoint set)</h3>
+          <p class="signal">Signal: groups that merge, connected components, "does this edge make a cycle?"</p>
+<pre class="tpl">def count_components(n, edges):
+    parent = list(range(n))    # each node starts alone
+    size = [1] * n
+
+    def find(x):               # root of x's group
+        root = x
+        while parent[root] != root:
+            root = parent[root]
+        while parent[x] != root:   # path compression
+            nxt = parent[x]
+            parent[x] = root
+            x = nxt
+        return root
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra == rb:
+            return False       # same group: a cycle
+        if size[ra] &lt; size[rb]:
+            ra, rb = rb, ra    # ra is the bigger group
+        parent[rb] = ra        # union by size
+        size[ra] += size[rb]
+        return True
+
+    groups = n
+    for a, b in edges:
+        if union(a, b):
+            groups -= 1
+    return groups
+# almost O(1) per find / union</pre>
+<pre>&gt;&gt;&gt; count_components(5, [(0, 1), (1, 2), (3, 4)])
+<span class="out">2</span>
+&gt;&gt;&gt; count_components(4, [(0, 1), (1, 2), (2, 0)])
+<span class="out">2</span>
+&gt;&gt;&gt; count_components(3, [])     # nobody joined
+<span class="out">3</span></pre>
+        </div>
+        <div>
+          <h3>Dijkstra (shortest path, weighted)</h3>
+          <p class="signal">Signal: weighted graph, cheapest or quickest route, no negative weights.</p>
+<pre class="tpl">def dijkstra(n, edges, start):   # edge (u, v, w)
+    adj = defaultdict(list)
+    for u, v, w in edges:
+        adj[u].append((v, w))      # one-way
+    INF = float("inf")
+    dist = [INF] * n
+    dist[start] = 0
+    heap = [(0, start)]            # (distance, node)
+    while heap:
+        d, u = heapq.heappop(heap)
+        if d &gt; dist[u]:
+            continue               # stale entry: skip
+        for v, w in adj[u]:
+            new_d = d + w
+            if new_d &lt; dist[v]:
+                dist[v] = new_d
+                heapq.heappush(heap, (new_d, v))
+    return dist
+# O((V + E) log V)</pre>
+<pre>&gt;&gt;&gt; roads = [(0, 1, 4), (0, 2, 1), (2, 1, 2),
+...          (1, 3, 1), (2, 3, 5)]
+&gt;&gt;&gt; dijkstra(4, roads, 0)   # 0-&gt;2-&gt;1 costs 3, not 4
+<span class="out">[0, 3, 1, 4]</span>
+&gt;&gt;&gt; dijkstra(3, [(0, 1, 2)], 0)   # 2 can't be reached
+<span class="out">[0, 2, inf]</span></pre>
+        </div>
+        <div>
+          <h3>Trie (prefix tree)</h3>
+          <p class="signal">Signal: prefixes, autocomplete, "is this word in the dictionary?"</p>
+<pre class="tpl">class TrieNode:
+    def __init__(self):
+        self.children = {}     # char -&gt; TrieNode
+        self.is_word = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_word = True    # a word ends here
+
+    def walk(self, text):      # node at end of text
+        node = self.root
+        for ch in text:
+            if ch not in node.children:
+                return None
+            node = node.children[ch]
+        return node
+
+    def search(self, word):
+        node = self.walk(word)
+        return node is not None and node.is_word
+
+    def starts_with(self, prefix):
+        return self.walk(prefix) is not None
+# each call is O(length of the word)</pre>
+<pre>&gt;&gt;&gt; t = Trie()
+&gt;&gt;&gt; for w in ["app", "apple", "bat"]:
+...     t.insert(w)
+...
+&gt;&gt;&gt; t.search("app")
+<span class="out">True</span>
+&gt;&gt;&gt; t.search("appl")          # only a prefix
+<span class="out">False</span>
+&gt;&gt;&gt; t.starts_with("appl")
+<span class="out">True</span>
+&gt;&gt;&gt; t.starts_with("cat")
+<span class="out">False</span></pre>
+        </div>
       </div>
       <h3>How to approach a new problem</h3>
       <ol>
@@ -2332,7 +2527,7 @@ def lis(nums):
         <li>Optimise, and leave a comment like <code># O(n log n) time, O(n) space</code> so you get used to thinking about it.</li>
       </ol>
           <h3>Check yourself: section 9</h3>
-      <p>Answer each one before opening it, then mark yourself. Pass mark: 6 of 7. Passing marks the section done.</p>
+      <p>Answer each one before opening it, then mark yourself. Pass mark: 9 of 12. Passing marks the section done.</p>
       <div class="quiz">
         <details><summary>Q1. Longest subarray with sum ≤ k (all numbers positive)</summary><div class="ans"><b>Sliding window.</b> Grow on the right, and shrink from the left while the sum is over k.</div></details>
         <details><summary>Q2. Fewest moves for a knight to reach a square on a board</summary><div class="ans"><b>BFS.</b> It's a shortest path where every move costs the same.</div></details>
@@ -2341,6 +2536,11 @@ def lis(nums):
         <details><summary>Q5. Minimum eating speed so all piles are finished within h hours</summary><div class="ans"><b>Binary search on the answer.</b> If speed x works, any faster speed works too, so the answers go False...False True...True.</div></details>
         <details><summary>Q6. Keep track of the k-th largest number as numbers stream in</summary><div class="ans"><b>A min-heap of size k.</b> The top of the heap is the answer.</div></details>
         <details><summary>Q7. Given course prerequisites, can every course be finished?</summary><div class="ans"><b>Topological sort</b> (cycle detection). If Kahn's algorithm can't output every course, there's a cycle.</div></details>
+        <details><summary>Q8. List every combination of numbers that adds up to a target</summary><div class="ans"><b>Backtracking.</b> Choose a number, explore from there, then undo it and try the next one.</div></details>
+        <details><summary>Q9. Attend as many meetings as possible when none may overlap</summary><div class="ans"><b>Greedy.</b> Sort by end time and take each meeting that starts after the last one you took ends. Finishing early never hurts.</div></details>
+        <details><summary>Q10. Friendships arrive one pair at a time. How many friend groups are there?</summary><div class="ans"><b>Union Find.</b> Join the two people's groups; each join that merges two groups lowers the count by one.</div></details>
+        <details><summary>Q11. Roads have travel times. What's the quickest time from city A to every other city?</summary><div class="ans"><b>Dijkstra.</b> Weighted edges, so BFS isn't enough. Use a heap of (time, city) and skip stale entries.</div></details>
+        <details><summary>Q12. Suggest every saved word that starts with what the user has typed so far</summary><div class="ans"><b>Trie.</b> Walk down the letters of the prefix, then collect the words below that node.</div></details>
       </div>
     </section>
 
@@ -2825,6 +3025,11 @@ import math, sys, string</pre>
           <tr><td>top k, k-th largest</td><td>Heap</td><td>min-heap of size k</td></tr>
           <tr><td>number of ways, min cost, max value</td><td>DP</td><td>define dp[i] in words; recurrence; base case</td></tr>
           <tr><td>prerequisites, ordering, cycles</td><td>Topological sort</td><td>queue of in-degree 0</td></tr>
+          <tr><td>all subsets, permutations, combinations</td><td>Backtracking</td><td>choose, explore, undo (<code>path.pop()</code>)</td></tr>
+          <tr><td>reach the end, most meetings, best move now</td><td>Greedy</td><td>sort, take the best each step; DP if a small case breaks it</td></tr>
+          <tr><td>groups merging, components, redundant edge</td><td>Union Find</td><td><code>find</code> with path compression; join smaller under bigger</td></tr>
+          <tr><td>cheapest / quickest path, weighted edges</td><td>Dijkstra</td><td>heap of <code>(dist, node)</code>; skip stale entries</td></tr>
+          <tr><td>prefix, autocomplete, word dictionary</td><td>Trie</td><td>dict of children + <code>is_word</code> flag</td></tr>
         </tbody>
       </table></div>
 
