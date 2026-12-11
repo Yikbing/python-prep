@@ -1,0 +1,238 @@
+{
+  "01-layered-bookshop": [
+    {
+      "path": "server/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "server/app/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "server/app/routes/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "server/app/services/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "server/app/repositories/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "server/app/db/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "server/app/infrastructure/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "client/index.html",
+      "role": "The browser document: the page shell and module entry point. This example uses plain JavaScript so no frontend build tooling is needed."
+    },
+    {
+      "path": "client/src/main.js",
+      "role": "Frontend entry point: starts the page. It imports page code, not backend Python."
+    },
+    {
+      "path": "client/src/pages/books.js",
+      "role": "Screen behaviour: chooses DOM elements, loading/error states and how returned data appears."
+    },
+    {
+      "path": "client/src/api/books.js",
+      "role": "Frontend network helper: the screen calls this function; this function crosses the HTTP boundary."
+    },
+    {
+      "path": "server/app/main.py",
+      "role": "Backend entry point and HTTP adapter: starts the local server, serves the frontend, dispatches API requests and serialises responses."
+    },
+    {
+      "path": "server/app/routes/books.py",
+      "role": "Route/controller boundary: delegates the use case and returns status plus response data. The HTTP adapter registers the URL."
+    },
+    {
+      "path": "server/app/services/book_service.py",
+      "role": "Business/use-case layer: applies the available-stock rule and decides to use a short-lived cache."
+    },
+    {
+      "path": "server/app/repositories/book_repo.py",
+      "role": "Persistence layer: owns SQL and converts rows to Python data. It does not decide HTTP statuses or render HTML."
+    },
+    {
+      "path": "server/app/db/connection.py",
+      "role": "Database plumbing: chooses the data location, configures connections and initialises the teaching schema."
+    },
+    {
+      "path": "server/app/infrastructure/cache.py",
+      "role": "A small process-local cache adapter. Multiple replicas would each have a separate copy; shared Redis would require a different adapter."
+    },
+    {
+      "path": "migrations/001_books.sql",
+      "role": "Versioned schema/seed SQL. The actual SQLite database is generated under var/ when you start the server."
+    },
+    {
+      "path": "tests/test_books.py",
+      "role": "A business-rule test uses a fake data source; a second test exercises the real SQLite query."
+    },
+    {
+      "path": ".gitignore",
+      "role": "Generated databases and Python caches belong on the local machine, not in version control."
+    },
+    {
+      "path": "deployment/nginx.example.conf",
+      "role": "Optional load-balancer configuration for two app replicas. This file is read by Nginx, not imported by Python. The Nginx configuration is illustrative and has not been executed here."
+    },
+    {
+      "path": "README.md",
+      "role": "Setup/run instructions live at the project root. No third-party Python packages are required."
+    }
+  ],
+  "02-split-services": [
+    {
+      "path": "services/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "services/books/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "services/orders/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "services/books/repository.py",
+      "role": "Private book data owned by the books service. Another service uses its API instead of importing this module."
+    },
+    {
+      "path": "services/books/main.py",
+      "role": "Books service entry point. Run it as its own process; it exposes its own HTTP endpoint."
+    },
+    {
+      "path": "services/orders/book_client.py",
+      "role": "Outbound network adapter owned by orders. This is where the cross-service URL, timeout and response parsing go."
+    },
+    {
+      "path": "services/orders/service.py",
+      "role": "Orders use case: validates quantity and computes a quote from the books API. No order or payment is created by this read-only example."
+    },
+    {
+      "path": "services/orders/main.py",
+      "role": "Orders service entry point. Its incoming API dispatches to its service; network failures are mapped to a response."
+    },
+    {
+      "path": "README.md",
+      "role": "Two-terminal startup and an example request make the process boundary explicit."
+    },
+    {
+      "path": ".gitignore",
+      "role": "Keep generated data, caches and local configuration out of version control."
+    }
+  ],
+  "03-queue-worker": [
+    {
+      "path": "app/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "messaging/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "workers/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "messaging/broker.py",
+      "role": "Local durable queue adapter backed by SQLite, shared by producer and worker. This demo allows one worker and keeps jobs pending until processing succeeds."
+    },
+    {
+      "path": "app/publish.py",
+      "role": "Producer entry point. Creates a job and finishes without generating the receipt itself."
+    },
+    {
+      "path": "workers/receipt_worker.py",
+      "role": "Worker entry point. Reads jobs, writes a stable per-order receipt and acknowledges success. --once makes the example easy to inspect."
+    },
+    {
+      "path": "README.md",
+      "role": "Explains the run order, generated output and the precise limitations of the queue implementation."
+    },
+    {
+      "path": ".gitignore",
+      "role": "Keep generated data, caches and local configuration out of version control."
+    }
+  ],
+  "04-peer-demo": [
+    {
+      "path": "peer/__init__.py",
+      "role": "Marks this directory as a Python package so dotted imports and python -m work predictably."
+    },
+    {
+      "path": "peer/protocol.py",
+      "role": "Message contract validation is shared by the receive and send paths of the same peer application."
+    },
+    {
+      "path": "peer/transport.py",
+      "role": "Outbound HTTP communication. Each peer can call this to send a message to another peer."
+    },
+    {
+      "path": "peer/main.py",
+      "role": "Peer receiver entry point. Start the same source twice on different ports; either instance can receive messages."
+    },
+    {
+      "path": "peer/send.py",
+      "role": "A command-line entry point for the outbound capability. It uses the same peer package as the receiver."
+    },
+    {
+      "path": "README.md",
+      "role": "Shows how the same peer software participates in both directions. Peer addresses are entered manually in this local example."
+    },
+    {
+      "path": ".gitignore",
+      "role": "Keep generated data, caches and local configuration out of version control."
+    }
+  ],
+  "05-serverless-function": [
+    {
+      "path": "functions/greeting/logic.py",
+      "role": "Pure business logic. It can be tested without a cloud event or HTTP server."
+    },
+    {
+      "path": "functions/greeting/handler.py",
+      "role": "Provider entry point. API Gateway request fields are translated into a business call and an HTTP-shaped response."
+    },
+    {
+      "path": "events/request.json",
+      "role": "A representative API Gateway input event for the local handler test."
+    },
+    {
+      "path": "template.yaml",
+      "role": "AWS SAM deployment wiring. CodeUri selects the code folder; Handler selects module.function; Events connects an HTTP path to that function."
+    },
+    {
+      "path": "tests/test_handler.py",
+      "role": "Adds the deployed code folder to the local import path and invokes the handler using a sample event."
+    },
+    {
+      "path": "README.md",
+      "role": "Distinguishes code that runs locally from deployment configuration that needs AWS tooling."
+    },
+    {
+      "path": ".gitignore",
+      "role": "Keep generated data, caches and local configuration out of version control."
+    }
+  ],
+  "00-start-here": [
+    {
+      "path": "README.md",
+      "role": "The build path links the source projects to the architecture lessons."
+    },
+    {
+      "path": ".gitignore",
+      "role": "Keep generated data, caches and local configuration out of version control."
+    }
+  ]
+}

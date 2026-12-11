@@ -125,6 +125,39 @@ th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; let
 .stage h4 { margin: 0 0 4px; font-family: var(--f-display); font-size: 16px; }
 .stage p { margin: 4px 0; }
 .noscript-note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+
+/* Practical architecture lessons: source shape, responsibilities and execution. */
+.project-detail { margin: 28px 0; padding-top: 8px; scroll-margin-top: calc(var(--navh) + 16px); }
+.project-detail h4 { font-family: var(--f-display); font-size: 16px; margin: 22px 0 6px; }
+.project-detail td:first-child { width: 35%; overflow-wrap: anywhere; }
+.project-detail p, .project-detail li, .project-detail td { overflow-wrap: anywhere; }
+.project-tree { white-space: pre-wrap; overflow-wrap: anywhere; }
+.trace-exercise { margin: 18px 0; border-block: 1px solid var(--line); padding: 12px 0; }
+.trace-exercise summary { color: var(--accent); cursor: pointer; min-height: 44px; display: list-item; }
+.trace-exercise summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 700px) { .project-detail { scroll-margin-top: 0; } }
+
+/* build-guide styles start */
+.source-root { overflow-wrap:anywhere; }
+.source-browser { display:grid; grid-template-columns:minmax(165px, .8fr) minmax(0, 2fr); border:1px solid var(--line); border-radius:8px; margin:16px 0; overflow:hidden; }
+.source-tree { padding:12px 8px; background:var(--surface); overflow:auto; max-height:650px; min-width:0; font-family:var(--f-mono); font-size:12px; }
+.source-folder { margin:0; }
+.source-folder summary { cursor:pointer; min-height:36px; padding:6px 0; overflow-wrap:anywhere; }
+.source-folder > div { padding-left:10px; border-left:1px solid var(--line); }
+.source-file { display:block; width:100%; text-align:left; font:inherit; color:var(--fg); background:transparent; border:0; border-radius:4px; min-height:36px; padding:6px 5px; cursor:pointer; overflow-wrap:anywhere; }
+.source-file:hover, .source-file[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); }
+.source-file:focus-visible, .source-folder summary:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.source-panel { min-width:0; padding:12px 16px; border-left:1px solid var(--line); }
+.source-panel > p { font-size:14px; }
+.source-panel .source-path { color:var(--accent); font-weight:600; overflow-wrap:anywhere; }
+.source-code { font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:650px; overflow:auto; }
+@media(max-width:700px) {
+ .source-browser { grid-template-columns:minmax(0,1fr); }
+ .source-tree { max-height:330px; }
+ .source-file, .source-folder summary { min-height:44px; }
+ .source-panel { border-left:0; border-top:1px solid var(--line); padding:10px 12px; }
+}
+/* build-guide styles end */
 /* ---- phone layout ---- */
 @media (max-width: 700px) {
   html { scroll-padding-top: calc(var(--navh) + 96px); }
@@ -239,7 +272,7 @@ th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; let
     <header class="hero">
       <div class="eyebrow">Beyond LeetCode · how real software is put together</div>
       <h1>Software architecture, one idea at a time</h1>
-      <p class="lede">Algorithms are about what happens inside one program. Architecture is about how programs, computers and data are arranged so a whole system works. Each topic below has a picture, when to use it, when not to, real examples and a short quiz.</p>
+      <p class="lede">Algorithms are about what happens inside one program. Architecture is about how programs, computers and data are arranged so a whole system works. Each topic has a picture, trade-offs, example folders, file responsibilities, a step-by-step trace, interview follow-ups and a short quiz. Start with client-server, then see how the same project changes as new needs appear.</p>
       <noscript><p class="noscript-note">Quizzes need JavaScript to mark your answers. Without it, the answers are shown under each question.</p></noscript>
     </header>
 
@@ -259,7 +292,32 @@ th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; let
         <tr><td>Single point of failure</td><td>One part that, if it breaks, takes everything down.</td></tr>
         <tr><td>Trade-off</td><td>Getting something good costs something else. No pattern is best at everything.</td></tr>
       </table></div>
-    </section>
+
+      <h3>Three different questions, not competing labels</h3>
+      <div class="tbl"><table>
+        <tr><th>Question</th><th>Ideas that answer it</th></tr>
+        <tr><td>Who communicates with whom?</td><td>Client-server, peer-to-peer, events</td></tr>
+        <tr><td>How is code organised inside an application?</td><td>Layers, MVC, modules grouped by feature</td></tr>
+        <tr><td>What runs and is deployed separately?</td><td>Monolith, microservices, functions</td></tr>
+      </table></div>
+      <p>A bookshop can be <b>client-server</b>, have a <b>layered monolithic backend</b>, and use a <b>queue</b> for emails. These choices fit together. Two folders named <code>client/</code> and <code>server/</code> do not prove an architecture; look at what runs, what calls what, and where the data lives.</p>
+      <p>The practical examples below use a small bookshop. Read each folder tree, then follow one action through its files. A tree shows the <b>source code</b>; a running system also needs processes, network connections and data storage. A database is usually a separate running service, not the folder called <code>database/</code>.</p>
+
+      <div class="project-detail" id="build-understanding"><h3>Read the filesystem, then build through the files</h3><p>Each practical guide now contains an expandable project file browser. Select a file to inspect real code, its responsibility and its imports. Five small source projects are included; the client-server/layers/monolith lessons intentionally share one project so you can see how those choices combine.</p><p><a href="architecture-examples.zip" download>Download all five source examples</a> · <a href="#client-server-files">Start with the working bookshop</a></p><div class="tbl"><table><tr><th>Folder you commonly see</th><th>What goes inside</th></tr><tr><td><code>src/</code> or <code>app/</code></td><td>Application source; the outer name depends on the tools</td></tr><tr><td><code>pages/</code>, <code>components/</code>, <code>views/</code></td><td>Screens, reusable UI pieces or server-rendered templates</td></tr><tr><td><code>routes/</code>, <code>controllers/</code></td><td>Incoming URL/action handlers; parse requests and form responses</td></tr><tr><td><code>services/</code>, <code>domain/</code></td><td>Use cases, business rules and domain objects</td></tr><tr><td><code>repositories/</code>, <code>db/</code>, <code>migrations/</code></td><td>Persistence queries, connections and schema changes</td></tr><tr><td><code>infrastructure/</code>, <code>clients/</code>, <code>messaging/</code></td><td>Adapters for caches, external APIs, brokers and message contracts</td></tr><tr><td><code>workers/</code>, <code>functions/</code></td><td>Background entry points or managed function entry points</td></tr><tr><td><code>config/</code>, <code>deployment/</code></td><td>Runtime settings and instructions for running/deploying processes</td></tr><tr><td><code>tests/</code>, <code>scripts/</code></td><td>Verification and repeatable development/maintenance commands</td></tr><tr><td><code>var/</code>, <code>dist/</code>, <code>build/</code></td><td>Generated data or build outputs; generally excluded from source control as appropriate</td></tr></table></div><p>The examples use explicit Python imports and browser JavaScript so you can see the wiring. A framework often generates entry points or registers routes for you; its conventions change filenames but the responsibilities still need a home.</p></div>
+<div id="interview-understanding" class="project-detail">
+        <h3>Build understanding you can explain in an interview</h3>
+        <p>Use the examples to practise reasoning aloud. A definition or folder tree is a starting point. You should also be able to connect the design to a concrete requirement and explain what it costs.</p>
+        <ol class="steps">
+          <li><b>Explain:</b> describe the idea in plain language, then name its parts and boundaries.</li>
+          <li><b>Trace:</b> follow one request from user action to stored data and back. Say which calls are local and which cross a network.</li>
+          <li><b>Justify:</b> name the problem this design solves and a simpler alternative you considered.</li>
+          <li><b>Challenge:</b> explain one failure, one trade-off and what you would check or measure before changing the design.</li>
+          <li><b>Adapt:</b> respond when a requirement changes: offline use, more traffic, stricter correctness or another team owning a feature.</li>
+        </ol>
+        <p><b>Practice method:</b> close the explanation, sketch the design, and speak through one example. Then open the follow-up questions below. Suggested reasoning shows how to connect ideas; avoid memorising it word for word. If a constraint is missing, ask about it and state your assumption.</p>
+        <p><b>What to prioritise first:</b> client-server request flow, API/backend/database responsibilities, layers, monolith versus microservices, and basic cache/queue trade-offs. Learn enough about P2P and serverless to explain when they fit. Deeper distributed-systems detail can follow when a role or question calls for it.</p>
+      </div>
+</section>
 
     <!-- ===================================================== 1 CLIENT-SERVER -->
     <section id="client-server" data-quiz>
@@ -281,7 +339,7 @@ th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; let
 
       <h3>Why it works</h3>
       <ul>
-        <li><b>One source of truth.</b> Your bank balance lives in one place, so your phone and laptop always show the same number.</li>
+        <li><b>One source of truth.</b> The backend controls the authoritative balance. Screens can briefly be stale, so correctness is enforced when the server processes an operation.</li>
         <li><b>The server enforces the rules.</b> You can't trust a client: anyone can edit the JavaScript in their browser. So the server checks "do you have enough money?" itself.</li>
         <li><b>Easy to update.</b> Fix a bug on the server once and every client gets the fix straight away.</li>
         <li><b>Clients stay simple.</b> A phone doesn't need to store the whole of YouTube, it just asks for the video it wants.</li>
@@ -290,8 +348,8 @@ th { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; let
       <h3>How a web request works, step by step</h3>
       <ol class="steps">
         <li><b>Find the server.</b> You type <code>example.com</code>. <b>DNS</b> (the internet's phone book) turns the name into an IP address like <code>93.184.215.14</code>.</li>
-        <li><b>Connect.</b> The browser opens a connection to that address (TCP, usually wrapped in TLS for <code>https</code>, which encrypts it).</li>
-        <li><b>Send a request.</b> Plain text saying what you want.</li>
+        <li><b>Connect.</b> The browser establishes a secure connection. HTTP/1.1 and HTTP/2 commonly use TCP with TLS for HTTPS; HTTP/3 uses QUIC over UDP.</li>
+        <li><b>Send a request.</b> An HTTP message saying what you want. The HTTP/1.1 example below is readable text; HTTP/2 and HTTP/3 use binary framing.</li>
         <li><b>Server works.</b> It checks who you are, reads the database, builds an answer.</li>
         <li><b>Send a response.</b> A status code plus the content.</li>
       </ol>
@@ -322,7 +380,7 @@ Content-Type: text/html
         <tr><th>Code</th><th>Meaning</th><th>Example</th></tr>
         <tr><td><code>2xx</code></td><td>It worked</td><td><code>200 OK</code>, <code>201 Created</code></td></tr>
         <tr><td><code>3xx</code></td><td>Look somewhere else</td><td><code>301 Moved Permanently</code></td></tr>
-        <tr><td><code>4xx</code></td><td>The <b>client</b> made a mistake</td><td><code>404 Not Found</code>, <code>401 Unauthorized</code></td></tr>
+        <tr><td><code>4xx</code></td><td>The request cannot be fulfilled as sent; inspect the specific code and context</td><td><code>404 Not Found</code>, <code>401 Unauthorized</code></td></tr>
         <tr><td><code>5xx</code></td><td>The <b>server</b> broke</td><td><code>500 Internal Server Error</code></td></tr>
       </table></div>
 
@@ -337,7 +395,7 @@ Content-Type: text/html
 &gt;&gt;&gt; handle({"method": "GET", "path": "/nope"})
 <span class="out">(404, 'Not found')</span></pre>
 
-      <div class="trap"><b>HTTP is stateless.</b> The server forgets you after each response. To stay logged in, the client sends a <b>cookie</b> or <b>token</b> with every request, like showing a ticket each time you go through a gate.</div>
+      <div class="trap"><b>HTTP is stateless.</b> HTTP does not automatically link requests to a logged-in user. The server can still keep application data and sessions. To stay logged in, the client sends a <b>cookie</b> or <b>token</b> with every request, like showing a ticket each time you go through a gate.</div>
 
       <div class="uw">
         <div class="yes"><h4>Use it when</h4><ul>
@@ -353,6 +411,190 @@ Content-Type: text/html
       </div>
       <p class="ex"><b>Real examples:</b> every website, email (your mail app is a client of a mail server), online games with a central game server, your phone's banking app.</p>
 
+      <div class="project-detail build-guide" id="client-server-files"><h3>Build it: a complete client and server file layout</h3><p>This is a small working bookshop: plain browser JavaScript, Python and SQLite. Start here and create the files in the order below. All Python dependencies are in the standard library. The earlier Vue/Python tree was an illustrative shape; these are the actual files of this runnable example.</p><p class="source-root"><b>Project root:</b> <code>architecture-examples/01-layered-bookshop/</code></p><p>Select a filename to see its contents and responsibility. Folders can be collapsed. The files are included in the download.</p><div class="source-browser"><div class="source-tree" role="group" aria-label="01-layered-bookshop files"><details class="source-folder" open><summary>client/</summary><div><details class="source-folder" open><summary>src/</summary><div><details class="source-folder" open><summary>api/</summary><div><button type="button" class="source-file" data-source="source-client-server-10" aria-pressed="false"><span aria-hidden="true">▤ </span>books.js</button></div></details><details class="source-folder" open><summary>pages/</summary><div><button type="button" class="source-file" data-source="source-client-server-9" aria-pressed="false"><span aria-hidden="true">▤ </span>books.js</button></div></details><button type="button" class="source-file" data-source="source-client-server-8" aria-pressed="true"><span aria-hidden="true">▤ </span>main.js</button></div></details><button type="button" class="source-file" data-source="source-client-server-7" aria-pressed="false"><span aria-hidden="true">▤ </span>index.html</button></div></details><details class="source-folder" open><summary>deployment/</summary><div><button type="button" class="source-file" data-source="source-client-server-20" aria-pressed="false"><span aria-hidden="true">▤ </span>nginx.example.conf</button></div></details><details class="source-folder" open><summary>migrations/</summary><div><button type="button" class="source-file" data-source="source-client-server-17" aria-pressed="false"><span aria-hidden="true">▤ </span>001_books.sql</button></div></details><details class="source-folder" open><summary>server/</summary><div><details class="source-folder" open><summary>app/</summary><div><details class="source-folder" open><summary>db/</summary><div><button type="button" class="source-file" data-source="source-client-server-5" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-client-server-15" aria-pressed="false"><span aria-hidden="true">▤ </span>connection.py</button></div></details><details class="source-folder" open><summary>infrastructure/</summary><div><button type="button" class="source-file" data-source="source-client-server-6" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-client-server-16" aria-pressed="false"><span aria-hidden="true">▤ </span>cache.py</button></div></details><details class="source-folder" open><summary>repositories/</summary><div><button type="button" class="source-file" data-source="source-client-server-4" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-client-server-14" aria-pressed="false"><span aria-hidden="true">▤ </span>book_repo.py</button></div></details><details class="source-folder" open><summary>routes/</summary><div><button type="button" class="source-file" data-source="source-client-server-2" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-client-server-12" aria-pressed="false"><span aria-hidden="true">▤ </span>books.py</button></div></details><details class="source-folder" open><summary>services/</summary><div><button type="button" class="source-file" data-source="source-client-server-3" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-client-server-13" aria-pressed="false"><span aria-hidden="true">▤ </span>book_service.py</button></div></details><button type="button" class="source-file" data-source="source-client-server-1" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-client-server-11" aria-pressed="false"><span aria-hidden="true">▤ </span>main.py</button></div></details><button type="button" class="source-file" data-source="source-client-server-0" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button></div></details><details class="source-folder" open><summary>tests/</summary><div><button type="button" class="source-file" data-source="source-client-server-18" aria-pressed="false"><span aria-hidden="true">▤ </span>test_books.py</button></div></details><button type="button" class="source-file" data-source="source-client-server-19" aria-pressed="false"><span aria-hidden="true">▤ </span>.gitignore</button><button type="button" class="source-file" data-source="source-client-server-21" aria-pressed="false"><span aria-hidden="true">▤ </span>README.md</button></div><div class="source-panel" aria-live="polite"><p class="source-path"><code>client/src/main.js</code></p><p>Frontend entry point: starts the page. It imports page code, not backend Python.</p><p><a href="architecture-examples/01-layered-bookshop/client/src/main.js">Open the actual file</a></p><pre class="plain source-code"><code>import { showBooks } from &#x27;./pages/books.js&#x27;;
+showBooks();
+</code></pre></div><template id="source-client-server-0"><p class="source-path"><code>server/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/01-layered-bookshop/server/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-client-server-1"><p class="source-path"><code>server/app/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-client-server-2"><p class="source-path"><code>server/app/routes/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/routes/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-client-server-3"><p class="source-path"><code>server/app/services/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/services/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-client-server-4"><p class="source-path"><code>server/app/repositories/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/repositories/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-client-server-5"><p class="source-path"><code>server/app/db/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/db/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-client-server-6"><p class="source-path"><code>server/app/infrastructure/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/infrastructure/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-client-server-7"><p class="source-path"><code>client/index.html</code></p><p>The browser document: the page shell and module entry point. This example uses plain JavaScript so no frontend build tooling is needed.</p><p><a href="architecture-examples/01-layered-bookshop/client/index.html">Open the actual file</a></p><pre class="plain source-code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Bookshop&lt;/title&gt;
+&lt;body&gt;&lt;h1&gt;Books&lt;/h1&gt;&lt;p id=&quot;status&quot;&gt;Loading…&lt;/p&gt;&lt;ul id=&quot;books&quot;&gt;&lt;/ul&gt;
+&lt;script type=&quot;module&quot; src=&quot;/src/main.js&quot;&gt;&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+</code></pre></template><template id="source-client-server-8"><p class="source-path"><code>client/src/main.js</code></p><p>Frontend entry point: starts the page. It imports page code, not backend Python.</p><p><a href="architecture-examples/01-layered-bookshop/client/src/main.js">Open the actual file</a></p><pre class="plain source-code"><code>import { showBooks } from &#x27;./pages/books.js&#x27;;
+showBooks();
+</code></pre></template><template id="source-client-server-9"><p class="source-path"><code>client/src/pages/books.js</code></p><p>Screen behaviour: chooses DOM elements, loading/error states and how returned data appears.</p><p><a href="architecture-examples/01-layered-bookshop/client/src/pages/books.js">Open the actual file</a></p><pre class="plain source-code"><code>import { getBooks } from &#x27;../api/books.js&#x27;;
+
+export async function showBooks() {
+  const status = document.querySelector(&#x27;#status&#x27;);
+  const list = document.querySelector(&#x27;#books&#x27;);
+  try {
+    const books = await getBooks();
+    list.replaceChildren();
+    for (const book of books) {
+      const item = document.createElement(&#x27;li&#x27;);
+      item.textContent = book.title;
+      list.append(item);
+    }
+    status.textContent = `${books.length} available books`;
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+</code></pre></template><template id="source-client-server-10"><p class="source-path"><code>client/src/api/books.js</code></p><p>Frontend network helper: the screen calls this function; this function crosses the HTTP boundary.</p><p><a href="architecture-examples/01-layered-bookshop/client/src/api/books.js">Open the actual file</a></p><pre class="plain source-code"><code>export async function getBooks() {
+  const response = await fetch(&#x27;/api/books&#x27;);
+  if (!response.ok) throw new Error(`Could not load books (${response.status})`);
+  return response.json();
+}
+</code></pre></template><template id="source-client-server-11"><p class="source-path"><code>server/app/main.py</code></p><p>Backend entry point and HTTP adapter: starts the local server, serves the frontend, dispatches API requests and serialises responses.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/main.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+from server.app.db.connection import initialise
+from server.app.routes.books import list_books
+
+CLIENT = Path(__file__).resolve().parents[2] / &#x27;client&#x27;
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(CLIENT), **kwargs)
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if not path.startswith(&#x27;/api/&#x27;):
+            return super().do_GET()
+        status, data = list_books() if path == &#x27;/api/books&#x27; else (404, {&#x27;error&#x27;: &#x27;Not found&#x27;})
+        body = json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;)
+        self.send_header(&#x27;Content-Length&#x27;, str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+if __name__ == &#x27;__main__&#x27;:
+    initialise()
+    port = int(sys.argv[1]) if len(sys.argv) &gt; 1 else 8000
+    print(f&#x27;Open http://127.0.0.1:{port}&#x27;, flush=True)
+    ThreadingHTTPServer((&#x27;127.0.0.1&#x27;, port), Handler).serve_forever()
+</code></pre></template><template id="source-client-server-12"><p class="source-path"><code>server/app/routes/books.py</code></p><p>Route/controller boundary: delegates the use case and returns status plus response data. The HTTP adapter registers the URL.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/routes/books.py">Open the actual file</a></p><pre class="plain source-code"><code>from server.app.services.book_service import available_books
+
+def list_books():
+    return 200, available_books()
+</code></pre></template><template id="source-client-server-13"><p class="source-path"><code>server/app/services/book_service.py</code></p><p>Business/use-case layer: applies the available-stock rule and decides to use a short-lived cache.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/services/book_service.py">Open the actual file</a></p><pre class="plain source-code"><code>from server.app.repositories.book_repo import all_books
+from server.app.infrastructure.cache import remember
+
+def available_books():
+    def load():
+        return [book for book in all_books() if book[&#x27;stock&#x27;] &gt; 0]
+    return remember(&#x27;available-books&#x27;, load, seconds=5)
+</code></pre></template><template id="source-client-server-14"><p class="source-path"><code>server/app/repositories/book_repo.py</code></p><p>Persistence layer: owns SQL and converts rows to Python data. It does not decide HTTP statuses or render HTML.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/repositories/book_repo.py">Open the actual file</a></p><pre class="plain source-code"><code>from server.app.db.connection import connect
+
+def all_books():
+    with connect() as conn:
+        rows = conn.execute(&#x27;SELECT id, title, stock FROM books ORDER BY id&#x27;).fetchall()
+    return [dict(row) for row in rows]
+</code></pre></template><template id="source-client-server-15"><p class="source-path"><code>server/app/db/connection.py</code></p><p>Database plumbing: chooses the data location, configures connections and initialises the teaching schema.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/db/connection.py">Open the actual file</a></p><pre class="plain source-code"><code>import os
+import sqlite3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+DATA = Path(os.environ.get(&#x27;BOOKSHOP_DATA_DIR&#x27;, str(ROOT / &#x27;var&#x27;)))
+
+def connect():
+    DATA.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DATA / &#x27;books.sqlite3&#x27;)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def initialise():
+    schema = (ROOT / &#x27;migrations&#x27; / &#x27;001_books.sql&#x27;).read_text(encoding=&#x27;utf-8&#x27;)
+    with connect() as conn:
+        conn.executescript(schema)
+</code></pre></template><template id="source-client-server-16"><p class="source-path"><code>server/app/infrastructure/cache.py</code></p><p>A small process-local cache adapter. Multiple replicas would each have a separate copy; shared Redis would require a different adapter.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/infrastructure/cache.py">Open the actual file</a></p><pre class="plain source-code"><code>from threading import Lock
+from time import monotonic
+
+entries = {}
+lock = Lock()
+
+def remember(key, loader, seconds):
+    with lock:
+        now = monotonic()
+        if key in entries and entries[key][0] &gt; now:
+            return entries[key][1]
+        value = loader()
+        entries[key] = (monotonic() + seconds, value)
+        return value
+</code></pre></template><template id="source-client-server-17"><p class="source-path"><code>migrations/001_books.sql</code></p><p>Versioned schema/seed SQL. The actual SQLite database is generated under var/ when you start the server.</p><p><a href="architecture-examples/01-layered-bookshop/migrations/001_books.sql">Open the actual file</a></p><pre class="plain source-code"><code>CREATE TABLE IF NOT EXISTS books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    stock INTEGER NOT NULL CHECK (stock &gt;= 0)
+);
+INSERT OR IGNORE INTO books VALUES (7, &#x27;Dune&#x27;, 3);
+INSERT OR IGNORE INTO books VALUES (8, &#x27;Unavailable book&#x27;, 0);
+</code></pre></template><template id="source-client-server-18"><p class="source-path"><code>tests/test_books.py</code></p><p>A business-rule test uses a fake data source; a second test exercises the real SQLite query.</p><p><a href="architecture-examples/01-layered-bookshop/tests/test_books.py">Open the actual file</a></p><pre class="plain source-code"><code>import unittest
+from unittest.mock import patch
+from server.app.db.connection import initialise
+from server.app.infrastructure.cache import entries
+from server.app.repositories.book_repo import all_books
+from server.app.services.book_service import available_books
+
+class BookTests(unittest.TestCase):
+    def test_available_books_excludes_zero_stock(self):
+        entries.clear()
+        with patch(&#x27;server.app.services.book_service.all_books&#x27;, return_value=[
+            {&#x27;id&#x27;: 1, &#x27;title&#x27;: &#x27;A&#x27;, &#x27;stock&#x27;: 0},
+            {&#x27;id&#x27;: 2, &#x27;title&#x27;: &#x27;B&#x27;, &#x27;stock&#x27;: 2},
+        ]):
+            self.assertEqual([b[&#x27;id&#x27;] for b in available_books()], [2])
+
+    def test_real_repository_reads_seeded_books(self):
+        initialise()
+        self.assertIn(7, [b[&#x27;id&#x27;] for b in all_books()])
+</code></pre></template><template id="source-client-server-19"><p class="source-path"><code>.gitignore</code></p><p>Generated databases and Python caches belong on the local machine, not in version control.</p><p><a href="architecture-examples/01-layered-bookshop/.gitignore">Open the actual file</a></p><pre class="plain source-code"><code>var/
+__pycache__/
+*.pyc
+.env
+</code></pre></template><template id="source-client-server-20"><p class="source-path"><code>deployment/nginx.example.conf</code></p><p>Optional load-balancer configuration for two app replicas. This file is read by Nginx, not imported by Python. The Nginx configuration is illustrative and has not been executed here.</p><p><a href="architecture-examples/01-layered-bookshop/deployment/nginx.example.conf">Open the actual file</a></p><pre class="plain source-code"><code>events {}
+http {
+    upstream bookshop {
+        server 127.0.0.1:8000;
+        server 127.0.0.1:8003;
+    }
+    server {
+        listen 8080;
+        location / {
+            proxy_pass http://bookshop;
+        }
+    }
+}
+</code></pre></template><template id="source-client-server-21"><p class="source-path"><code>README.md</code></p><p>Setup/run instructions live at the project root. No third-party Python packages are required.</p><p><a href="architecture-examples/01-layered-bookshop/README.md">Open the actual file</a></p><pre class="plain source-code"><code># Layered bookshop
+
+Requires Python 3.10+. Open a terminal in this folder.
+
+Run: `python -m server.app.main`
+
+Visit http://127.0.0.1:8000. The page should list Dune; the zero-stock book is filtered out.
+
+Tests: `python -m unittest discover -s tests -v`
+
+This combines client-server communication, backend layers and a monolithic backend. The Python server serves both the static frontend and the JSON API. It is a local teaching server.
+
+Add a new book rule in services; a SQL query in repositories; an API mapping in routes/main; a screen in client/src/pages. Run from this root so Python can resolve the server package.
+
+Data is generated in var/. The cache is process-local and expires after five seconds. There is no write endpoint, login or stock reservation in this read-only example.
+
+Optional second replica: `python -m server.app.main 8003`. Both commands use the same source. deployment/nginx.example.conf shows how a separately installed Nginx could route port 8080 to the two replicas; that configuration is illustrative and has not been executed here.
+</code></pre></template></div><h4>Create and connect the files in this order</h4><ol class="steps"><li>Create <code>migrations/001_books.sql</code> with the table and sample books. Create <code>server/app/db/connection.py</code> to open SQLite and initialise that schema. The generated database lives in <code>var/</code>.</li><li>Create <code>repositories/book_repo.py</code> for SQL reads, then <code>services/book_service.py</code> for the rule “show books with stock”. Its optional cache lives in <code>infrastructure/cache.py</code>.</li><li>Create <code>routes/books.py</code> to call the use case. Create <code>main.py</code> to register <code>/api/books</code>, encode JSON and start the HTTP server. In a framework, decorators/router registration would perform this dispatch.</li><li>Create <code>client/index.html</code>, then <code>src/main.js</code>, <code>pages/books.js</code> and <code>api/books.js</code>. The API helper calls <code>fetch()</code>; the page displays the returned data.</li><li>Create the <code>__init__.py</code> package markers and run from the project root. Python imports use dotted module paths; JavaScript imports use relative file paths.</li></ol><h4>Run it</h4><p>Open a terminal in <code>architecture-examples/01-layered-bookshop/</code>:</p><pre class="plain build-command">python -m server.app.main
+# Open http://127.0.0.1:8000
+# Stop the server with Ctrl+C
+python -m unittest discover -s tests -v</pre><p><b>You should see:</b> Dune in the browser, with the zero-stock book excluded. This server serves both the frontend and API on port 8000, so the sample needs neither a separate frontend dev server nor CORS configuration.</p><h4>Follow the real imports</h4><p><code>index.html → main.js → pages/books.js → api/books.js</code>, then HTTP <code>GET /api/books</code>, then <code>main.py → routes/books.py → services/book_service.py → repositories/book_repo.py → db/connection.py</code>. Open each file above and find that connection in its contents.</p><p><b>Try building a change:</b> add a third book in the seed SQL using a new ID, restart, and check whether the service includes it for stock 0 versus stock 1. Then change only the browser list presentation. This separates data, rules and screen changes.</p></div>
+
+      <div class="project-detail"><h3>Explain it in an interview</h3><p>Try answering before opening the suggested reasoning.</p><details class="trace-exercise"><summary>Why can we not put all the rules in the frontend?</summary><p><b>Suggested reasoning:</b> The frontend can validate input for quick feedback, but the server must enforce permissions and business rules because a caller can bypass the UI and send requests directly. For a stock update, I would authenticate the caller, authorise the action and validate the update on the backend, with database constraints or transactions protecting concurrent changes.</p></details><details class="trace-exercise"><summary>The page loads but the book list is empty. How would you investigate?</summary><p><b>Suggested reasoning:</b> I would inspect the browser network request first: was it sent, to which URL, with what status and body? If no request was sent, inspect the page/helper. If the response is an error or wrong data, follow server logs, route, service and query. If JSON is correct, inspect frontend state and rendering. This narrows the problem before changing code.</p></details></div>
+
       <div class="quiz">
         <h3>Check yourself <span class="score"></span></h3>
         <div class="mcq" data-a="1">
@@ -361,9 +603,9 @@ Content-Type: text/html
           <p class="why">Never trust the client. A user can change what runs on their device, so rules that matter must run on the server.</p>
         </div>
         <div class="mcq" data-a="2">
-          <p class="q">You get <code>404</code>. Whose problem is it?</p>
-          <div class="opts"><button type="button">The server crashed</button><button type="button">The network is down</button><button type="button">The client asked for something that doesn't exist</button></div>
-          <p class="why">4xx codes mean the request was wrong (a bad path here). A server crash would be a 5xx code.</p>
+          <p class="q">You get <code>404</code>. What does it tell you?</p>
+          <div class="opts"><button type="button">The server crashed</button><button type="button">The network is down</button><button type="button">The requested resource was not found or is not being disclosed</button></div>
+          <p class="why">404 reports that the requested resource was not found (or is not disclosed). Check the URL and server routing/data; the code alone does not prove who introduced the problem. A server processing failure commonly produces 5xx.</p>
         </div>
         <div class="mcq" data-a="0">
           <p class="q">How does the server know it's still you on your next click?</p>
@@ -376,7 +618,7 @@ Content-Type: text/html
     <!-- ===================================================== 2 LAYERS / MVC -->
     <section id="layers" data-quiz>
       <h2>2. Layers (n-tier) and MVC</h2>
-      <p class="oneline">Split one program into layers. Each layer has one job and only talks to the layer below it.</p>
+      <p class="oneline">Separate responsibilities into layers. In a strict layered design, calls move through the layer below; other designs allow selected layers to be skipped.</p>
 
       <svg class="dg" viewBox="0 0 400 214" role="img" aria-label="Four stacked layers: presentation, business logic, data access, database. Each talks only to the one below.">
         <rect class="acc" x="70" y="8" width="260" height="38" rx="6"/><text x="200" y="32" text-anchor="middle">Presentation: what the user sees</text>
@@ -443,6 +685,102 @@ Content-Type: text/html
       </div>
       <p class="ex"><b>Real examples:</b> Django (Python) and Ruby on Rails are built around MVC-style code. A typical company app is three tiers: a web front end, an API server, and a database.</p>
 
+      <div class="project-detail build-guide" id="layers-files"><h3>Build it: put controller, business logic and SQL in their files</h3><p>Use the <a href="#client-server-files">same working bookshop</a>. These are the backend files, filtered to show the layers. They run in one process; the folder boundaries organise responsibilities.</p><p class="source-root"><b>Project root:</b> <code>architecture-examples/01-layered-bookshop/</code></p><p>Select a filename to see its contents and responsibility. Folders can be collapsed. The files are included in the download.</p><div class="source-browser"><div class="source-tree" role="group" aria-label="01-layered-bookshop files"><details class="source-folder" open><summary>server/</summary><div><details class="source-folder" open><summary>app/</summary><div><details class="source-folder" open><summary>db/</summary><div><button type="button" class="source-file" data-source="source-layers-4" aria-pressed="false"><span aria-hidden="true">▤ </span>connection.py</button></div></details><details class="source-folder" open><summary>repositories/</summary><div><button type="button" class="source-file" data-source="source-layers-3" aria-pressed="false"><span aria-hidden="true">▤ </span>book_repo.py</button></div></details><details class="source-folder" open><summary>routes/</summary><div><button type="button" class="source-file" data-source="source-layers-1" aria-pressed="false"><span aria-hidden="true">▤ </span>books.py</button></div></details><details class="source-folder" open><summary>services/</summary><div><button type="button" class="source-file" data-source="source-layers-2" aria-pressed="true"><span aria-hidden="true">▤ </span>book_service.py</button></div></details><button type="button" class="source-file" data-source="source-layers-0" aria-pressed="false"><span aria-hidden="true">▤ </span>main.py</button></div></details></div></details><details class="source-folder" open><summary>tests/</summary><div><button type="button" class="source-file" data-source="source-layers-5" aria-pressed="false"><span aria-hidden="true">▤ </span>test_books.py</button></div></details></div><div class="source-panel" aria-live="polite"><p class="source-path"><code>server/app/services/book_service.py</code></p><p>Business/use-case layer: applies the available-stock rule and decides to use a short-lived cache.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/services/book_service.py">Open the actual file</a></p><pre class="plain source-code"><code>from server.app.repositories.book_repo import all_books
+from server.app.infrastructure.cache import remember
+
+def available_books():
+    def load():
+        return [book for book in all_books() if book[&#x27;stock&#x27;] &gt; 0]
+    return remember(&#x27;available-books&#x27;, load, seconds=5)
+</code></pre></div><template id="source-layers-0"><p class="source-path"><code>server/app/main.py</code></p><p>Backend entry point and HTTP adapter: starts the local server, serves the frontend, dispatches API requests and serialises responses.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/main.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+from server.app.db.connection import initialise
+from server.app.routes.books import list_books
+
+CLIENT = Path(__file__).resolve().parents[2] / &#x27;client&#x27;
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(CLIENT), **kwargs)
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if not path.startswith(&#x27;/api/&#x27;):
+            return super().do_GET()
+        status, data = list_books() if path == &#x27;/api/books&#x27; else (404, {&#x27;error&#x27;: &#x27;Not found&#x27;})
+        body = json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;)
+        self.send_header(&#x27;Content-Length&#x27;, str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+if __name__ == &#x27;__main__&#x27;:
+    initialise()
+    port = int(sys.argv[1]) if len(sys.argv) &gt; 1 else 8000
+    print(f&#x27;Open http://127.0.0.1:{port}&#x27;, flush=True)
+    ThreadingHTTPServer((&#x27;127.0.0.1&#x27;, port), Handler).serve_forever()
+</code></pre></template><template id="source-layers-1"><p class="source-path"><code>server/app/routes/books.py</code></p><p>Route/controller boundary: delegates the use case and returns status plus response data. The HTTP adapter registers the URL.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/routes/books.py">Open the actual file</a></p><pre class="plain source-code"><code>from server.app.services.book_service import available_books
+
+def list_books():
+    return 200, available_books()
+</code></pre></template><template id="source-layers-2"><p class="source-path"><code>server/app/services/book_service.py</code></p><p>Business/use-case layer: applies the available-stock rule and decides to use a short-lived cache.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/services/book_service.py">Open the actual file</a></p><pre class="plain source-code"><code>from server.app.repositories.book_repo import all_books
+from server.app.infrastructure.cache import remember
+
+def available_books():
+    def load():
+        return [book for book in all_books() if book[&#x27;stock&#x27;] &gt; 0]
+    return remember(&#x27;available-books&#x27;, load, seconds=5)
+</code></pre></template><template id="source-layers-3"><p class="source-path"><code>server/app/repositories/book_repo.py</code></p><p>Persistence layer: owns SQL and converts rows to Python data. It does not decide HTTP statuses or render HTML.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/repositories/book_repo.py">Open the actual file</a></p><pre class="plain source-code"><code>from server.app.db.connection import connect
+
+def all_books():
+    with connect() as conn:
+        rows = conn.execute(&#x27;SELECT id, title, stock FROM books ORDER BY id&#x27;).fetchall()
+    return [dict(row) for row in rows]
+</code></pre></template><template id="source-layers-4"><p class="source-path"><code>server/app/db/connection.py</code></p><p>Database plumbing: chooses the data location, configures connections and initialises the teaching schema.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/db/connection.py">Open the actual file</a></p><pre class="plain source-code"><code>import os
+import sqlite3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+DATA = Path(os.environ.get(&#x27;BOOKSHOP_DATA_DIR&#x27;, str(ROOT / &#x27;var&#x27;)))
+
+def connect():
+    DATA.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DATA / &#x27;books.sqlite3&#x27;)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def initialise():
+    schema = (ROOT / &#x27;migrations&#x27; / &#x27;001_books.sql&#x27;).read_text(encoding=&#x27;utf-8&#x27;)
+    with connect() as conn:
+        conn.executescript(schema)
+</code></pre></template><template id="source-layers-5"><p class="source-path"><code>tests/test_books.py</code></p><p>A business-rule test uses a fake data source; a second test exercises the real SQLite query.</p><p><a href="architecture-examples/01-layered-bookshop/tests/test_books.py">Open the actual file</a></p><pre class="plain source-code"><code>import unittest
+from unittest.mock import patch
+from server.app.db.connection import initialise
+from server.app.infrastructure.cache import entries
+from server.app.repositories.book_repo import all_books
+from server.app.services.book_service import available_books
+
+class BookTests(unittest.TestCase):
+    def test_available_books_excludes_zero_stock(self):
+        entries.clear()
+        with patch(&#x27;server.app.services.book_service.all_books&#x27;, return_value=[
+            {&#x27;id&#x27;: 1, &#x27;title&#x27;: &#x27;A&#x27;, &#x27;stock&#x27;: 0},
+            {&#x27;id&#x27;: 2, &#x27;title&#x27;: &#x27;B&#x27;, &#x27;stock&#x27;: 2},
+        ]):
+            self.assertEqual([b[&#x27;id&#x27;] for b in available_books()], [2])
+
+    def test_real_repository_reads_seeded_books(self):
+        initialise()
+        self.assertIn(7, [b[&#x27;id&#x27;] for b in all_books()])
+</code></pre></template></div><h4>Which file do I edit?</h4><div class="tbl"><table><tr><th>Change to build</th><th>Start here</th></tr><tr><td>Add a new URL or HTTP response</td><td><code>routes/</code> plus registration in <code>main.py</code></td></tr><tr><td>Change which books a user may see</td><td><code>services/</code>; add domain models if rules need them</td></tr><tr><td>Change an SQL query</td><td><code>repositories/</code></td></tr><tr><td>Change connection settings</td><td><code>db/</code> or <code>config/</code></td></tr><tr><td>Change the schema</td><td><code>migrations/</code></td></tr><tr><td>Change page layout</td><td><code>client/src/pages/</code> or <code>components/</code></td></tr></table></div>
+<p><b>Why a model folder is optional here:</b> rows are small dictionaries. A larger system might add <code>domain/book.py</code> for business objects and <code>schemas/book_response.py</code> for request/response validation. Create them when those responsibilities exist, rather than putting empty classes in every example.</p><p><b>Common framework names:</b> Laravel often uses <code>app/Http/Controllers</code>, <code>app/Models</code>, <code>routes</code> and <code>resources/views</code>; Django commonly groups <code>models.py</code>, <code>views.py</code> and <code>urls.py</code> within a feature app. Framework naming differs; follow the calls and ownership. Frontend <code>api/</code> helpers are network clients, while backend <code>services/</code> contain use cases.</p></div>
+
+      <div class="project-detail"><h3>Explain it in an interview</h3><p>Try answering before opening the suggested reasoning.</p><details class="trace-exercise"><summary>Why use a service layer instead of putting everything in a controller?</summary><p><b>Suggested reasoning:</b> A controller translates the request and response; a service expresses a use case. Separating them lets another entry point reuse the use case and makes the rules easier to test without HTTP. For a tiny CRUD endpoint, a separate pass-through service may add little value; I would add a boundary when there is meaningful logic or reuse.</p></details><details class="trace-exercise"><summary>What changes if the database changes?</summary><p><b>Suggested reasoning:</b> The repository and connection/query code are the first places to inspect. A stable data-access interface can reduce changes elsewhere, but different transaction or query capabilities may affect the use case too. I would not promise that replacing the database means changing exactly one file.</p></details></div>
+
       <div class="quiz">
         <h3>Check yourself <span class="score"></span></h3>
         <div class="mcq" data-a="2">
@@ -492,7 +830,7 @@ Content-Type: text/html
       </svg>
 
       <h3>Monolith: everything in one program</h3>
-      <p>All features live in one codebase and run as one program. Inside, it's usually layered (section 2).</p>
+      <p>The application is built and released as one deployable unit, usually with internal layers or feature modules. It can run as multiple replicas; one repository alone does not define a monolith.</p>
       <ul>
         <li><b>Good:</b> simple to build, run, test and debug. Calling another feature is just a function call: fast and can't get lost on the network.</li>
         <li><b>Bad as it grows huge:</b> one bug can crash everything, every small change means redeploying the whole thing, and hundreds of developers trip over each other.</li>
@@ -501,7 +839,7 @@ Content-Type: text/html
       <h3>Microservices: many small programs</h3>
       <p>Each feature is its own small service with its own data. Services talk using HTTP or messages (section 4).</p>
       <ul>
-        <li><b>Good:</b> teams work and deploy separately; you can scale just the busy part (e.g. only search); one service crashing doesn't kill the rest.</li>
+        <li><b>Good:</b> teams work and deploy separately; you can scale just the busy part (e.g. only search); a failure may be contained, provided dependent services handle it; an order flow can still fail when a required payment service is unavailable.</li>
         <li><b>Bad:</b> the network is slow and unreliable compared with a function call; one user action may touch 10 services, so bugs are hard to trace; much more to run and monitor.</li>
       </ul>
 
@@ -520,6 +858,120 @@ Content-Type: text/html
       </div>
       <p class="ex"><b>Real examples:</b> Netflix and Amazon run hundreds of microservices. Shopify and Stack Overflow are well-known for running large, successful monoliths.</p>
 
+      <div class="project-detail build-guide" id="monolith-files"><h3>Build it: what moves when one backend becomes separate services?</h3><p>The first bookshop is one deployable backend even though its source has many folders. This second example has two entry points: books on port 8001 and orders on port 8002. It provides a read-only quote; no payment or order is created.</p><p class="source-root"><b>Project root:</b> <code>architecture-examples/02-split-services/</code></p><p>Select a filename to see its contents and responsibility. Folders can be collapsed. The files are included in the download.</p><div class="source-browser"><div class="source-tree" role="group" aria-label="02-split-services files"><details class="source-folder" open><summary>services/</summary><div><details class="source-folder" open><summary>books/</summary><div><button type="button" class="source-file" data-source="source-monolith-1" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-monolith-4" aria-pressed="false"><span aria-hidden="true">▤ </span>main.py</button><button type="button" class="source-file" data-source="source-monolith-3" aria-pressed="false"><span aria-hidden="true">▤ </span>repository.py</button></div></details><details class="source-folder" open><summary>orders/</summary><div><button type="button" class="source-file" data-source="source-monolith-2" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-monolith-5" aria-pressed="true"><span aria-hidden="true">▤ </span>book_client.py</button><button type="button" class="source-file" data-source="source-monolith-7" aria-pressed="false"><span aria-hidden="true">▤ </span>main.py</button><button type="button" class="source-file" data-source="source-monolith-6" aria-pressed="false"><span aria-hidden="true">▤ </span>service.py</button></div></details><button type="button" class="source-file" data-source="source-monolith-0" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button></div></details><button type="button" class="source-file" data-source="source-monolith-9" aria-pressed="false"><span aria-hidden="true">▤ </span>.gitignore</button><button type="button" class="source-file" data-source="source-monolith-8" aria-pressed="false"><span aria-hidden="true">▤ </span>README.md</button></div><div class="source-panel" aria-live="polite"><p class="source-path"><code>services/orders/book_client.py</code></p><p>Outbound network adapter owned by orders. This is where the cross-service URL, timeout and response parsing go.</p><p><a href="architecture-examples/02-split-services/services/orders/book_client.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+import os
+from urllib.request import urlopen
+
+BASE_URL = os.environ.get(&#x27;BOOKS_URL&#x27;, &#x27;http://127.0.0.1:8001&#x27;)
+
+def get_book(book_id):
+    with urlopen(f&#x27;{BASE_URL}/books/{book_id}&#x27;, timeout=3) as response:
+        return json.load(response)
+</code></pre></div><template id="source-monolith-0"><p class="source-path"><code>services/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/02-split-services/services/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-monolith-1"><p class="source-path"><code>services/books/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/02-split-services/services/books/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-monolith-2"><p class="source-path"><code>services/orders/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/02-split-services/services/orders/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-monolith-3"><p class="source-path"><code>services/books/repository.py</code></p><p>Private book data owned by the books service. Another service uses its API instead of importing this module.</p><p><a href="architecture-examples/02-split-services/services/books/repository.py">Open the actual file</a></p><pre class="plain source-code"><code>BOOKS = {7: {&#x27;id&#x27;: 7, &#x27;title&#x27;: &#x27;Dune&#x27;, &#x27;price_cents&#x27;: 1200}}
+
+def find(book_id):
+    return BOOKS.get(book_id)
+</code></pre></template><template id="source-monolith-4"><p class="source-path"><code>services/books/main.py</code></p><p>Books service entry point. Run it as its own process; it exposes its own HTTP endpoint.</p><p><a href="architecture-examples/02-split-services/services/books/main.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from services.books.repository import find
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        try:
+            prefix, book_id = self.path.rsplit(&#x27;/&#x27;, 1)
+            book = find(int(book_id)) if prefix == &#x27;/books&#x27; else None
+        except ValueError:
+            book = None
+        body = json.dumps(book or {&#x27;error&#x27;: &#x27;Book not found&#x27;}).encode()
+        self.send_response(200 if book else 404)
+        self.send_header(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;)
+        self.send_header(&#x27;Content-Length&#x27;, str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+if __name__ == &#x27;__main__&#x27;:
+    ThreadingHTTPServer((&#x27;127.0.0.1&#x27;, 8001), Handler).serve_forever()
+</code></pre></template><template id="source-monolith-5"><p class="source-path"><code>services/orders/book_client.py</code></p><p>Outbound network adapter owned by orders. This is where the cross-service URL, timeout and response parsing go.</p><p><a href="architecture-examples/02-split-services/services/orders/book_client.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+import os
+from urllib.request import urlopen
+
+BASE_URL = os.environ.get(&#x27;BOOKS_URL&#x27;, &#x27;http://127.0.0.1:8001&#x27;)
+
+def get_book(book_id):
+    with urlopen(f&#x27;{BASE_URL}/books/{book_id}&#x27;, timeout=3) as response:
+        return json.load(response)
+</code></pre></template><template id="source-monolith-6"><p class="source-path"><code>services/orders/service.py</code></p><p>Orders use case: validates quantity and computes a quote from the books API. No order or payment is created by this read-only example.</p><p><a href="architecture-examples/02-split-services/services/orders/service.py">Open the actual file</a></p><pre class="plain source-code"><code>from services.orders.book_client import get_book
+
+def quote(book_id, quantity):
+    if type(book_id) is not int or type(quantity) is not int or quantity &lt; 1:
+        raise ValueError(&#x27;book_id and a positive integer quantity are required&#x27;)
+    book = get_book(book_id)
+    return {&#x27;book_id&#x27;: book_id, &#x27;quantity&#x27;: quantity,
+            &#x27;total_cents&#x27;: book[&#x27;price_cents&#x27;] * quantity}
+</code></pre></template><template id="source-monolith-7"><p class="source-path"><code>services/orders/main.py</code></p><p>Orders service entry point. Its incoming API dispatches to its service; network failures are mapped to a response.</p><p><a href="architecture-examples/02-split-services/services/orders/main.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.error import HTTPError, URLError
+from services.orders.service import quote
+
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        try:
+            if self.path != &#x27;/quotes&#x27;:
+                status, data = 404, {&#x27;error&#x27;: &#x27;Not found&#x27;}
+            else:
+                request = json.loads(self.rfile.read(int(self.headers.get(&#x27;Content-Length&#x27;, &#x27;0&#x27;))))
+                if not isinstance(request, dict):
+                    raise ValueError(&#x27;JSON object required&#x27;)
+                data = quote(request.get(&#x27;book_id&#x27;), request.get(&#x27;quantity&#x27;))
+                status = 200
+        except HTTPError as error:
+            status, data = (404, {&#x27;error&#x27;: &#x27;Book not found&#x27;}) if error.code == 404 else (502, {&#x27;error&#x27;: &#x27;Books upstream failed&#x27;})
+        except (URLError, TimeoutError):
+            status, data = 502, {&#x27;error&#x27;: &#x27;Books service unavailable&#x27;}
+        except (ValueError, TypeError):
+            status, data = 400, {&#x27;error&#x27;: &#x27;Invalid quote request&#x27;}
+        body = json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;)
+        self.send_header(&#x27;Content-Length&#x27;, str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+if __name__ == &#x27;__main__&#x27;:
+    ThreadingHTTPServer((&#x27;127.0.0.1&#x27;, 8002), Handler).serve_forever()
+</code></pre></template><template id="source-monolith-8"><p class="source-path"><code>README.md</code></p><p>Two-terminal startup and an example request make the process boundary explicit.</p><p><a href="architecture-examples/02-split-services/README.md">Open the actual file</a></p><pre class="plain source-code"><code># Two separate services
+
+Requires Python 3.10+. Run both commands from this project root, in separate terminals:
+
+1. `python -m services.books.main` (port 8001)
+2. `python -m services.orders.main` (port 8002)
+
+In a third PowerShell terminal:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8002/quotes -ContentType application/json -Body &#x27;{&quot;book_id&quot;:7,&quot;quantity&quot;:2}&#x27;
+```
+
+Expect total_cents 2400. Stop the books service and repeat: orders returns 502.
+
+This demonstrates separate entry points and HTTP communication. A production service would own persistent data, tests, dependency/build configuration and deployment configuration. The small dictionaries and standard-library servers keep those operational concerns out of this local read-only quote demo.
+</code></pre></template><template id="source-monolith-9"><p class="source-path"><code>.gitignore</code></p><p>Keep generated data, caches and local configuration out of version control.</p><p><a href="architecture-examples/02-split-services/.gitignore">Open the actual file</a></p><pre class="plain source-code"><code>var/
+__pycache__/
+*.pyc
+.env
+.aws-sam/
+</code></pre></template></div><h4>Build order</h4><ol class="steps"><li>Build <code>services/books/repository.py</code> and <code>services/books/main.py</code>. Start this service and verify <code>GET /books/7</code>.</li><li>Build <code>services/orders/book_client.py</code>. It requests book data over HTTP instead of importing the books repository.</li><li>Build <code>orders/service.py</code> for quote rules, then <code>orders/main.py</code> for the incoming <code>POST /quotes</code> endpoint.</li><li>Start each entry point separately. In a larger system, each service would own its dependency manifest, tests, persistent schema and release/deployment settings. One shared repository is still possible.</li></ol><pre class="plain build-command"># Terminal 1, from 02-split-services/
+python -m services.books.main
+# Terminal 2, same project root
+python -m services.orders.main
+# Terminal 3, PowerShell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8002/quotes -ContentType application/json -Body &#x27;{&quot;book_id&quot;:7,&quot;quantity&quot;:2}&#x27;</pre><p><b>Expected:</b> <code>total_cents</code> is 2400. Stop books and repeat: orders reports an unavailable upstream. The important new file is the outbound API client; the important new runtime boundary is the separately running service. In the original monolith, the equivalent connection could be an ordinary Python import/function call.</p></div>
+
+      <div class="project-detail"><h3>Explain it in an interview</h3><p>Try answering before opening the suggested reasoning.</p><details class="trace-exercise"><summary>Why start with a monolith, and what would justify splitting it?</summary><p><b>Suggested reasoning:</b> For a small team, one deployable application reduces deployment and cross-service failure handling. I would keep feature boundaries clear. I would consider a split for a concrete need such as independent ownership/releases or a workload that needs separate scaling, then weigh that against operational and data-consistency costs. More users alone do not require microservices.</p></details><details class="trace-exercise"><summary>A payment request times out. Can the orders service just retry?</summary><p><b>Suggested reasoning:</b> A timeout does not tell us whether the payment happened. A blind retry could charge twice. I would use a stable idempotency key supported by the payment system, track the order/payment state and reconcile uncertain outcomes. Splitting services introduces failure cases that a folder diagram alone does not show.</p></details></div>
+
       <div class="quiz">
         <h3>Check yourself <span class="score"></span></h3>
         <div class="mcq" data-a="0">
@@ -530,7 +982,7 @@ Content-Type: text/html
         <div class="mcq" data-a="2">
           <p class="q">What's a real cost of microservices?</p>
           <div class="opts"><button type="button">You can't use databases</button><button type="button">Code must be written in one language</button><button type="button">Calls between parts go over the network, which is slower and can fail</button></div>
-          <p class="why">A function call takes nanoseconds and can't get lost. A network call takes milliseconds and might time out.</p>
+          <p class="why">An in-process call avoids a network hop. A cross-service call adds network/protocol overhead and can time out; exact timings depend on the work and environment.</p>
         </div>
         <div class="mcq" data-a="1">
           <p class="q">Search traffic is 50× higher than everything else. What do microservices let you do?</p>
@@ -622,6 +1074,113 @@ update stock for order 42</span></pre>
       </div>
       <p class="ex"><b>Real examples:</b> RabbitMQ and Amazon SQS (queues), Apache Kafka (event streams), YouTube processing your upload after you've left the page, food-delivery apps sending "order placed" to the restaurant, driver and payment systems.</p>
 
+      <div class="project-detail build-guide" id="events-files"><h3>Build it: a producer folder, a broker adapter and a worker folder</h3><p>This local example has a producer command and a separately running receipt worker. A small SQLite-backed queue adapter keeps jobs between commands. It deliberately supports one worker; a production broker adds multi-worker claiming, delivery controls and subscriptions.</p><p class="source-root"><b>Project root:</b> <code>architecture-examples/03-queue-worker/</code></p><p>Select a filename to see its contents and responsibility. Folders can be collapsed. The files are included in the download.</p><div class="source-browser"><div class="source-tree" role="group" aria-label="03-queue-worker files"><details class="source-folder" open><summary>app/</summary><div><button type="button" class="source-file" data-source="source-events-0" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-events-4" aria-pressed="false"><span aria-hidden="true">▤ </span>publish.py</button></div></details><details class="source-folder" open><summary>messaging/</summary><div><button type="button" class="source-file" data-source="source-events-1" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-events-3" aria-pressed="false"><span aria-hidden="true">▤ </span>broker.py</button></div></details><details class="source-folder" open><summary>workers/</summary><div><button type="button" class="source-file" data-source="source-events-2" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-events-5" aria-pressed="true"><span aria-hidden="true">▤ </span>receipt_worker.py</button></div></details><button type="button" class="source-file" data-source="source-events-7" aria-pressed="false"><span aria-hidden="true">▤ </span>.gitignore</button><button type="button" class="source-file" data-source="source-events-6" aria-pressed="false"><span aria-hidden="true">▤ </span>README.md</button></div><div class="source-panel" aria-live="polite"><p class="source-path"><code>workers/receipt_worker.py</code></p><p>Worker entry point. Reads jobs, writes a stable per-order receipt and acknowledges success. --once makes the example easy to inspect.</p><p><a href="architecture-examples/03-queue-worker/workers/receipt_worker.py">Open the actual file</a></p><pre class="plain source-code"><code>import sys
+from time import sleep
+from messaging.broker import DATA, next_job, acknowledge
+
+def process_one():
+    job = next_job()
+    if job is None:
+        return False
+    job_id, order = job
+    receipts = DATA / &#x27;receipts&#x27;
+    receipts.mkdir(parents=True, exist_ok=True)
+    (receipts / f&quot;order-{order[&#x27;order_id&#x27;]}.txt&quot;).write_text(
+        f&quot;Total cents: {order[&#x27;total_cents&#x27;]}\n&quot;, encoding=&#x27;utf-8&#x27;)
+    acknowledge(job_id)
+    print(&#x27;Finished receipt for order&#x27;, order[&#x27;order_id&#x27;], flush=True)
+    return True
+
+if __name__ == &#x27;__main__&#x27;:
+    if &#x27;--once&#x27; in sys.argv:
+        process_one()
+    else:
+        while True:
+            if not process_one():
+                sleep(1)
+</code></pre></div><template id="source-events-0"><p class="source-path"><code>app/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/03-queue-worker/app/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-events-1"><p class="source-path"><code>messaging/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/03-queue-worker/messaging/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-events-2"><p class="source-path"><code>workers/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/03-queue-worker/workers/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-events-3"><p class="source-path"><code>messaging/broker.py</code></p><p>Local durable queue adapter backed by SQLite, shared by producer and worker. This demo allows one worker and keeps jobs pending until processing succeeds.</p><p><a href="architecture-examples/03-queue-worker/messaging/broker.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+import os
+import sqlite3
+from pathlib import Path
+
+DATA = Path(os.environ.get(&#x27;QUEUE_DATA_DIR&#x27;, str(Path(__file__).resolve().parents[1] / &#x27;var&#x27;)))
+
+def connect():
+    DATA.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DATA / &#x27;jobs.sqlite3&#x27;)
+    conn.execute(&#x27;CREATE TABLE IF NOT EXISTS jobs (id INTEGER PRIMARY KEY, payload TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)&#x27;)
+    return conn
+
+def publish(payload):
+    with connect() as conn:
+        result = conn.execute(&#x27;INSERT INTO jobs(payload) VALUES (?)&#x27;, (json.dumps(payload),))
+        return result.lastrowid
+
+def next_job():
+    with connect() as conn:
+        row = conn.execute(&#x27;SELECT id, payload FROM jobs WHERE done=0 ORDER BY id LIMIT 1&#x27;).fetchone()
+    return (row[0], json.loads(row[1])) if row else None
+
+def acknowledge(job_id):
+    with connect() as conn:
+        conn.execute(&#x27;UPDATE jobs SET done=1 WHERE id=?&#x27;, (job_id,))
+</code></pre></template><template id="source-events-4"><p class="source-path"><code>app/publish.py</code></p><p>Producer entry point. Creates a job and finishes without generating the receipt itself.</p><p><a href="architecture-examples/03-queue-worker/app/publish.py">Open the actual file</a></p><pre class="plain source-code"><code>from messaging.broker import publish
+
+if __name__ == &#x27;__main__&#x27;:
+    job_id = publish({&#x27;order_id&#x27;: 42, &#x27;total_cents&#x27;: 2400})
+    print(&#x27;Queued receipt job&#x27;, job_id)
+</code></pre></template><template id="source-events-5"><p class="source-path"><code>workers/receipt_worker.py</code></p><p>Worker entry point. Reads jobs, writes a stable per-order receipt and acknowledges success. --once makes the example easy to inspect.</p><p><a href="architecture-examples/03-queue-worker/workers/receipt_worker.py">Open the actual file</a></p><pre class="plain source-code"><code>import sys
+from time import sleep
+from messaging.broker import DATA, next_job, acknowledge
+
+def process_one():
+    job = next_job()
+    if job is None:
+        return False
+    job_id, order = job
+    receipts = DATA / &#x27;receipts&#x27;
+    receipts.mkdir(parents=True, exist_ok=True)
+    (receipts / f&quot;order-{order[&#x27;order_id&#x27;]}.txt&quot;).write_text(
+        f&quot;Total cents: {order[&#x27;total_cents&#x27;]}\n&quot;, encoding=&#x27;utf-8&#x27;)
+    acknowledge(job_id)
+    print(&#x27;Finished receipt for order&#x27;, order[&#x27;order_id&#x27;], flush=True)
+    return True
+
+if __name__ == &#x27;__main__&#x27;:
+    if &#x27;--once&#x27; in sys.argv:
+        process_one()
+    else:
+        while True:
+            if not process_one():
+                sleep(1)
+</code></pre></template><template id="source-events-6"><p class="source-path"><code>README.md</code></p><p>Explains the run order, generated output and the precise limitations of the queue implementation.</p><p><a href="architecture-examples/03-queue-worker/README.md">Open the actual file</a></p><pre class="plain source-code"><code># Producer and worker
+
+Requires Python 3.10+. From this folder:
+
+1. `python -m app.publish`
+2. `python -m workers.receipt_worker --once`
+3. Open var/receipts/order-42.txt.
+
+The producer and worker are separate processes and communicate through a SQLite-backed pending-job table. The producer can run while the worker is stopped. Run the worker without --once to poll continuously; stop it with Ctrl+C.
+
+This teaching adapter supports ONE worker. It does not implement multi-worker claiming, leases, dead-letter handling or broker-style subscriptions. Replace messaging/broker.py with a real queue integration when learning those features. An unacknowledged job remains pending; the stable output filename makes repeating this particular write safe for the same order data. This is not payment processing or a general exactly-once guarantee.
+
+Generated state lives in var/. Python queues in memory would not connect these two separate commands.
+</code></pre></template><template id="source-events-7"><p class="source-path"><code>.gitignore</code></p><p>Keep generated data, caches and local configuration out of version control.</p><p><a href="architecture-examples/03-queue-worker/.gitignore">Open the actual file</a></p><pre class="plain source-code"><code>var/
+__pycache__/
+*.pyc
+.env
+.aws-sam/
+</code></pre></template></div><h4>Build order</h4><ol class="steps"><li>Create <code>messaging/broker.py</code> with three operations: publish, get the next job, acknowledge completion. This is the storage/communication boundary.</li><li>Create <code>app/publish.py</code>. It describes the job and calls the broker; it does not generate the receipt.</li><li>Create <code>workers/receipt_worker.py</code>. It performs the slow work and acknowledges after success. The folder becomes a running worker only when you start its entry point.</li></ol><pre class="plain build-command"># From 03-queue-worker/
+python -m app.publish
+python -m workers.receipt_worker --once
+# Open var/receipts/order-42.txt</pre><p><b>Expected:</b> the receipt appears after the worker runs. Without <code>--once</code>, the worker keeps polling. This illustrates a work queue, not a pub/sub implementation. For pub/sub, add event contracts and separate subscriptions/consumer entry points for receipts, analytics and other listeners. Multiple consumers sharing this one pending-job table would need an atomic claiming design first.</p></div>
+
+      <div class="project-detail"><h3>Explain it in an interview</h3><p>Try answering before opening the suggested reasoning.</p><details class="trace-exercise"><summary>Why not just call the email function before returning the response?</summary><p><b>Suggested reasoning:</b> That is a reasonable simple start if email is quick and reliable enough for the requirements. A queue becomes useful when slow or failing email should not hold up the user, or when traffic spikes. It adds a broker, workers, monitoring and delayed completion, so I would explain what the API has accepted versus what has actually finished.</p></details><details class="trace-exercise"><summary>What if a worker crashes just after doing the work?</summary><p><b>Suggested reasoning:</b> The broker may redeliver the unacknowledged message. I would design the effect to be safely repeatable, using an event ID, an atomic database constraint/transaction or a downstream idempotency key as appropriate. A separate check-then-act can race, and acknowledging before doing the work risks losing it.</p></details></div>
+
       <div class="quiz">
         <h3>Check yourself <span class="score"></span></h3>
         <div class="mcq" data-a="1">
@@ -648,15 +1207,15 @@ update stock for order 42</span></pre>
       <p class="oneline">The parts nearly every real system is made from. Each one fixes a specific problem.</p>
 
       <h3>Caching: keep answers you'll need again close by</h3>
-      <p>Reading from a database can take ~50 ms. Reading from memory takes ~1 ms or less. A <b>cache</b> stores recent answers in fast memory so repeat questions skip the slow trip.</p>
+      <p>A cache can avoid repeated expensive database work. Actual latency depends on the query, indexes, network and cache location; an indexed database read may already be fast. A <b>cache</b> stores recent answers in fast memory so repeat questions skip the slow trip.</p>
       <svg class="dg" viewBox="0 0 400 165" role="img" aria-label="The app checks the cache first. On a hit it answers fast; on a miss it reads the database and saves the answer in the cache.">
         <rect class="box" x="6" y="62" width="90" height="40" rx="6"/><text x="51" y="87" text-anchor="middle">App</text>
         <path class="lna" d="M97 72 L176 36" marker-end="url(#arra)"/><text x="8" y="50" class="s">1. check first</text>
         <path class="ln" d="M97 92 L176 128" marker-end="url(#arr)"/><text x="8" y="122" class="s">2. only on a miss</text>
         <rect class="acc" x="178" y="12" width="110" height="40" rx="6"/><text x="233" y="37" text-anchor="middle">Cache</text>
         <rect class="box" x="178" y="112" width="110" height="40" rx="6"/><text x="233" y="137" text-anchor="middle">Database</text>
-        <text x="298" y="30" class="s">in memory</text><text x="298" y="45" class="s">≈ 1 ms</text>
-        <text x="298" y="130" class="s">on disk</text><text x="298" y="145" class="s">≈ 50 ms</text>
+        <text x="298" y="30" class="s">in memory</text><text x="298" y="45" class="s">cache hit</text>
+        <text x="298" y="130" class="s">on disk</text><text x="298" y="145" class="s">query cost</text>
       </svg>
       <p>A cache is basically a dict. (It's the same idea as memoisation and <code>lru_cache</code> in dynamic programming.)</p>
       <pre>&gt;&gt;&gt; cache = {}
@@ -719,7 +1278,7 @@ users
         <tr><th></th><th>SQL (PostgreSQL, MySQL, SQLite)</th><th>NoSQL (MongoDB, DynamoDB, Redis)</th></tr>
         <tr><td><b>Shape</b></td><td>Fixed tables and columns</td><td>Flexible documents, key-value pairs, and more</td></tr>
         <tr><td><b>Strong at</b></td><td>Joining related data, strict correctness (money, stock)</td><td>Huge scale, fast simple lookups, data whose shape changes</td></tr>
-        <tr><td><b>Weak at</b></td><td>Spreading over many machines is harder</td><td>Joins and multi-record guarantees are weaker or missing</td></tr>
+        <tr><td><b>Weak at</b></td><td>Spreading over many machines is harder</td><td>Relational joins may be absent; transaction scope and consistency guarantees vary by product</td></tr>
         <tr><td><b>Pick when</b></td><td>Your default. Most apps.</td><td>You know your access pattern and need the scale or flexibility</td></tr>
       </table></div>
 
@@ -733,7 +1292,118 @@ users
         <tr><td><code>PUT /books/7</code></td><td>Replace book 7</td><td><code>200</code></td></tr>
         <tr><td><code>DELETE /books/7</code></td><td>Delete book 7</td><td><code>204 No Content</code></td></tr>
       </table></div>
-      <p>Data usually travels as JSON, which looks just like a Python dict: <code>{"id": 7, "title": "Dune"}</code>. A <code>GET</code> should never change anything, so it's safe to repeat or cache.</p>
+      <p>Data often travels as JSON, whose object syntax resembles a Python dict: <code>{"id": 7, "title": "Dune"}</code>. A <code>GET</code> should not request a business-state change. Logging may still occur; caching also depends on headers, authentication and response content.</p>
+
+      <div class="project-detail build-guide" id="blocks-files"><h3>Build it: where cache, database and deployment settings belong</h3><p>These are the actual infrastructure-related files from the first bookshop. The database and cache adapters are called by Python. The proxy configuration is consumed by a separate web-server program.</p><p class="source-root"><b>Project root:</b> <code>architecture-examples/01-layered-bookshop/</code></p><p>Select a filename to see its contents and responsibility. Folders can be collapsed. The files are included in the download.</p><div class="source-browser"><div class="source-tree" role="group" aria-label="01-layered-bookshop files"><details class="source-folder" open><summary>deployment/</summary><div><button type="button" class="source-file" data-source="source-blocks-6" aria-pressed="false"><span aria-hidden="true">▤ </span>nginx.example.conf</button></div></details><details class="source-folder" open><summary>migrations/</summary><div><button type="button" class="source-file" data-source="source-blocks-4" aria-pressed="false"><span aria-hidden="true">▤ </span>001_books.sql</button></div></details><details class="source-folder" open><summary>server/</summary><div><details class="source-folder" open><summary>app/</summary><div><details class="source-folder" open><summary>db/</summary><div><button type="button" class="source-file" data-source="source-blocks-2" aria-pressed="false"><span aria-hidden="true">▤ </span>connection.py</button></div></details><details class="source-folder" open><summary>infrastructure/</summary><div><button type="button" class="source-file" data-source="source-blocks-3" aria-pressed="true"><span aria-hidden="true">▤ </span>cache.py</button></div></details><details class="source-folder" open><summary>services/</summary><div><button type="button" class="source-file" data-source="source-blocks-1" aria-pressed="false"><span aria-hidden="true">▤ </span>book_service.py</button></div></details><button type="button" class="source-file" data-source="source-blocks-0" aria-pressed="false"><span aria-hidden="true">▤ </span>main.py</button></div></details></div></details><button type="button" class="source-file" data-source="source-blocks-5" aria-pressed="false"><span aria-hidden="true">▤ </span>.gitignore</button></div><div class="source-panel" aria-live="polite"><p class="source-path"><code>server/app/infrastructure/cache.py</code></p><p>A small process-local cache adapter. Multiple replicas would each have a separate copy; shared Redis would require a different adapter.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/infrastructure/cache.py">Open the actual file</a></p><pre class="plain source-code"><code>from threading import Lock
+from time import monotonic
+
+entries = {}
+lock = Lock()
+
+def remember(key, loader, seconds):
+    with lock:
+        now = monotonic()
+        if key in entries and entries[key][0] &gt; now:
+            return entries[key][1]
+        value = loader()
+        entries[key] = (monotonic() + seconds, value)
+        return value
+</code></pre></div><template id="source-blocks-0"><p class="source-path"><code>server/app/main.py</code></p><p>Backend entry point and HTTP adapter: starts the local server, serves the frontend, dispatches API requests and serialises responses.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/main.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+from server.app.db.connection import initialise
+from server.app.routes.books import list_books
+
+CLIENT = Path(__file__).resolve().parents[2] / &#x27;client&#x27;
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(CLIENT), **kwargs)
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if not path.startswith(&#x27;/api/&#x27;):
+            return super().do_GET()
+        status, data = list_books() if path == &#x27;/api/books&#x27; else (404, {&#x27;error&#x27;: &#x27;Not found&#x27;})
+        body = json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;)
+        self.send_header(&#x27;Content-Length&#x27;, str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+if __name__ == &#x27;__main__&#x27;:
+    initialise()
+    port = int(sys.argv[1]) if len(sys.argv) &gt; 1 else 8000
+    print(f&#x27;Open http://127.0.0.1:{port}&#x27;, flush=True)
+    ThreadingHTTPServer((&#x27;127.0.0.1&#x27;, port), Handler).serve_forever()
+</code></pre></template><template id="source-blocks-1"><p class="source-path"><code>server/app/services/book_service.py</code></p><p>Business/use-case layer: applies the available-stock rule and decides to use a short-lived cache.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/services/book_service.py">Open the actual file</a></p><pre class="plain source-code"><code>from server.app.repositories.book_repo import all_books
+from server.app.infrastructure.cache import remember
+
+def available_books():
+    def load():
+        return [book for book in all_books() if book[&#x27;stock&#x27;] &gt; 0]
+    return remember(&#x27;available-books&#x27;, load, seconds=5)
+</code></pre></template><template id="source-blocks-2"><p class="source-path"><code>server/app/db/connection.py</code></p><p>Database plumbing: chooses the data location, configures connections and initialises the teaching schema.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/db/connection.py">Open the actual file</a></p><pre class="plain source-code"><code>import os
+import sqlite3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+DATA = Path(os.environ.get(&#x27;BOOKSHOP_DATA_DIR&#x27;, str(ROOT / &#x27;var&#x27;)))
+
+def connect():
+    DATA.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DATA / &#x27;books.sqlite3&#x27;)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def initialise():
+    schema = (ROOT / &#x27;migrations&#x27; / &#x27;001_books.sql&#x27;).read_text(encoding=&#x27;utf-8&#x27;)
+    with connect() as conn:
+        conn.executescript(schema)
+</code></pre></template><template id="source-blocks-3"><p class="source-path"><code>server/app/infrastructure/cache.py</code></p><p>A small process-local cache adapter. Multiple replicas would each have a separate copy; shared Redis would require a different adapter.</p><p><a href="architecture-examples/01-layered-bookshop/server/app/infrastructure/cache.py">Open the actual file</a></p><pre class="plain source-code"><code>from threading import Lock
+from time import monotonic
+
+entries = {}
+lock = Lock()
+
+def remember(key, loader, seconds):
+    with lock:
+        now = monotonic()
+        if key in entries and entries[key][0] &gt; now:
+            return entries[key][1]
+        value = loader()
+        entries[key] = (monotonic() + seconds, value)
+        return value
+</code></pre></template><template id="source-blocks-4"><p class="source-path"><code>migrations/001_books.sql</code></p><p>Versioned schema/seed SQL. The actual SQLite database is generated under var/ when you start the server.</p><p><a href="architecture-examples/01-layered-bookshop/migrations/001_books.sql">Open the actual file</a></p><pre class="plain source-code"><code>CREATE TABLE IF NOT EXISTS books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    stock INTEGER NOT NULL CHECK (stock &gt;= 0)
+);
+INSERT OR IGNORE INTO books VALUES (7, &#x27;Dune&#x27;, 3);
+INSERT OR IGNORE INTO books VALUES (8, &#x27;Unavailable book&#x27;, 0);
+</code></pre></template><template id="source-blocks-5"><p class="source-path"><code>.gitignore</code></p><p>Generated databases and Python caches belong on the local machine, not in version control.</p><p><a href="architecture-examples/01-layered-bookshop/.gitignore">Open the actual file</a></p><pre class="plain source-code"><code>var/
+__pycache__/
+*.pyc
+.env
+</code></pre></template><template id="source-blocks-6"><p class="source-path"><code>deployment/nginx.example.conf</code></p><p>Optional load-balancer configuration for two app replicas. This file is read by Nginx, not imported by Python. The Nginx configuration is illustrative and has not been executed here.</p><p><a href="architecture-examples/01-layered-bookshop/deployment/nginx.example.conf">Open the actual file</a></p><pre class="plain source-code"><code>events {}
+http {
+    upstream bookshop {
+        server 127.0.0.1:8000;
+        server 127.0.0.1:8003;
+    }
+    server {
+        listen 8080;
+        location / {
+            proxy_pass http://bookshop;
+        }
+    }
+}
+</code></pre></template></div><h4>Build and inspect</h4><ol class="steps"><li>Run the original bookshop. <code>connection.py</code> creates <code>var/books.sqlite3</code> and initialises the SQL schema.</li><li>Find the <code>remember()</code> call in <code>book_service.py</code>. The first call loads SQL data; later calls can reuse the cached result for five seconds. The demo cache belongs to one process.</li><li>Start a second app replica from the same source with <code>python -m server.app.main 8003</code>. There is no second copy of the source tree.</li><li>Inspect <code>deployment/nginx.example.conf</code>: its upstream lists ports 8000 and 8003; its server listens on 8080. Nginx would read this configuration. This optional configuration has not been executed here.</li></ol><p><b>Where does a real Redis client go?</b> Usually in <code>infrastructure/cache.py</code> or a similarly named adapter, with connection settings in configuration. Business code requests a cached value through that boundary. The Redis server itself is a separately running process; a folder called <code>redis/</code> does not start one.</p></div>
+
+      <div class="project-detail"><h3>Explain it in an interview</h3><p>Try answering before opening the suggested reasoning.</p><details class="trace-exercise"><summary>The site is slow. Would you add a cache or more servers?</summary><p><b>Suggested reasoning:</b> First I would measure where latency and resource use occur. Repeated expensive reads may benefit from caching; overloaded application instances may benefit from replicas; a poor database query may need an index or query change. More app servers can worsen an overloaded database. I would name the evidence that supports the change.</p></details><details class="trace-exercise"><summary>What is the cost of caching stock availability?</summary><p><b>Suggested reasoning:</b> A cached value may be stale, so I would separate a convenient displayed estimate from the authoritative reservation decision. The reservation must enforce availability against the authoritative store with concurrency protection. Expiry and invalidation help freshness, but I would not claim they automatically prevent overselling.</p></details></div>
 
       <div class="quiz">
         <h3>Check yourself <span class="score"></span></h3>
@@ -750,7 +1420,7 @@ users
         <div class="mcq" data-a="2">
           <p class="q">In REST, how do you add a new book?</p>
           <div class="opts"><button type="button"><code>GET /addBook?title=Dune</code></button><button type="button"><code>DELETE /books</code></button><button type="button"><code>POST /books</code> with the book as JSON</button></div>
-          <p class="why">POST to the collection creates a new item. GET must never change data.</p>
+          <p class="why">POST to the collection creates a new item. GET should not request a business-state change such as adding a book. Incidental logging is different.</p>
         </div>
         <div class="mcq" data-a="1">
           <p class="q">A banking app moves money between accounts and must never lose a cent. Which database fits by default?</p>
@@ -781,7 +1451,7 @@ users
       <h3>Why it works</h3>
       <ul>
         <li><b>It gets stronger as it grows.</b> In client-server, 1,000 more users means more load on your server. In P2P, 1,000 more users also means 1,000 more computers <b>helping</b>.</li>
-        <li><b>No single point of failure.</b> There's no one server to crash or switch off.</li>
+        <li><b>Distributed data transfer.</b> Peers can keep sharing if some peers disappear, provided the needed pieces and discovery mechanisms remain available.</li>
         <li><b>Cheap for the creator.</b> The users' computers and internet connections do the heavy lifting.</li>
       </ul>
       <p><b>How file sharing works (BitTorrent style):</b> a big file is cut into small pieces. You download different pieces from different peers at the same time, and as soon as you have a piece you start sharing it with others.</p>
@@ -800,6 +1470,92 @@ users
       </div>
       <div class="trap"><b>Most "P2P" apps are hybrids.</b> A video call uses a server to find the other person and set up the call. In a one-to-one call the audio and video then go directly between the two devices <b>when they can</b>. Often firewalls or home routers block a direct link, and the media goes through a relay server (called <b>TURN</b>) instead. Group calls usually send everyone's video through a media server, because sending your video separately to every other person would use too much upload.</div>
       <p class="ex"><b>Real examples:</b> BitTorrent, video calls in the browser (WebRTC), Bitcoin and other blockchains, games that send updates directly between players.</p>
+
+      <div class="project-detail build-guide" id="p2p-files"><h3>Build it: one peer package with send and receive entry points</h3><p>Run the same peer source on two local ports. Each peer software package can send and receive. Addresses are entered manually so you can see the communication path before adding discovery.</p><p class="source-root"><b>Project root:</b> <code>architecture-examples/04-peer-demo/</code></p><p>Select a filename to see its contents and responsibility. Folders can be collapsed. The files are included in the download.</p><div class="source-browser"><div class="source-tree" role="group" aria-label="04-peer-demo files"><details class="source-folder" open><summary>peer/</summary><div><button type="button" class="source-file" data-source="source-p2p-0" aria-pressed="false"><span aria-hidden="true">▤ </span>__init__.py</button><button type="button" class="source-file" data-source="source-p2p-3" aria-pressed="false"><span aria-hidden="true">▤ </span>main.py</button><button type="button" class="source-file" data-source="source-p2p-1" aria-pressed="false"><span aria-hidden="true">▤ </span>protocol.py</button><button type="button" class="source-file" data-source="source-p2p-4" aria-pressed="false"><span aria-hidden="true">▤ </span>send.py</button><button type="button" class="source-file" data-source="source-p2p-2" aria-pressed="true"><span aria-hidden="true">▤ </span>transport.py</button></div></details><button type="button" class="source-file" data-source="source-p2p-6" aria-pressed="false"><span aria-hidden="true">▤ </span>.gitignore</button><button type="button" class="source-file" data-source="source-p2p-5" aria-pressed="false"><span aria-hidden="true">▤ </span>README.md</button></div><div class="source-panel" aria-live="polite"><p class="source-path"><code>peer/transport.py</code></p><p>Outbound HTTP communication. Each peer can call this to send a message to another peer.</p><p><a href="architecture-examples/04-peer-demo/peer/transport.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+from urllib.request import Request, urlopen
+from peer.protocol import validate
+
+def send(base_url, text):
+    body = json.dumps(validate({&#x27;text&#x27;: text})).encode()
+    request = Request(base_url + &#x27;/messages&#x27;, data=body,
+                      headers={&#x27;Content-Type&#x27;: &#x27;application/json&#x27;})
+    with urlopen(request, timeout=3) as response:
+        return response.status
+</code></pre></div><template id="source-p2p-0"><p class="source-path"><code>peer/__init__.py</code></p><p>Marks this directory as a Python package so dotted imports and python -m work predictably.</p><p><a href="architecture-examples/04-peer-demo/peer/__init__.py">Open the actual file</a></p><pre class="plain source-code"><code>
+</code></pre></template><template id="source-p2p-1"><p class="source-path"><code>peer/protocol.py</code></p><p>Message contract validation is shared by the receive and send paths of the same peer application.</p><p><a href="architecture-examples/04-peer-demo/peer/protocol.py">Open the actual file</a></p><pre class="plain source-code"><code>def validate(message):
+    if not isinstance(message, dict) or not isinstance(message.get(&#x27;text&#x27;), str):
+        raise ValueError(&#x27;Message needs a text string&#x27;)
+    return {&#x27;text&#x27;: message[&#x27;text&#x27;]}
+</code></pre></template><template id="source-p2p-2"><p class="source-path"><code>peer/transport.py</code></p><p>Outbound HTTP communication. Each peer can call this to send a message to another peer.</p><p><a href="architecture-examples/04-peer-demo/peer/transport.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+from urllib.request import Request, urlopen
+from peer.protocol import validate
+
+def send(base_url, text):
+    body = json.dumps(validate({&#x27;text&#x27;: text})).encode()
+    request = Request(base_url + &#x27;/messages&#x27;, data=body,
+                      headers={&#x27;Content-Type&#x27;: &#x27;application/json&#x27;})
+    with urlopen(request, timeout=3) as response:
+        return response.status
+</code></pre></template><template id="source-p2p-3"><p class="source-path"><code>peer/main.py</code></p><p>Peer receiver entry point. Start the same source twice on different ports; either instance can receive messages.</p><p><a href="architecture-examples/04-peer-demo/peer/main.py">Open the actual file</a></p><pre class="plain source-code"><code>import argparse
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from peer.protocol import validate
+
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if self.path != &#x27;/messages&#x27;:
+            self.send_error(404)
+            return
+        try:
+            message = validate(json.loads(self.rfile.read(int(self.headers.get(&#x27;Content-Length&#x27;, &#x27;0&#x27;)))))
+        except (ValueError, TypeError):
+            self.send_error(400)
+            return
+        print(&#x27;Received:&#x27;, message[&#x27;text&#x27;], flush=True)
+        self.send_response(204)
+        self.end_headers()
+
+if __name__ == &#x27;__main__&#x27;:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&#x27;--port&#x27;, type=int, required=True)
+    args = parser.parse_args()
+    ThreadingHTTPServer((&#x27;127.0.0.1&#x27;, args.port), Handler).serve_forever()
+</code></pre></template><template id="source-p2p-4"><p class="source-path"><code>peer/send.py</code></p><p>A command-line entry point for the outbound capability. It uses the same peer package as the receiver.</p><p><a href="architecture-examples/04-peer-demo/peer/send.py">Open the actual file</a></p><pre class="plain source-code"><code>import argparse
+from peer.transport import send
+
+if __name__ == &#x27;__main__&#x27;:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&#x27;--to&#x27;, required=True)
+    parser.add_argument(&#x27;--text&#x27;, required=True)
+    args = parser.parse_args()
+    print(&#x27;Status:&#x27;, send(args.to, args.text))
+</code></pre></template><template id="source-p2p-5"><p class="source-path"><code>README.md</code></p><p>Shows how the same peer software participates in both directions. Peer addresses are entered manually in this local example.</p><p><a href="architecture-examples/04-peer-demo/README.md">Open the actual file</a></p><pre class="plain source-code"><code># Two local peers
+
+Requires Python 3.10+. From this folder, in two terminals:
+
+1. `python -m peer.main --port 8011`
+2. `python -m peer.main --port 8012`
+
+From another terminal, send to either peer:
+
+`python -m peer.send --to http://127.0.0.1:8012 --text &quot;Hello from peer A&quot;`
+
+`python -m peer.send --to http://127.0.0.1:8011 --text &quot;Reply from peer B&quot;`
+
+Each receiver prints its message. This demonstrates directly addressed peer-to-peer messaging on one machine: each peer software package contains sending and receiving capabilities. It is not a full file-sharing or WebRTC system. Real peer applications need identity, discovery, transport security and connection handling; the earlier conceptual tree shows where those responsibilities can grow.
+</code></pre></template><template id="source-p2p-6"><p class="source-path"><code>.gitignore</code></p><p>Keep generated data, caches and local configuration out of version control.</p><p><a href="architecture-examples/04-peer-demo/.gitignore">Open the actual file</a></p><pre class="plain source-code"><code>var/
+__pycache__/
+*.pyc
+.env
+.aws-sam/
+</code></pre></template></div><h4>Build order</h4><ol class="steps"><li>Define the message format in <code>protocol.py</code>. Both sending and receiving use it.</li><li>Implement outbound communication in <code>transport.py</code>, the receiver in <code>main.py</code>, and a small send command in <code>send.py</code>.</li><li>Run two receivers using different ports. Send a message in both directions. A larger app could start sending and receiving together under one UI or entry point.</li></ol><pre class="plain build-command"># From 04-peer-demo/, separate terminals
+python -m peer.main --port 8011
+python -m peer.main --port 8012
+# Send from another terminal
+python -m peer.send --to http://127.0.0.1:8012 --text &quot;Hello B&quot;
+python -m peer.send --to http://127.0.0.1:8011 --text &quot;Hello A&quot;</pre><p><b>Expected:</b> each receiving terminal prints its message. To grow into file sharing, add <code>discovery.py</code> for locating peers, <code>pieces.py</code> for chunk tracking/verification and <code>storage.py</code> for local persistence. This messaging demo does not implement those features or internet NAT traversal.</p></div>
+
+      <div class="project-detail"><h3>Explain it in an interview</h3><p>Try answering before opening the suggested reasoning.</p><details class="trace-exercise"><summary>Does P2P mean there are no servers at all?</summary><p><b>Suggested reasoning:</b> No. Peer-to-peer describes the peer data path. Discovery, authentication or connection relay may still depend on servers. I would draw those paths separately and ask what happens if a peer, tracker or relay disappears.</p></details><details class="trace-exercise"><summary>Would you choose P2P for a shared inventory system?</summary><p><b>Suggested reasoning:</b> A central authority for permissions and stock updates makes client-server a simpler starting point. P2P would introduce questions about trust, conflicting updates and offline peers. If offline work is a requirement, I would discuss synchronisation and conflict rules rather than assume P2P solves correctness.</p></details></div>
 
       <div class="quiz">
         <h3>Check yourself <span class="score"></span></h3>
@@ -824,7 +1580,7 @@ users
     <!-- ===================================================== 7 SERVERLESS -->
     <section id="serverless" data-quiz>
       <h2>7. Serverless</h2>
-      <p class="oneline">You write small functions; the cloud runs them when something happens and charges only for the time they run.</p>
+      <p class="oneline">You deploy functions; a managed platform runs them on events or requests. Billing can include invocations, execution resources and related services.</p>
       <p>There are still servers. "Serverless" means <b>you</b> never set up, patch or scale them: the cloud company does.</p>
 
       <svg class="dg" viewBox="0 0 400 180" role="img" aria-label="An event, such as a photo upload, triggers a function. The cloud runs as many copies as needed, from zero to thousands.">
@@ -839,10 +1595,10 @@ users
 
       <div class="tbl"><table>
         <tr><th></th><th>Your own server</th><th>Serverless</th></tr>
-        <tr><td><b>You manage</b></td><td>The machine, OS updates, scaling, your code</td><td>Just your code</td></tr>
+        <tr><td><b>You manage</b></td><td>The machine, OS updates, scaling, your code</td><td>Code, dependencies, permissions and configuration; the provider operates the underlying servers</td></tr>
         <tr><td><b>You pay for</b></td><td>The server 24/7, busy or idle</td><td>Each run (often nearly free when quiet)</td></tr>
-        <tr><td><b>Scaling</b></td><td>You add servers yourself</td><td>Automatic, from zero to thousands</td></tr>
-        <tr><td><b>Limits</b></td><td>Few</td><td>Time limit per run, slow "cold start" after idle, tied to one cloud</td></tr>
+        <tr><td><b>Scaling</b></td><td>You configure capacity or autoscaling</td><td>Managed scaling within quotas and platform limits</td></tr>
+        <tr><td><b>Limits</b></td><td>Finite machine resources and operational limits</td><td>Provider-specific duration/concurrency limits, possible cold starts and platform coupling</td></tr>
       </table></div>
 
       <div class="uw">
@@ -852,12 +1608,98 @@ users
           <li>You want to ship fast without running servers.</li>
         </ul></div>
         <div class="no"><h4>Avoid when</h4><ul>
-          <li>Steady heavy traffic all day (a normal server becomes cheaper).</li>
+          <li>Steady heavy traffic: compare actual managed-function and server/container costs.</li>
           <li>Long jobs (functions are often limited to minutes).</li>
           <li>Every millisecond counts: the first call after a quiet spell is slower ("cold start").</li>
         </ul></div>
       </div>
       <p class="ex"><b>Real examples:</b> AWS Lambda, Google Cloud Functions, Azure Functions, Cloudflare Workers. A common setup: a photo lands in cloud storage, which triggers a function that makes a thumbnail.</p>
+
+      <div class="project-detail build-guide" id="serverless-files"><h3>Build it: handler code and the file that wires its trigger</h3><p>This example implements a greeting HTTP function. The Python handler can be tested locally. The AWS SAM template shows how a provider connects its URL to the code directory.</p><p class="source-root"><b>Project root:</b> <code>architecture-examples/05-serverless-function/</code></p><p>Select a filename to see its contents and responsibility. Folders can be collapsed. The files are included in the download.</p><div class="source-browser"><div class="source-tree" role="group" aria-label="05-serverless-function files"><details class="source-folder" open><summary>events/</summary><div><button type="button" class="source-file" data-source="source-serverless-2" aria-pressed="false"><span aria-hidden="true">▤ </span>request.json</button></div></details><details class="source-folder" open><summary>functions/</summary><div><details class="source-folder" open><summary>greeting/</summary><div><button type="button" class="source-file" data-source="source-serverless-1" aria-pressed="false"><span aria-hidden="true">▤ </span>handler.py</button><button type="button" class="source-file" data-source="source-serverless-0" aria-pressed="false"><span aria-hidden="true">▤ </span>logic.py</button></div></details></div></details><details class="source-folder" open><summary>tests/</summary><div><button type="button" class="source-file" data-source="source-serverless-4" aria-pressed="false"><span aria-hidden="true">▤ </span>test_handler.py</button></div></details><button type="button" class="source-file" data-source="source-serverless-6" aria-pressed="false"><span aria-hidden="true">▤ </span>.gitignore</button><button type="button" class="source-file" data-source="source-serverless-5" aria-pressed="false"><span aria-hidden="true">▤ </span>README.md</button><button type="button" class="source-file" data-source="source-serverless-3" aria-pressed="true"><span aria-hidden="true">▤ </span>template.yaml</button></div><div class="source-panel" aria-live="polite"><p class="source-path"><code>template.yaml</code></p><p>AWS SAM deployment wiring. CodeUri selects the code folder; Handler selects module.function; Events connects an HTTP path to that function.</p><p><a href="architecture-examples/05-serverless-function/template.yaml">Open the actual file</a></p><pre class="plain source-code"><code>AWSTemplateFormatVersion: &#x27;2010-09-09&#x27;
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  GreetingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.13
+      CodeUri: functions/greeting/
+      Handler: handler.handler
+      Timeout: 5
+      Events:
+        GetGreeting:
+          Type: Api
+          Properties:
+            Path: /greeting
+            Method: get
+</code></pre></div><template id="source-serverless-0"><p class="source-path"><code>functions/greeting/logic.py</code></p><p>Pure business logic. It can be tested without a cloud event or HTTP server.</p><p><a href="architecture-examples/05-serverless-function/functions/greeting/logic.py">Open the actual file</a></p><pre class="plain source-code"><code>def greet(name):
+    return f&#x27;Hello, {name}!&#x27;
+</code></pre></template><template id="source-serverless-1"><p class="source-path"><code>functions/greeting/handler.py</code></p><p>Provider entry point. API Gateway request fields are translated into a business call and an HTTP-shaped response.</p><p><a href="architecture-examples/05-serverless-function/functions/greeting/handler.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+from logic import greet
+
+def handler(event, context):
+    params = event.get(&#x27;queryStringParameters&#x27;) or {}
+    name = params.get(&#x27;name&#x27;, &#x27;reader&#x27;)
+    return {&#x27;statusCode&#x27;: 200,
+            &#x27;headers&#x27;: {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;},
+            &#x27;body&#x27;: json.dumps({&#x27;message&#x27;: greet(name)})}
+</code></pre></template><template id="source-serverless-2"><p class="source-path"><code>events/request.json</code></p><p>A representative API Gateway input event for the local handler test.</p><p><a href="architecture-examples/05-serverless-function/events/request.json">Open the actual file</a></p><pre class="plain source-code"><code>{&quot;queryStringParameters&quot;: {&quot;name&quot;: &quot;reader&quot;}}
+</code></pre></template><template id="source-serverless-3"><p class="source-path"><code>template.yaml</code></p><p>AWS SAM deployment wiring. CodeUri selects the code folder; Handler selects module.function; Events connects an HTTP path to that function.</p><p><a href="architecture-examples/05-serverless-function/template.yaml">Open the actual file</a></p><pre class="plain source-code"><code>AWSTemplateFormatVersion: &#x27;2010-09-09&#x27;
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  GreetingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.13
+      CodeUri: functions/greeting/
+      Handler: handler.handler
+      Timeout: 5
+      Events:
+        GetGreeting:
+          Type: Api
+          Properties:
+            Path: /greeting
+            Method: get
+</code></pre></template><template id="source-serverless-4"><p class="source-path"><code>tests/test_handler.py</code></p><p>Adds the deployed code folder to the local import path and invokes the handler using a sample event.</p><p><a href="architecture-examples/05-serverless-function/tests/test_handler.py">Open the actual file</a></p><pre class="plain source-code"><code>import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / &#x27;functions&#x27; / &#x27;greeting&#x27;))
+from handler import handler
+
+class HandlerTests(unittest.TestCase):
+    def test_greeting_event(self):
+        event = json.loads((ROOT / &#x27;events&#x27; / &#x27;request.json&#x27;).read_text())
+        response = handler(event, None)
+        self.assertEqual(response[&#x27;statusCode&#x27;], 200)
+        self.assertEqual(json.loads(response[&#x27;body&#x27;]), {&#x27;message&#x27;: &#x27;Hello, reader!&#x27;})
+</code></pre></template><template id="source-serverless-5"><p class="source-path"><code>README.md</code></p><p>Distinguishes code that runs locally from deployment configuration that needs AWS tooling.</p><p><a href="architecture-examples/05-serverless-function/README.md">Open the actual file</a></p><pre class="plain source-code"><code># Serverless handler layout
+
+Local test (Python 3.10+): `python -m unittest discover -s tests -v`
+
+For AWS SAM, use Python 3.13 for the configured runtime. From this root, `sam validate` checks the template; `sam build` prepares the function. With SAM CLI and Docker installed, `sam local start-api` exposes GET /greeting?name=reader locally.
+
+Cloud deployment is a separate account/configuration step. This example has not been deployed to AWS. The local Python handler test has been run; the SAM runtime/container workflow requires those additional tools.
+
+Follow template.yaml: CodeUri -&gt; functions/greeting, Handler handler.handler -&gt; handler.py function handler, Events -&gt; GET /greeting. The cloud runtime starts the function; there is no custom serve_forever loop.
+
+References:
+https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-function.html
+https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-property-function-api.html
+</code></pre></template><template id="source-serverless-6"><p class="source-path"><code>.gitignore</code></p><p>Keep generated data, caches and local configuration out of version control.</p><p><a href="architecture-examples/05-serverless-function/.gitignore">Open the actual file</a></p><pre class="plain source-code"><code>var/
+__pycache__/
+*.pyc
+.env
+.aws-sam/
+</code></pre></template></div><h4>Build order</h4><ol class="steps"><li>Write <code>functions/greeting/logic.py</code> as an ordinary function with no cloud event dependency.</li><li>Write <code>handler.py</code> to read event fields, call the logic and return a status/body.</li><li>Create <code>events/request.json</code> and the local test. Invoke the handler without deploying anything.</li><li>Read <code>template.yaml</code>: <code>CodeUri</code> points to the folder; <code>Handler: handler.handler</code> means <code>handler.py</code> → function <code>handler</code>; <code>Events</code> declares <code>GET /greeting</code>.</li></ol><pre class="plain build-command"># From 05-serverless-function/ — Python-only check
+python -m unittest discover -s tests -v
+# Optional, after installing SAM CLI and Docker
+sam validate
+sam build
+sam local start-api</pre><p><b>Verification:</b> the Python handler test passes. SAM/container execution and cloud deployment have not been run. The template uses Python 3.13 for its cloud runtime. An additional <code>requirements.txt</code> would go within the function code folder if third-party dependencies were needed.</p><p><a href="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-function.html">AWS SAM function properties</a> · <a href="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-property-function-api.html">API trigger properties</a></p></div>
+
+      <div class="project-detail"><h3>Explain it in an interview</h3><p>Try answering before opening the suggested reasoning.</p><details class="trace-exercise"><summary>What actually happens when someone calls a serverless API?</summary><p><b>Suggested reasoning:</b> A configured HTTP endpoint routes the request to a managed function. The platform schedules an instance, possibly with startup delay; the handler runs and returns a response. Persistent data belongs in durable storage. The function can still be the server side of a client-server system.</p></details><details class="trace-exercise"><summary>Why might a long-running worker be a better choice?</summary><p><b>Suggested reasoning:</b> I would compare task duration, steady versus bursty load, startup latency, concurrency limits and cost. A managed function suits some short event-driven tasks; a persistent worker/container may suit a long job or continuous processing. I would check the actual platform limits rather than say one option is always cheaper.</p></details></div>
 
       <div class="quiz">
         <h3>Check yourself <span class="score"></span></h3>
@@ -940,6 +1782,20 @@ users
       <p class="cap">The final design. Each piece was added only when a real problem showed up.</p>
 
       <div class="how"><b>The lesson:</b> start simple, measure, and add one building block for each real problem: slow reads → cache, too much traffic → load balancer and more servers, slow side jobs → queue.</div>
+
+      <div class="project-detail build-guide" id="example-files"><h3>Build it yourself: turn the bookshop layout into the URL shortener</h3><p>Use the first working project as a structural reference. The URL-shortener implementation is an exercise; the files below describe what you would add or rename.</p><pre class="plain project-tree">shortener/
+  client/                       # form and result screen
+  server/app/
+    main.py                     # register API/redirect paths
+    routes/links.py             # parse POST /links and GET /code
+    services/link_service.py    # create/resolve short codes
+    repositories/link_repo.py  # insert/look up persisted links
+    db/connection.py           # database connections
+  migrations/001_links.sql     # id, code, target URL
+  tests/                       # create, resolve, unknown code
+</pre><ol class="steps"><li>Build schema and repository first. Keep SQL here rather than in the browser or HTTP handler.</li><li>Add the code-generation/resolution use case in the service. Reuse the base-62 idea shown earlier, while ensuring codes are unique in the database.</li><li>Map <code>POST /links</code> to creation and <code>GET /code</code> to lookup plus the redirect response.</li><li>Build a frontend form and API helper. Add tests for saved links, unknown codes and invalid target URLs.</li><li>When a measured need appears, add cache/worker/proxy files in the locations demonstrated in the other source examples.</li></ol><p><b>How you know where a feature belongs:</b> ask whether it handles a screen, an incoming request, a business decision, storage, another system, or background processing. That responsibility leads to the folder.</p></div>
+
+      <div class="project-detail"><h3>Explain it in an interview</h3><p>Try answering before opening the suggested reasoning.</p><details class="trace-exercise"><summary>Design a URL shortener. What would you ask before adding infrastructure?</summary><p><b>Suggested reasoning:</b> I would clarify expected reads/writes, acceptable latency, custom links, expiry/deletion, abuse controls and whether click counts must be exact. Then I would start with link creation/resolution in one backend and database, explain unique code generation and redirects, and add cache/replicas/workers only for requirements or measured bottlenecks.</p></details><details class="trace-exercise"><summary>What changes if short links can be deleted?</summary><p><b>Suggested reasoning:</b> The assumption that mappings never change no longer holds. I would define how quickly deleted links must stop working and design cache invalidation/expiry accordingly. I would also consider browser/intermediary redirect caching. A design answer must change when its original assumptions change.</p></details></div>
 
       <div class="quiz">
         <h3>Check yourself <span class="score"></span></h3>
@@ -1079,3 +1935,22 @@ users
   }
 })();
 </script>
+
+<!-- build-guide script start -->
+<script>
+(function () {
+  document.querySelectorAll('.source-browser').forEach(function (browser) {
+    var panel = browser.querySelector('.source-panel');
+    browser.querySelectorAll('.source-file').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var source = document.getElementById(button.dataset.source);
+        if (!source) return;
+        browser.querySelectorAll('.source-file').forEach(function (peer) { peer.setAttribute('aria-pressed', 'false'); });
+        button.setAttribute('aria-pressed', 'true');
+        panel.replaceChildren(source.content.cloneNode(true));
+      });
+    });
+  });
+})();
+</script>
+<!-- build-guide script end -->
