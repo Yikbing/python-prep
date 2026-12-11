@@ -175,54 +175,7 @@ The APIs, SQL, OOP, Git and testing pages save nothing.
 - Each device keeps its own ticks and quiz marks (localStorage), so phone and laptop progress don't sync by themselves. Copy progress / Paste progress on the Plan page moves them by hand.
 - Older claude.ai artifact copies of both pages exist but are out of date. This repo is the source of truth.
 
-### Branches and the cloud pages (in progress)
+### Branches
 
-- Only `main` is published. Work that isn't approved yet lives on other branches and is merged into `main` only after the learner says so.
-- Four cloud sessions built these on their own branches. All are merged into `integrate-cloud-pages` (status below):
-
-| Branch | Adds |
-|---|---|
-| `cloud/pattern-templates` | Backtracking, Greedy, Union Find, Dijkstra and Trie templates in section 9 of `python-prep.html`, plus cheat-sheet rows and quiz questions |
-| `cloud/interview-page` | `interview.html`: problem-solving communication, mock transcript, STAR behavioural answers, online assessment tips |
-| `cloud/git-page` | `git.html`: Git and GitHub recap |
-| `cloud/testing-page` | `testing.html`: pytest and debugging |
-
-- `integrate-cloud-pages` is the branch that pulls them together. `sync_nav.py` already lists `interview.html`, `git.html` and `testing.html`; links appear only once each file exists.
-- **To integrate**, on `integrate-cloud-pages`:
-  1. `git fetch origin`, then merge each `cloud/*` branch that's ready (by full ref, e.g. `git merge origin/cloud/git-page`).
-  2. Run `python sync_nav.py` (this replaces each new page's `<!-- site-nav goes here -->` placeholder).
-  3. Add an `index.html` card for each new page.
-  4. Give each new page a section in this handoff and add it to the files table.
-  5. Run all checks (section 4), including `check_examples.py` on `python-prep.html`.
-  6. Ask the learner before merging into `main`.
-- Once everything is merged, delete this subsection.
-
-#### Integration status (orchestrator, 2026-12-10)
-
-- **All four pages are merged into `integrate-cloud-pages`, and it's pushed. `main` is untouched.** At first, every push was refused with a 403, so three pages were copied between sessions as git bundles: sha256 matched and `git bundle verify` passed. After the owner reconnected GitHub, every `cloud/*` branch and `integrate-cloud-pages` was pushed. All branches are based on `main` `b927c29`.
-- **Integrated on `integrate-cloud-pages`:**
-
-| Branch (tip) | Merge commit | Fixes made after merging |
-|---|---|---|
-| `cloud/interview-page` (`dfc864d`) | `788e3ac` | `eeb791a`: the mock interview said the heap suits streams and saves memory "since it only keeps k items", but both versions build a full Counter. It now says the bucket trick needs counts bounded by n, while the heap works for any score. The quiz answer was changed to match. |
-| `cloud/testing-page` (`8eea4bb`) | `636a12a` | None needed. |
-| `cloud/pattern-templates` (`8de2357`) | `ac7ffd0` | None needed. It changes only `python-prep.html`: five section 9 templates (Backtracking, Greedy, Union Find, Dijkstra, Trie), quiz Q8–Q12 and 5 Pattern signals rows. The one line removed is the quiz pass mark, which went from 6 of 7 to 9 of 12; the script works it out as 75%, so they match. Existing sections are unchanged. |
-| `cloud/git-page` (`220b831`) | `25b616b` | `e2bc2cd`: the conflict-marker block is now `class="plain"`; before, `check_examples.py` crashed on `>>>>>>>`. `4af0085`: three fixes. The push output after `pull --rebase` now shows `933b84d..0f39e5a`, with an explanatory sentence; this was checked in a scratch repo. "lists" became "list". Reflog expiry is now 90 days (30 for unreachable commits). |
-
-- Wiring commits: `702dbd4` (interview and testing: home cards, `interview-v1` in `SITE_KEYS` and the Saved progress table, handoff sections), `3175f3e` (`sync_nav.py` navbar links) and `fb706ae` (the same for the git page). On the other pages, only navbar link lines changed.
-- **Checks run on the final `integrate-cloud-pages` (all pass):**
-  - `check_examples.py`: `python-prep.html` 658/0 failed, `architecture.html` 33/0, `oop.html` 66/0, `interview.html` 10/0, `testing.html` 33/0, `git.html` 0 (runs without crashing).
-  - `node --check` on all 24 inline scripts: OK.
-  - `sync_nav.py`: every page is up to date. All 11 pages have the 11 links, with the right `aria-current`.
-  - Playwright on every page at 375px and 1280px, light and dark: no sideways scroll and no console errors.
-  - pytest examples from `testing.html` run in a scratch folder (pytest 9.1.1, Python 3.13): the outputs match the page.
-  - Interview STAR notes: start blank for a new visitor, survive a reload, and show a warning, without errors, when storage is blocked.
-  - Light code-comment colour `#566a6d`, light and dark tokens, and no personal details were checked on all three pages.
-- **Unsure:** git command outputs that I couldn't reproduce exactly (hashes, timings) are illustrative. Only the `pull --rebase` push range was checked by hand.
-- **To finish (owner):**
-  1. Review `integrate-cloud-pages` on GitHub.
-  2. Merge it into `main` yourself, through a PR or with `git checkout main && git pull && git merge integrate-cloud-pages && git push`.
-  3. Close the four draft PRs into `main` (#1 interview, #2 testing, #3 git, #4 pattern templates) once `integrate-cloud-pages` is merged. They hold the branches without the fixes and wiring above, so don't merge them on their own.
-  4. Delete this subsection once everything is on `main`.
-
-- **2026-12-10 re-check (scheduled run): verified, nothing to do.** All four cloud branches are merged into `integrate-cloud-pages`; `check_examples.py` passes (python-prep 658/0, architecture 33/0, oop 66/0, interview 10/0, testing 33/0, git 0/0), `node --check` passes on every inline script, and `sync_nav.py` reports every page up to date. Owner steps are unchanged (see 'To finish' above).
+- Only `main` is published (GitHub Pages). Work that isn't approved yet lives on other branches and is merged into `main` only after the learner says so.
+- The interview, git and testing pages and the section 9 templates were built on `cloud/*` branches, combined on `integrate-cloud-pages` and merged into `main` on 2026-12-11. Those branches are kept for the record.
