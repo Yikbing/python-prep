@@ -32,6 +32,8 @@ This file is for any AI assistant (or person) continuing this work. Read it full
 | `architecture.html` | **Architecture page**: software architecture beyond LeetCode (client-server, layers/MVC, monolith vs microservices, queues and pub/sub, building blocks, P2P, serverless, a worked example), with diagrams and quizzes. |
 | `apis.html` | **Web APIs recap**: requests and responses, methods, status codes, JSON, REST, auth, errors, and calling and building APIs, in Python and JavaScript. |
 | `sql.html` | **SQL recap**: tables and keys, SELECT, NULL, changing data, GROUP BY, joins, subqueries, SQLite from Python and practice queries, plus short extras (window functions, normalisation, indexes, transactions, SQL vs NoSQL). |
+| `sql-practice.html` | **SQL Refresher & Practice**: a bookshop SQLite dataset, practical normalization walkthrough, local Python setup, and 20 graded exercises with verified static result tables. |
+| `sql-practice/` | Source schema, seed data, query examples, Python runner, exercise manifest and SQLite verifier/page generator. |
 | `plan.html` | **Study plan**: an interactive 4-week plan (2 LeetCode problems plus one subject page a day), then a "staying ready" routine. Ticks, streak, shift, redo list, mock log, and Copy/Paste progress for moving every page's progress between devices. |
 | `oop.html` | **OOP recap**: objects, classes, how classes connect, inheritance, interfaces, polymorphism, Python specifics, composition and SOLID, with Python and Java side by side. |
 | `interview.html` | **Interview skills**: clarifying and restating, talking while you solve, testing out loud, a worked mock interview, STAR behavioural answers (with per-visitor saved notes), online assessments, and questions to ask. |
@@ -123,6 +125,14 @@ All three share the architecture page's look and layout: the same colour tokens,
 - **The pytest output on the page is real.** It came from running the files with pytest. If you change a test or the code under test, run it again in a scratch folder and paste the real output (the header lines are trimmed in places, and marked as trimmed).
 - The testing pyramid is an inline SVG using the architecture page's diagram classes and `url(#arr)` marker.
 
+### SQL Practice page (`sql-practice.html`)
+
+- Separate practice companion to `sql.html`; both link to each other. It has no progress/localStorage. The shared `sync_nav.py` adds “SQL Practice” to each page navbar.
+- `sql-practice/` holds `schema.sql`, `seed.sql`, `queries.sql`, `run_queries.py`, `exercises.json` and `tools/check_sql_practice.py` and `.gitignore` (runtime database/cache exclusions). The runner uses only Python's standard library and writes only to a database filename inside that folder (default `practice.db`). It refuses to overwrite an existing database unless `--reset` is explicit. It enables `PRAGMA foreign_keys=ON` before schema setup.
+- Exercise prompts, queries, expected column names/rows, hints and explanations live in `exercises.json`. Run `python sql-practice/tools/check_sql_practice.py` from the repo root to execute every query in fresh in-memory SQLite and compare exact expected rows; it also regenerates the static page, including SQLite-derived join, grouping, window, self-join and normalization result tables. `--refresh-expected` is only for intentional fixture/query changes and records the new SQLite output before regenerating.
+- The page is a static reading guide; its HTML/JS does not run SQL. No external JavaScript runtime or database service is needed.
+- Normalization examples explain the composite order-line key and FDs, 1NF→2NF→3NF decomposition, anomalies, joins back, historical charged prices, denormalization trade-offs, plus short distinct BCNF/4NF/5NF notes.
+
 ### Plan page (`plan.html`)
 
 - Same tokens, fonts and light/dark blocks as the architecture page; one centred column (no sidebar). Sections: `today` (Today card), `stats` (overall progress, streak, behind/ahead), `weeks`, `redo`, `mocks`, `after`, `sync` (Copy/Paste progress; the home page and drill log link to `plan.html#sync`), `settings`.
@@ -152,7 +162,7 @@ Every visitor starts blank. All storage access is wrapped in `try/catch`, and ev
 | `interview-v1` | Interview, STAR notes | `{stories: [{title, fits, s, t, a, r}, x3]}` |
 | `plan-v1` | Plan | `{anchors, ticks: {itemId: dateTicked}, redo: [{num, from, added, done}], mocks: [{d, solved, note}], daily: {date: {lc1, lc2, rev, mock}}}` |
 
-The APIs, SQL, OOP, Git and testing pages save nothing.
+The APIs, SQL recap, SQL practice, OOP, Git and testing pages save nothing.
 
 ### Layout on different screens (all pages)
 
@@ -165,7 +175,7 @@ The APIs, SQL, OOP, Git and testing pages save nothing.
 
 ## 4. How to check changes
 
-1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html`, `oop.html`, `interview.html`, `testing.html` and `git.html`. Each must end `failed: 0` (658, 33, 66, 10, 33 and 0 examples as of this handoff; `git.html` has none but must not crash). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
+1. Examples: run `python check_examples.py <page>` on `python-prep.html`, `architecture.html`, `oop.html`, `interview.html`, `testing.html` and `git.html`. Run `python sql-practice/tools/check_sql_practice.py` to verify all practice queries and regenerate the practice page. Each must end `failed: 0` (658, 33, 66, 10, 33 and 0 examples as of this handoff; `git.html` has none but must not crash). `apis.html` has no runnable examples. For `sql.html`, re-run any changed query in SQLite and compare with the result table on the page.
 2. JS syntax: extract the `<script>` contents of each page and run `node --check` on them.
 3. Navbar: `python sync_nav.py` should say every page is "already up to date". If it rewrites one, a page was hand-edited inside the markers.
 4. Fresh-visitor check: in a private window (or after `localStorage.clear()`), every page must show no progress at all: no ticks, every topic Not tried / Not started, the plan asking for a start date.

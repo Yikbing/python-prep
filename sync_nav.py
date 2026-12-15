@@ -15,6 +15,7 @@ PAGES = [  # (file, label in the bar)
     ("architecture.html", "Architecture"),
     ("apis.html", "APIs"),
     ("sql.html", "SQL"),
+    ("sql-practice.html", "SQL Practice"),
     ("oop.html", "OOP"),
     ("plan.html", "Plan"),
     ("interview.html", "Interview"),

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f8f8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1617" media="(prefers-color-scheme: dark)">
+<title>SQL Refresher &amp; Practice</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+[hidden]{display:none!important}:root{--bg:#f6f8f8;--surface:#fff;--fg:#172224;--muted:#5a6b6e;--line:#d7e0e1;--accent:#0f6f74;--accent-soft:#e0f0f0;--warn:#9a5b00;--warn-soft:#fbf0dc;--code-bg:#eef3f3;--comment:#566a6d;--f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",Consolas,"Courier New",monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1617;--surface:#162022;--fg:#e3ecec;--muted:#94a7a9;--line:#2a3a3c;--accent:#5cc4c9;--accent-soft:#1a3436;--warn:#f0b860;--warn-soft:#33281a;--code-bg:#1b2729;--comment:#7f9799;color-scheme:dark}}:root[data-theme="dark"]{--bg:#0f1617;--surface:#162022;--fg:#e3ecec;--muted:#94a7a9;--line:#2a3a3c;--accent:#5cc4c9;--accent-soft:#1a3436;--warn:#f0b860;--warn-soft:#33281a;--code-bg:#1b2729;--comment:#7f9799;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--navh,45px) + 20px)}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);padding:0 max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}.layout{max-width:1180px;margin:32px auto 0;display:grid;grid-template-columns:235px minmax(0,1fr);gap:44px}.toc{position:sticky;top:calc(var(--navh,45px) + 24px);align-self:start;max-height:calc(100vh - var(--navh,45px) - 48px);overflow:auto}.toc ol{list-style:none;padding:0;margin:0;display:grid;gap:2px}.toc a{display:block;padding:4px 9px;border-radius:6px;color:var(--fg);text-decoration:none}.toc a:hover,.toc a:focus-visible,.toc a[aria-current]{background:var(--accent-soft);color:var(--accent);outline:0}main{min-width:0}header{max-width:72ch;margin-bottom:36px}.eyebrow{font:12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}h1,h2,h3{font-family:var(--f-display);line-height:1.2}h1{font-size:clamp(30px,5vw,44px);margin:8px 0}h2{font-size:26px;margin:0 0 8px}h3{font-size:18px;margin:24px 0 8px}.lede,.oneline,.muted{color:var(--muted)}section{border-top:1px solid var(--line);padding-top:36px;margin-top:36px;scroll-margin-top:calc(var(--navh,45px) + 20px)}p,li{max-width:78ch}.box,.trap{padding:12px 16px;border-radius:8px;margin:14px 0;max-width:82ch}.box{background:var(--accent-soft)}.trap{background:var(--warn-soft);border-left:3px solid var(--warn)}pre{white-space:pre;overflow:auto;max-width:82ch;background:var(--code-bg);border-radius:8px;padding:14px;font:13px/1.55 var(--f-mono)}code{font: .9em var(--f-mono);background:var(--code-bg);padding:1px 4px;border-radius:4px}.tbl{overflow-x:auto;max-width:100%;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{font:500 12px var(--f-mono);text-transform:uppercase;color:var(--muted)}.null{color:var(--comment);font-style:italic}.exercise{padding:12px 0;border-bottom:1px solid var(--line)}details{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 14px;margin:9px 0;max-width:82ch}summary{cursor:pointer;padding:9px 0;font-weight:600}summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ans{border-top:1px dashed var(--line);padding:8px 0}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}.flow{padding:12px;border:1px solid var(--line);background:var(--surface);border-radius:8px}@media(max-width:900px) and (min-width:701px){.layout{grid-template-columns:1fr;gap:16px}.toc{position:static;max-height:none}.toc ol{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}@media(max-width:700px){html{scroll-padding-top:calc(var(--navh,45px) + 110px)}.layout{display:block;margin-top:0}.toc{position:sticky;top:calc(var(--navh,45px) - 1px);z-index:20;background:var(--bg);margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line);max-height:none}.toc ol{display:flex;overflow:auto;gap:6px;padding:4px 0;scrollbar-width:none}.toc li{flex:none}.toc a{white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:6px 11px;font-size:13px}header{margin:20px 0 28px}h1{font-size:30px}h2{font-size:23px}.twocol{grid-template-columns:1fr}pre{font-size:12px;padding:11px}th,td{padding:6px 5px}table{font-size:13px}}
+</style></head><body><!-- site-nav start: made by sync_nav.py; edit it there, not here -->
+<style>
+:root { --navh: calc(45px + env(safe-area-inset-top, 0px)); }
+.sitenav { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+.sitenav-in { position: relative; max-width: var(--nav-max, 1180px); margin: 0 auto; height: 44px; display: flex; gap: 2px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.sitenav-in::-webkit-scrollbar { display: none; }
+.sitenav-in.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.sitenav-in.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+.sitenav-in.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+.sitenav a { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 10px; min-width: 44px; justify-content: center;
+  color: var(--muted); text-decoration: none; font: inherit; font-size: 14.5px; font-weight: 500; line-height: 1; white-space: nowrap;
+  border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
+.sitenav a:first-child { padding-left: 0; justify-content: flex-start; }
+.sitenav a:last-child { padding-right: 0; }
+.sitenav a:hover { color: var(--fg); }
+.sitenav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.sitenav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; border-radius: 8px; }
+.sitenav svg { width: 17px; height: 17px; flex: none; }
+@media (max-width: 480px) { .sitenav a { padding: 0 8px; font-size: 14px; } }
+</style>
+<div class="sitenav" role="navigation" aria-label="Site pages"><div class="sitenav-in">
+  <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+  <a href="python-prep.html">Study</a>
+  <a href="python-drill-log.html">Drill log</a>
+  <a href="architecture.html">Architecture</a>
+  <a href="apis.html">APIs</a>
+  <a href="sql.html">SQL</a>
+  <a href="sql-practice.html" aria-current="page">SQL Practice</a>
+  <a href="oop.html">OOP</a>
+  <a href="plan.html">Plan</a>
+  <a href="interview.html">Interview</a>
+  <a href="git.html">Git</a>
+  <a href="testing.html">Testing</a>
+</div></div>
+<script>
+// Site navbar: on narrow screens the bar scrolls sideways. Keep the current page in view and fade the edge that has more links.
+(function () {
+  var bar = document.querySelector(".sitenav-in");
+  if (!bar) return;
+  function edges() {
+    bar.classList.toggle("more-left", bar.scrollLeft > 4);
+    bar.classList.toggle("more-right", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4);
+  }
+  var cur = bar.querySelector('[aria-current="page"]');
+  function centre() {
+    if (cur && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+    edges();
+  }
+  centre();
+  // Web fonts can arrive after this runs and change the link widths, so centre again once they're in.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(centre);
+  window.addEventListener("load", centre);
+  bar.addEventListener("scroll", edges, { passive: true });
+  window.addEventListener("resize", edges);
+})();
+</script>
+<!-- site-nav end -->
+<div class="layout"><nav class="toc" aria-label="SQL practice sections"><ol><li><a href="#start">Start</a></li><li><a href="#select">SELECT</a></li><li><a href="#null-case">NULL & CASE</a></li><li><a href="#aggregate">Groups</a></li><li><a href="#joins">JOINs</a></li><li><a href="#subqueries">Subqueries</a></li><li><a href="#windows">Windows</a></li><li><a href="#design">Table design</a></li><li><a href="#transactions">Changes</a></li><li><a href="#project">Project files</a></li><li><a href="#practice">Practice</a></li><li><a href="#cheatsheet">Cheat sheet</a></li></ol></nav><main>
+<header><div class="eyebrow">Local SQLite · beginner to moderate</div><h1>SQL Refresher &amp; Practice</h1><p class="lede">Read the small bookshop dataset, predict rows, then open the hints and solutions. Every displayed exercise result is checked against SQLite. This is a reading and local-running guide, not an in-browser SQL editor. Start blank; nothing is saved.</p><p>For a concise recap, see <a href="sql.html">SQL and databases</a>.</p></header>
+<section id="start"><h2>Start here: bookshop data</h2><p>Four customers, six books, five orders, seven lines. Ari has two orders; Dara has none. One order is cancelled. Book 15 was never bought. Dara has a NULL city. Algorithms and SQL Basics share a 3000-cent list price, so the ranking exercises show tied rows. Historical line prices can differ from current list prices. Currency uses integer cents.</p>
+<div class="tbl"><table><caption>customers</caption><tr><th>customer_id</th><th>name</th><th>city</th></tr><tr><td>1</td><td>Ari</td><td>Singapore</td></tr><tr><td>2</td><td>Bo</td><td>Singapore</td></tr><tr><td>3</td><td>Cleo</td><td>Penang</td></tr><tr><td>4</td><td>Dara</td><td><span class="null">NULL</span></td></tr></table></div>
+<div class="tbl"><table><caption>books</caption><tr><th>book_id</th><th>title</th><th>genre</th><th>list_price_cents</th></tr><tr><td>10</td><td>Algorithms</td><td>Technology</td><td>3000</td></tr><tr><td>11</td><td>SQL Basics</td><td>Technology</td><td>3000</td></tr><tr><td>12</td><td>Moss Garden</td><td>Nature</td><td>1800</td></tr><tr><td>13</td><td>Ocean Atlas</td><td>Nature</td><td>2200</td></tr><tr><td>14</td><td>Quiet Stories</td><td>Fiction</td><td>1500</td></tr><tr><td>15</td><td>Unused Book</td><td>Fiction</td><td>1200</td></tr></table></div>
+<div class="tbl"><table><caption>orders</caption><tr><th>order_id</th><th>customer_id</th><th>order_date</th><th>status</th></tr><tr><td>100</td><td>1</td><td>2026-01-03</td><td>paid</td></tr><tr><td>101</td><td>1</td><td>2026-01-10</td><td>paid</td></tr><tr><td>102</td><td>2</td><td>2026-01-11</td><td>cancelled</td></tr><tr><td>103</td><td>2</td><td>2026-02-01</td><td>paid</td></tr><tr><td>104</td><td>3</td><td>2026-02-03</td><td>paid</td></tr></table></div>
+<div class="tbl"><table><caption>order_items</caption><tr><th>order_id</th><th>book_id</th><th>qty</th><th>unit_price_cents</th></tr><tr><td>100</td><td>10</td><td>1</td><td>3000</td></tr><tr><td>100</td><td>11</td><td>1</td><td>2500</td></tr><tr><td>101</td><td>10</td><td>1</td><td>2800</td></tr><tr><td>102</td><td>13</td><td>1</td><td>2200</td></tr><tr><td>103</td><td>12</td><td>2</td><td>1800</td></tr><tr><td>104</td><td>11</td><td>1</td><td>2400</td></tr><tr><td>104</td><td>14</td><td>1</td><td>1500</td></tr></table></div>
+<div class="box"><b>Keys.</b> customers.customer_id, books.book_id, and orders.order_id are primary keys. order_items has composite primary key (order_id, book_id). Its two foreign keys point to orders and books. SQLite foreign-key checks must be enabled per connection.</div><p>From the project root, run <code>python sql-practice/run_queries.py</code> to create <code>practice.db</code>. The target is always a filename inside <code>sql-practice</code>, regardless of the current folder. Existing files are never overwritten unless you pass <code>--reset</code>, for example <code>python sql-practice/run_queries.py --db my-practice.db --reset</code>. The runner executes <code>queries.sql</code> and prints its result rows. It uses only Python's standard library and SQLite.</p></section>
+<section id="select"><h2>SELECT and filtering</h2><p>SELECT names columns; FROM picks a source; WHERE filters rows; ORDER BY makes output deterministic; LIMIT truncates. DISTINCT removes duplicate projected rows. IN abbreviates repeated equality checks. LIKE uses % and _ wildcards. Specify a tie-breaker when order matters.</p><pre>SELECT title, list_price_cents
+FROM books
+WHERE genre IN ('Nature', 'Fiction')
+  AND list_price_cents BETWEEN 1500 AND 3000
+ORDER BY list_price_cents DESC, book_id
+LIMIT 3;</pre><p><code>BETWEEN</code> includes both endpoints. Add a unique key to ORDER BY when tied values need stable display order.</p></section>
+<section id="null-case"><h2>NULL and CASE</h2><p>NULL means missing or unknown. <code>city = NULL</code> is not true; use <code>IS NULL</code>. Comparisons involving NULL yield unknown, which WHERE does not keep. COALESCE supplies a fallback. CASE maps conditions to a value.</p><pre>SELECT name, COALESCE(city, 'Unknown') AS city,
+       CASE WHEN city IS NULL THEN 'missing' ELSE 'known' END AS city_status
+FROM customers;</pre></section>
+<section id="aggregate"><h2>Aggregates and grouping</h2><p>COUNT(*) counts rows; COUNT(column) skips NULL. SUM and AVG also skip NULL inputs. GROUP BY makes one group per key; HAVING filters groups after aggregate values exist. Query-writing order is not the logical reasoning order:</p><pre>SELECT genre, COUNT(*) AS books
+FROM books
+WHERE list_price_cents &gt; 0
+GROUP BY genre
+HAVING COUNT(*) &gt;= 2
+ORDER BY books DESC, genre;</pre><div class="box">Logical model: FROM/JOIN → WHERE → GROUP BY and aggregates → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT. This helps explain names and filters; SQLite's physical execution plan may reorder work while preserving results.</div><p>Intermediate result: paid revenue grouped by customer (cancelled orders excluded):</p><div class="tbl"><table><thead><tr><th scope="col">name</th><th scope="col">paid_cents</th></tr></thead><tbody><tr><td>Ari</td><td>8300</td></tr><tr><td>Bo</td><td>3600</td></tr><tr><td>Cleo</td><td>3900</td></tr></tbody></table></div></section>
+<section id="joins"><h2>Joins and row counts</h2><p>INNER JOIN keeps matching pairs; a one-to-many match repeats the one-side values once per child. LEFT JOIN preserves every left row and fills missing right columns with NULL. COUNT(right.key) gives zero for unmatched rows; COUNT(*) counts the preserved row.</p><div class="trap"><b>LEFT JOIN filter trap:</b> <code>WHERE orders.status='paid'</code> rejects NULL-extended rows, removing customers with no paid order. Put a match condition in <code>ON</code> when unmatched left rows must remain. Be deliberate about whether cancelled orders count.</div><p>Intermediate paid order lines:</p><div class="tbl"><table><thead><tr><th scope="col">order_id</th><th scope="col">name</th><th scope="col">title</th><th scope="col">qty</th></tr></thead><tbody><tr><td>100</td><td>Ari</td><td>Algorithms</td><td>1</td></tr><tr><td>100</td><td>Ari</td><td>SQL Basics</td><td>1</td></tr><tr><td>101</td><td>Ari</td><td>Algorithms</td><td>1</td></tr><tr><td>103</td><td>Bo</td><td>Moss Garden</td><td>2</td></tr><tr><td>104</td><td>Cleo</td><td>SQL Basics</td><td>1</td></tr><tr><td>104</td><td>Cleo</td><td>Quiet Stories</td><td>1</td></tr></tbody></table></div><h3>Self-join: one table, two roles</h3><p>To compare each customer with the next id, alias the same table twice:</p><pre>SELECT c.customer_id, c.name, n.customer_id AS next_customer_id, n.name AS next_customer
+FROM customers c
+LEFT JOIN customers n ON n.customer_id = (
+  SELECT MIN(c2.customer_id) FROM customers c2
+  WHERE c2.customer_id > c.customer_id
+)
+ORDER BY c.customer_id;</pre><p>SQLite result:</p><div class="tbl"><table><thead><tr><th scope="col">customer_id</th><th scope="col">name</th><th scope="col">next_customer_id</th><th scope="col">next_customer</th></tr></thead><tbody><tr><td>1</td><td>Ari</td><td>2</td><td>Bo</td></tr><tr><td>2</td><td>Bo</td><td>3</td><td>Cleo</td></tr><tr><td>3</td><td>Cleo</td><td>4</td><td>Dara</td></tr><tr><td>4</td><td>Dara</td><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td></tr></tbody></table></div></section>
+<section id="subqueries"><h2>Subqueries and CTEs</h2><p>A scalar subquery returns one value to the surrounding query. Here the inner query computes an average; the outer query keeps books priced above it:</p><pre>SELECT title, list_price_cents
+FROM books
+WHERE list_price_cents &gt; (SELECT AVG(list_price_cents) FROM books)
+ORDER BY list_price_cents DESC, book_id;</pre><p>SQLite result:</p><div class="tbl"><table><thead><tr><th scope="col">title</th><th scope="col">list_price_cents</th></tr></thead><tbody><tr><td>Algorithms</td><td>3000</td></tr><tr><td>SQL Basics</td><td>3000</td></tr><tr><td>Ocean Atlas</td><td>2200</td></tr></tbody></table></div><p>EXISTS/NOT EXISTS asks if a related row exists and avoids multiplying outer rows. A CTE (<code>WITH name AS (...)</code>) names an intermediate result and makes multi-step queries easier to reason about. NOT EXISTS is a safe default for anti-joins when NULLs might occur.</p></section>
+<section id="windows"><h2>Window functions</h2><p>A window computes across related rows but keeps each input row. ROW_NUMBER assigns unique positions; RANK and DENSE_RANK preserve ties (RANK leaves gaps). Top-per-group: partition by the group, order by score and a stable tie-break, then filter in an outer query. LAG reads a prior row.</p><p>Running totals should say their frame explicitly. Without a ROWS frame, the default frame often groups ordering peers together; explicit frames make intent clear.</p><p>Daily paid totals, then cumulative total:</p><div class="tbl"><table><thead><tr><th scope="col">order_date</th><th scope="col">cents</th><th scope="col">running_cents</th></tr></thead><tbody><tr><td>2026-01-03</td><td>5500</td><td>5500</td></tr><tr><td>2026-01-10</td><td>2800</td><td>8300</td></tr><tr><td>2026-02-01</td><td>3600</td><td>11900</td></tr><tr><td>2026-02-03</td><td>3900</td><td>15800</td></tr></tbody></table></div></section>
+<section id="design"><h2>Practical table design: normalize in steps</h2><p>Normalization reduces repeated facts that cause update, insertion and deletion anomalies. Functional dependencies (FDs) use <code>X → Y</code> when X determines Y. The example uses this fixture's names: <code>customers.name</code> and <code>order_items.unit_price_cents</code>.</p><h3>Start with a repeating list (not 1NF)</h3><p>A row like <code>(order_id, customer_id, name, book1, qty1, book2, qty2)</code> has repeating slots. Adding a third book needs another column, and querying all books must inspect every slot.</p><h3>1NF: one value per cell, one row per order line</h3><div class="tbl"><table><caption>OrderLine (a flattened view of the fixture)</caption><tr><th>order_id</th><th>book_id</th><th>qty</th><th>customer_id</th><th>name</th><th>title</th><th>unit_price_cents</th></tr><tr><td>100</td><td>10</td><td>1</td><td>1</td><td>Ari</td><td>Algorithms</td><td>3000</td></tr><tr><td>100</td><td>11</td><td>1</td><td>1</td><td>Ari</td><td>SQL Basics</td><td>2500</td></tr></table></div><p>The candidate key is <code>(order_id, book_id)</code>. Relevant FDs: <code>(order_id, book_id) → qty, unit_price_cents</code>; <code>order_id → customer_id, order_date, status</code>; <code>book_id → title, genre, list_price_cents</code>; <code>customer_id → name, city</code>. Thus order_id and book_id each determine attributes that depend on only part of the composite key.</p><h3>2NF: remove partial dependencies</h3><p>2NF means 1NF and no non-prime attribute is partially dependent on any candidate key. Split attributes determined by only order_id or only book_id away from the line relation. Keep qty and the charged unit price on the line.</p><div class="twocol"><div class="flow"><b>Orders_2NF</b><pre>order_id PK
+customer_id
+name
+order_date
+status</pre><b>Books_2NF</b><pre>book_id PK
+title
+genre
+list_price_cents</pre></div><div class="flow"><b>OrderItems_2NF</b><pre>order_id PK, FK
+book_id PK, FK
+qty
+unit_price_cents</pre></div></div><p>Actual Orders_2NF rows (the name is still repeated for Ari's two orders):</p><div class="tbl"><table><thead><tr><th scope="col">order_id</th><th scope="col">customer_id</th><th scope="col">name</th><th scope="col">order_date</th><th scope="col">status</th></tr></thead><tbody><tr><td>100</td><td>1</td><td>Ari</td><td>2026-01-03</td><td>paid</td></tr><tr><td>101</td><td>1</td><td>Ari</td><td>2026-01-10</td><td>paid</td></tr><tr><td>102</td><td>2</td><td>Bo</td><td>2026-01-11</td><td>cancelled</td></tr><tr><td>103</td><td>2</td><td>Bo</td><td>2026-02-01</td><td>paid</td></tr><tr><td>104</td><td>3</td><td>Cleo</td><td>2026-02-03</td><td>paid</td></tr></tbody></table></div><p>This decomposition removes partial dependencies, but <code>order_id → customer_id → name, city</code> is transitive. Split the customer fact for 3NF.</p><h3>3NF: separate the transitive customer fact</h3><p>3NF requires that for each nontrivial FD <code>X → A</code>, X is a superkey or A is prime. Move <code>name</code> and <code>city</code> to the customer key; the resulting tables below are the fixture's actual schema and constraints:</p><pre>CREATE TABLE customers (
+  customer_id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT
+);
+CREATE TABLE books (
+  book_id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  genre TEXT NOT NULL,
+  list_price_cents INTEGER NOT NULL CHECK (list_price_cents &gt;= 0)
+);
+CREATE TABLE orders (
+  order_id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+  order_date TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN (&#x27;paid&#x27;, &#x27;cancelled&#x27;))
+);
+CREATE TABLE order_items (
+  order_id INTEGER NOT NULL REFERENCES orders(order_id),
+  book_id INTEGER NOT NULL REFERENCES books(book_id),
+  qty INTEGER NOT NULL CHECK (qty &gt; 0),
+  unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents &gt;= 0),
+  PRIMARY KEY (order_id, book_id)
+);</pre><p>Joining the normalized tables reconstructs the flattened order-line facts. This exact query runs against the fixture:</p><pre>SELECT o.order_id, c.customer_id, c.name, b.book_id, b.title,
+       i.qty, i.unit_price_cents, o.order_date, o.status
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN order_items i ON i.order_id = o.order_id
+JOIN books b ON b.book_id = i.book_id
+ORDER BY o.order_id, b.book_id;</pre><p>SQLite result:</p><div class="tbl"><table><thead><tr><th scope="col">order_id</th><th scope="col">customer_id</th><th scope="col">name</th><th scope="col">book_id</th><th scope="col">title</th><th scope="col">qty</th><th scope="col">unit_price_cents</th><th scope="col">order_date</th><th scope="col">status</th></tr></thead><tbody><tr><td>100</td><td>1</td><td>Ari</td><td>10</td><td>Algorithms</td><td>1</td><td>3000</td><td>2026-01-03</td><td>paid</td></tr><tr><td>100</td><td>1</td><td>Ari</td><td>11</td><td>SQL Basics</td><td>1</td><td>2500</td><td>2026-01-03</td><td>paid</td></tr><tr><td>101</td><td>1</td><td>Ari</td><td>10</td><td>Algorithms</td><td>1</td><td>2800</td><td>2026-01-10</td><td>paid</td></tr><tr><td>102</td><td>2</td><td>Bo</td><td>13</td><td>Ocean Atlas</td><td>1</td><td>2200</td><td>2026-01-11</td><td>cancelled</td></tr><tr><td>103</td><td>2</td><td>Bo</td><td>12</td><td>Moss Garden</td><td>2</td><td>1800</td><td>2026-02-01</td><td>paid</td></tr><tr><td>104</td><td>3</td><td>Cleo</td><td>11</td><td>SQL Basics</td><td>1</td><td>2400</td><td>2026-02-03</td><td>paid</td></tr><tr><td>104</td><td>3</td><td>Cleo</td><td>14</td><td>Quiet Stories</td><td>1</td><td>1500</td><td>2026-02-03</td><td>paid</td></tr></tbody></table></div><div class="trap"><b>Anomalies avoided:</b> change a customer's name once; add a customer before an order; delete the last order line without erasing the book. <code>unit_price_cents</code> on an order line is historical transaction data and is not automatically redundant with the current <code>books.list_price_cents</code>.</div><p>Denormalization deliberately duplicates or precomputes data to make reads cheaper, at the cost of keeping copies consistent on writes. BCNF is stricter: every determinant of a nontrivial FD must be a superkey. 4NF addresses independent multivalued dependencies; 5NF concerns join dependencies. These are distinct forms, not alternate names for BCNF.</p></section>
+<section id="transactions"><h2>Changing data and transactions</h2><p>INSERT adds rows, UPDATE changes rows, DELETE removes rows. Preview a WHERE condition with SELECT first; omitting WHERE can affect every row. Constraints may reject invalid writes, such as an order line pointing to a missing book.</p><pre>INSERT INTO customers (customer_id, name, city)
+VALUES (5, 'Em', 'Ipoh');
+
+UPDATE books
+SET list_price_cents = 3100
+WHERE book_id = 10;
+
+DELETE FROM customers
+WHERE customer_id = 5;</pre><p>A transaction groups related writes; rollback restores the starting state, commit makes the changes durable.</p><pre>BEGIN;
+UPDATE books SET list_price_cents = 3100 WHERE book_id = 10;
+-- Check the row, then choose one:
+ROLLBACK; -- undo the tentative edit
+-- COMMIT; -- save it instead</pre><p>ACID: atomicity (all or none), consistency (constraints stay valid), isolation (concurrent work is separated according to the database's rules), durability (committed work persists). SQLite PRAGMA foreign_keys must be enabled before the transaction begins.</p></section>
+<section id="project"><h2>SQL in a small Python project</h2><p>The companion files are real and runnable. The tree separates schema, seed data, reusable queries and connection handling:</p><pre>sql-practice/
+  schema.sql       tables, keys, constraints
+  seed.sql         sample rows
+  queries.sql      reusable SELECT examples
+  run_queries.py   SQLite setup and runner
+  exercises.json   practice tasks and expected rows
+  tools/check_sql_practice.py  verifier and page builder</pre>
+<details><summary><a href="sql-practice/schema.sql">schema.sql</a> — actual file</summary><pre>PRAGMA foreign_keys = ON;
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS books;
+DROP TABLE IF EXISTS customers;
+CREATE TABLE customers (
+  customer_id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT
+);
+CREATE TABLE books (
+  book_id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  genre TEXT NOT NULL,
+  list_price_cents INTEGER NOT NULL CHECK (list_price_cents &gt;= 0)
+);
+CREATE TABLE orders (
+  order_id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+  order_date TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN (&#x27;paid&#x27;, &#x27;cancelled&#x27;))
+);
+CREATE TABLE order_items (
+  order_id INTEGER NOT NULL REFERENCES orders(order_id),
+  book_id INTEGER NOT NULL REFERENCES books(book_id),
+  qty INTEGER NOT NULL CHECK (qty &gt; 0),
+  unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents &gt;= 0),
+  PRIMARY KEY (order_id, book_id)
+);
+</pre></details>
+<details><summary><a href="sql-practice/seed.sql">seed.sql</a> — actual file</summary><pre>INSERT INTO customers VALUES
+ (1,&#x27;Ari&#x27;,&#x27;Singapore&#x27;),(2,&#x27;Bo&#x27;,&#x27;Singapore&#x27;),(3,&#x27;Cleo&#x27;,&#x27;Penang&#x27;),(4,&#x27;Dara&#x27;,NULL);
+INSERT INTO books VALUES
+ (10,&#x27;Algorithms&#x27;,&#x27;Technology&#x27;,3000),(11,&#x27;SQL Basics&#x27;,&#x27;Technology&#x27;,3000),
+ (12,&#x27;Moss Garden&#x27;,&#x27;Nature&#x27;,1800),(13,&#x27;Ocean Atlas&#x27;,&#x27;Nature&#x27;,2200),
+ (14,&#x27;Quiet Stories&#x27;,&#x27;Fiction&#x27;,1500),(15,&#x27;Unused Book&#x27;,&#x27;Fiction&#x27;,1200);
+INSERT INTO orders VALUES
+ (100,1,&#x27;2026-01-03&#x27;,&#x27;paid&#x27;),(101,1,&#x27;2026-01-10&#x27;,&#x27;paid&#x27;),
+ (102,2,&#x27;2026-01-11&#x27;,&#x27;cancelled&#x27;),(103,2,&#x27;2026-02-01&#x27;,&#x27;paid&#x27;),
+ (104,3,&#x27;2026-02-03&#x27;,&#x27;paid&#x27;);
+INSERT INTO order_items VALUES
+ (100,10,1,3000),(100,11,1,2500),(101,10,1,2800),
+ (102,13,1,2200),(103,12,2,1800),(104,11,1,2400),(104,14,1,1500);
+
+</pre></details>
+<details><summary><a href="sql-practice/queries.sql">queries.sql</a> — actual file</summary><pre>-- Paid line detail; each result row is one order item.
+SELECT o.order_id, c.name, b.title, i.qty, i.unit_price_cents
+FROM orders AS o
+JOIN customers AS c ON c.customer_id = o.customer_id
+JOIN order_items AS i ON i.order_id = o.order_id
+JOIN books AS b ON b.book_id = i.book_id
+WHERE o.status = &#x27;paid&#x27;
+ORDER BY o.order_id, b.book_id;
+
+-- Customers without a paid order remain, with a zero count.
+SELECT c.name, COUNT(o.order_id) AS paid_orders
+FROM customers AS c
+LEFT JOIN orders AS o
+  ON o.customer_id = c.customer_id AND o.status = &#x27;paid&#x27;
+GROUP BY c.customer_id, c.name
+ORDER BY c.customer_id;
+
+-- Rank books inside each genre. ROW_NUMBER chooses one deterministic winner.
+WITH ranked AS (
+  SELECT genre, title, list_price_cents,
+         ROW_NUMBER() OVER (
+           PARTITION BY genre ORDER BY list_price_cents DESC, book_id
+         ) AS rn
+  FROM books
+)
+SELECT genre, title, list_price_cents
+FROM ranked
+WHERE rn = 1
+ORDER BY genre;
+</pre></details>
+<details><summary><a href="sql-practice/run_queries.py">run_queries.py</a> — actual file</summary><pre>import argparse
+import sqlite3
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DB = ROOT / &quot;practice.db&quot;
+
+def connect(path=DB):
+    con = sqlite3.connect(path)
+    con.execute(&quot;PRAGMA foreign_keys = ON&quot;)
+    return con
+
+def books_by_genre(con, genre):
+    &quot;&quot;&quot;Bind a value safely; never splice user input into SQL text.&quot;&quot;&quot;
+    return con.execute(
+        &quot;SELECT title FROM books WHERE genre = ? ORDER BY book_id&quot;,
+        (genre,),
+    ).fetchall()
+
+def main():
+    parser = argparse.ArgumentParser(description=&quot;Create or reset the named SQL practice database&quot;)
+    parser.add_argument(&quot;--db&quot;, type=Path, default=DB, help=f&quot;database file inside this folder (default: {DB.name})&quot;)
+    parser.add_argument(&quot;--reset&quot;, action=&quot;store_true&quot;, help=&quot;replace tables in the named practice database&quot;)
+    args = parser.parse_args()
+    target_arg = args.db if args.db.is_absolute() else ROOT / args.db
+    target = target_arg.resolve()
+    if target.parent != ROOT.resolve():
+        parser.error(&quot;--db must be a filename inside the sql-practice folder&quot;)
+    if target.exists() and not args.reset:
+        parser.error(f&quot;{target.name} already exists; add --reset to replace this practice database&quot;)
+    con = connect(target)
+    try:
+        con.executescript((ROOT / &quot;schema.sql&quot;).read_text(encoding=&quot;utf-8&quot;))
+        con.executescript((ROOT / &quot;seed.sql&quot;).read_text(encoding=&quot;utf-8&quot;))
+        con.commit()
+        print(&quot;Nature books:&quot;, [row[0] for row in books_by_genre(con, &quot;Nature&quot;)])
+        sql_text = (ROOT / &quot;queries.sql&quot;).read_text(encoding=&quot;utf-8&quot;)
+        sql_text = &quot;\n&quot;.join(line for line in sql_text.splitlines() if not line.lstrip().startswith(&quot;--&quot;))
+        for raw in sql_text.split(&quot;;&quot;):
+            statement = raw.strip()
+            if statement:
+                cur = con.execute(statement)
+                if cur.description:
+                    print([column[0] for column in cur.description])
+                    for row in cur.fetchall(): print(tuple(row))
+    finally:
+        con.close()
+    print(f&quot;Ready: {target}&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre></details>
+<p><a href="sql-practice/exercises.json">Exercise manifest</a> · <a href="sql-practice/tools/check_sql_practice.py">SQLite checker and page generator</a></p>
+<p>Always bind values with placeholders instead of formatting user input into SQL:</p><pre>import sqlite3
+from pathlib import Path
+
+def books_by_genre(con, genre):
+    return con.execute(
+        "SELECT title FROM books WHERE genre = ? ORDER BY book_id",
+        (genre,),
+    ).fetchall()
+
+db = Path(__file__).resolve().parent / "practice.db"
+con = sqlite3.connect(db)
+con.execute("PRAGMA foreign_keys = ON")  # before a transaction
+try:
+    titles = books_by_genre(con, "Nature")
+finally:
+    con.close()</pre><p>From the project root, run <code>python sql-practice/run_queries.py</code> to create the named database and execute <code>queries.sql</code>. It refuses overwrite by default; add <code>--reset</code> only for that practice file. The checker runs with <code>python sql-practice/tools/check_sql_practice.py</code>. The webpage itself does not execute SQL.</p></section>
+<section id="practice"><h2>Mixed practice</h2><p>Use the four sample tables above as input. Try each prompt before opening its hint, expected rows and solution. Work from easy filters toward joins, grouping and windows.</p><article class="exercise" id="e01">
+<h3>1. SELECT · ORDER BY · LIMIT</h3><p><b>Task.</b> Show the three least expensive books, cheapest first; break a tie by id.</p>
+<details><summary>Hint</summary><div class="ans">Sort with two keys, then limit.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">title</th><th scope="col">list_price_cents</th></tr></thead><tbody><tr><td>Unused Book</td><td>1200</td></tr><tr><td>Quiet Stories</td><td>1500</td></tr><tr><td>Moss Garden</td><td>1800</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT title, list_price_cents FROM books ORDER BY list_price_cents, book_id LIMIT 3;</pre><p>ORDER BY controls displayed order; LIMIT cuts the sorted rows. Cents keep money exact.</p></div></details></article>
+<article class="exercise" id="e02">
+<h3>2. DISTINCT · IN · LIKE</h3><p><b>Task.</b> Among Technology and Nature books, find the distinct genres whose title contains the substring &#x27;SQL&#x27; or &#x27;Ocean&#x27;.</p>
+<details><summary>Hint</summary><div class="ans">LIKE patterns use % for any run of characters.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">genre</th></tr></thead><tbody><tr><td>Nature</td></tr><tr><td>Technology</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT DISTINCT genre FROM books WHERE genre IN (&#x27;Technology&#x27;, &#x27;Nature&#x27;) AND (title LIKE &#x27;%SQL%&#x27; OR title LIKE &#x27;%Ocean%&#x27;) ORDER BY genre;</pre><p>IN limits the search to the named genres; LIKE with %substring% finds titles containing that substring. DISTINCT removes repeated matching genres. SQLite LIKE is case-insensitive for ASCII by default.</p></div></details></article>
+<article class="exercise" id="e03">
+<h3>3. NULL · COALESCE</h3><p><b>Task.</b> List every customer&#x27;s city, displaying &#x27;Unknown&#x27; where city is missing.</p>
+<details><summary>Hint</summary><div class="ans">Use COALESCE to choose the first non-NULL value.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">name</th><th scope="col">city</th></tr></thead><tbody><tr><td>Ari</td><td>Singapore</td></tr><tr><td>Bo</td><td>Singapore</td></tr><tr><td>Cleo</td><td>Penang</td></tr><tr><td>Dara</td><td>Unknown</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT name, COALESCE(city, &#x27;Unknown&#x27;) AS city FROM customers ORDER BY customer_id;</pre><p>NULL is not an ordinary value; COALESCE returns the first non-NULL argument.</p></div></details></article>
+<article class="exercise" id="e04">
+<h3>4. CASE</h3><p><b>Task.</b> Label books as &#x27;budget&#x27; below 2000 cents, otherwise &#x27;standard&#x27;.</p>
+<details><summary>Hint</summary><div class="ans">CASE checks conditions from top to bottom.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">title</th><th scope="col">price_band</th></tr></thead><tbody><tr><td>Algorithms</td><td>standard</td></tr><tr><td>SQL Basics</td><td>standard</td></tr><tr><td>Moss Garden</td><td>budget</td></tr><tr><td>Ocean Atlas</td><td>standard</td></tr><tr><td>Quiet Stories</td><td>budget</td></tr><tr><td>Unused Book</td><td>budget</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT title, CASE WHEN list_price_cents &lt; 2000 THEN &#x27;budget&#x27; ELSE &#x27;standard&#x27; END AS price_band FROM books ORDER BY book_id;</pre><p>CASE creates a value per row. Keep the ELSE so every row has a defined label.</p></div></details></article>
+<article class="exercise" id="e05">
+<h3>5. Aggregate · COUNT NULL</h3><p><b>Task.</b> For each customer, count orders and return 1 if their city is known (0 if NULL).</p>
+<details><summary>Hint</summary><div class="ans">LEFT JOIN and count a non-nullable order key.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">name</th><th scope="col">order_count</th><th scope="col">known_city</th></tr></thead><tbody><tr><td>Ari</td><td>2</td><td>1</td></tr><tr><td>Bo</td><td>2</td><td>1</td></tr><tr><td>Cleo</td><td>1</td><td>1</td></tr><tr><td>Dara</td><td>0</td><td>0</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT c.name, COUNT(o.order_id) AS order_count, (SELECT COUNT(*) FROM customers c2 WHERE c2.customer_id=c.customer_id AND c2.city IS NOT NULL) AS known_city FROM customers c LEFT JOIN orders o ON o.customer_id=c.customer_id GROUP BY c.customer_id,c.name ORDER BY c.customer_id;</pre><p>COUNT(o.order_id) counts matching orders; COUNT(*) would also count the preserved customer row for Dara. The correlated count reads the customer row once, so Ari&#x27;s two orders do not double-count her city.</p></div></details></article>
+<article class="exercise" id="e06">
+<h3>6. GROUP BY · HAVING</h3><p><b>Task.</b> For each genre, find the number of books and average list price; keep genres with at least two books.</p>
+<details><summary>Hint</summary><div class="ans">Filter groups after aggregation.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">genre</th><th scope="col">books</th><th scope="col">avg_cents</th></tr></thead><tbody><tr><td>Fiction</td><td>2</td><td>1350.0</td></tr><tr><td>Nature</td><td>2</td><td>2000.0</td></tr><tr><td>Technology</td><td>2</td><td>3000.0</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT genre, COUNT(*) AS books, ROUND(AVG(list_price_cents), 1) AS avg_cents FROM books GROUP BY genre HAVING COUNT(*) &gt;= 2 ORDER BY genre;</pre><p>GROUP BY forms one result per genre; HAVING filters those groups. AVG returns a numeric mean.</p></div></details></article>
+<article class="exercise" id="e07">
+<h3>7. INNER JOIN · duplicates</h3><p><b>Task.</b> Show paid order lines with customer, book and quantity, oldest order then book id.</p>
+<details><summary>Hint</summary><div class="ans">Connect each table through its key and filter paid orders.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">order_id</th><th scope="col">name</th><th scope="col">title</th><th scope="col">qty</th></tr></thead><tbody><tr><td>100</td><td>Ari</td><td>Algorithms</td><td>1</td></tr><tr><td>100</td><td>Ari</td><td>SQL Basics</td><td>1</td></tr><tr><td>101</td><td>Ari</td><td>Algorithms</td><td>1</td></tr><tr><td>103</td><td>Bo</td><td>Moss Garden</td><td>2</td></tr><tr><td>104</td><td>Cleo</td><td>SQL Basics</td><td>1</td></tr><tr><td>104</td><td>Cleo</td><td>Quiet Stories</td><td>1</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT o.order_id, c.name, b.title, i.qty FROM orders o JOIN customers c ON c.customer_id=o.customer_id JOIN order_items i ON i.order_id=o.order_id JOIN books b ON b.book_id=i.book_id WHERE o.status=&#x27;paid&#x27; ORDER BY o.order_id, b.book_id;</pre><p>Each order can have many lines, so the join returns one row per matching line. Joining the customer name alone would repeat it.</p></div></details></article>
+<article class="exercise" id="e08">
+<h3>8. LEFT JOIN · unmatched</h3><p><b>Task.</b> List all books and how many paid order lines reference each, including books never bought.</p>
+<details><summary>Hint</summary><div class="ans">Put the paid condition in ON to preserve books with no matching paid line.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">title</th><th scope="col">paid_lines</th></tr></thead><tbody><tr><td>Algorithms</td><td>2</td></tr><tr><td>SQL Basics</td><td>2</td></tr><tr><td>Moss Garden</td><td>1</td></tr><tr><td>Ocean Atlas</td><td>0</td></tr><tr><td>Quiet Stories</td><td>1</td></tr><tr><td>Unused Book</td><td>0</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT b.title, COUNT(o.order_id) AS paid_lines FROM books b LEFT JOIN order_items i ON i.book_id=b.book_id LEFT JOIN orders o ON o.order_id=i.order_id AND o.status=&#x27;paid&#x27; GROUP BY b.book_id,b.title ORDER BY b.book_id;</pre><p>The second LEFT JOIN matches orders only when they are paid. COUNT(o.order_id) therefore counts paid order lines; a cancelled line has NULL for o.order_id. COUNT(i.book_id) would wrongly include Ocean Atlas&#x27;s cancelled line. Filtering paid in WHERE would remove unmatched books.</p></div></details></article>
+<article class="exercise" id="e09">
+<h3>9. Self join</h3><p><b>Task.</b> For each customer, show the customer with the smallest greater customer_id, if one exists. The ids need not be consecutive.</p>
+<details><summary>Hint</summary><div class="ans">Join the same table with different aliases.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">customer_id</th><th scope="col">name</th><th scope="col">next_customer_id</th><th scope="col">next_customer</th></tr></thead><tbody><tr><td>1</td><td>Ari</td><td>2</td><td>Bo</td></tr><tr><td>2</td><td>Bo</td><td>3</td><td>Cleo</td></tr><tr><td>3</td><td>Cleo</td><td>4</td><td>Dara</td></tr><tr><td>4</td><td>Dara</td><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT c.customer_id,c.name,n.customer_id AS next_customer_id,n.name AS next_customer FROM customers c LEFT JOIN customers n ON n.customer_id=(SELECT MIN(c2.customer_id) FROM customers c2 WHERE c2.customer_id&gt;c.customer_id) ORDER BY c.customer_id;</pre><p>The scalar subquery finds the next greater existing id instead of assuming id+1. The LEFT JOIN keeps the final customer with NULL next values. The verifier also inserts id 6 while leaving id 5 absent and checks Dara&#x27;s next id is 6.</p></div></details></article>
+<article class="exercise" id="e10">
+<h3>10. EXISTS</h3><p><b>Task.</b> Find customers who have at least one paid order.</p>
+<details><summary>Hint</summary><div class="ans">EXISTS tests whether a correlated subquery returns any row.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">name</th></tr></thead><tbody><tr><td>Ari</td></tr><tr><td>Bo</td></tr><tr><td>Cleo</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT c.name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id AND o.status=&#x27;paid&#x27;) ORDER BY c.customer_id;</pre><p>EXISTS tests membership without multiplying customer rows when a customer has several orders.</p></div></details></article>
+<article class="exercise" id="e11">
+<h3>11. NOT EXISTS</h3><p><b>Task.</b> Find books that appear on no paid order.</p>
+<details><summary>Hint</summary><div class="ans">Negate an existence test.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">title</th></tr></thead><tbody><tr><td>Ocean Atlas</td></tr><tr><td>Unused Book</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT b.title FROM books b WHERE NOT EXISTS (SELECT 1 FROM order_items i JOIN orders o ON o.order_id=i.order_id WHERE i.book_id=b.book_id AND o.status=&#x27;paid&#x27;) ORDER BY b.book_id;</pre><p>NOT EXISTS handles missing matches directly and avoids NULL pitfalls associated with NOT IN.</p></div></details></article>
+<article class="exercise" id="e12">
+<h3>12. CTE</h3><p><b>Task.</b> Find paid revenue per customer, then keep totals above 3000 cents.</p>
+<details><summary>Hint</summary><div class="ans">First aggregate in a WITH query; then filter the result.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">name</th><th scope="col">cents</th></tr></thead><tbody><tr><td>Ari</td><td>8300</td></tr><tr><td>Cleo</td><td>3900</td></tr><tr><td>Bo</td><td>3600</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">WITH totals AS (SELECT o.customer_id, SUM(i.qty*i.unit_price_cents) AS cents FROM orders o JOIN order_items i ON i.order_id=o.order_id WHERE o.status=&#x27;paid&#x27; GROUP BY o.customer_id) SELECT c.name, t.cents FROM totals t JOIN customers c ON c.customer_id=t.customer_id WHERE t.cents&gt;3000 ORDER BY t.cents DESC,c.customer_id;</pre><p>The CTE gives the intermediate relation a name. Revenue explicitly excludes cancelled orders and multiplies quantity by the historical line price.</p></div></details></article>
+<article class="exercise" id="e13">
+<h3>13. ROW_NUMBER · top per group</h3><p><b>Task.</b> Pick one most expensive book per genre. Break equal prices by lower book id.</p>
+<details><summary>Hint</summary><div class="ans">Rank inside each genre; use a unique tie-breaker for exactly one winner.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">genre</th><th scope="col">title</th><th scope="col">list_price_cents</th></tr></thead><tbody><tr><td>Fiction</td><td>Quiet Stories</td><td>1500</td></tr><tr><td>Nature</td><td>Ocean Atlas</td><td>2200</td></tr><tr><td>Technology</td><td>Algorithms</td><td>3000</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">WITH ranked AS (SELECT genre,title,list_price_cents,ROW_NUMBER() OVER (PARTITION BY genre ORDER BY list_price_cents DESC,book_id) AS rn FROM books) SELECT genre,title,list_price_cents FROM ranked WHERE rn=1 ORDER BY genre;</pre><p>ROW_NUMBER assigns one position per row. The id tie-break makes the choice deterministic.</p></div></details></article>
+<article class="exercise" id="e14">
+<h3>14. RANK · DENSE_RANK ties</h3><p><b>Task.</b> Across all genres, show books in the top two distinct price levels, preserving ties and both RANK values.</p>
+<details><summary>Hint</summary><div class="ans">RANK leaves gaps after ties; DENSE_RANK does not.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">genre</th><th scope="col">title</th><th scope="col">list_price_cents</th><th scope="col">rnk</th><th scope="col">dense</th></tr></thead><tbody><tr><td>Technology</td><td>Algorithms</td><td>3000</td><td>1</td><td>1</td></tr><tr><td>Technology</td><td>SQL Basics</td><td>3000</td><td>1</td><td>1</td></tr><tr><td>Nature</td><td>Ocean Atlas</td><td>2200</td><td>3</td><td>2</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">WITH ranked AS (SELECT genre,title,list_price_cents,RANK() OVER (ORDER BY list_price_cents DESC) AS rnk,DENSE_RANK() OVER (ORDER BY list_price_cents DESC) AS dense FROM books) SELECT genre,title,list_price_cents,rnk,dense FROM ranked WHERE dense&lt;=2 ORDER BY list_price_cents DESC,genre,title;</pre><p>The two 3000-cent books tie at rank 1. The next distinct price (2200) has RANK 3 because two rows occupied rank 1, while DENSE_RANK is 2. Do not add book_id inside the window order: that would break the price tie.</p></div></details></article>
+<article class="exercise" id="e15">
+<h3>15. Running total · explicit frame</h3><p><b>Task.</b> Show paid revenue by date and a running total; use an explicit row-by-row frame.</p>
+<details><summary>Hint</summary><div class="ans">Aggregate daily revenue first, then window over the daily rows.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">order_date</th><th scope="col">cents</th><th scope="col">running_cents</th></tr></thead><tbody><tr><td>2026-01-03</td><td>5500</td><td>5500</td></tr><tr><td>2026-01-10</td><td>2800</td><td>8300</td></tr><tr><td>2026-02-01</td><td>3600</td><td>11900</td></tr><tr><td>2026-02-03</td><td>3900</td><td>15800</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">WITH daily AS (SELECT o.order_date,SUM(i.qty*i.unit_price_cents) AS cents FROM orders o JOIN order_items i ON i.order_id=o.order_id WHERE o.status=&#x27;paid&#x27; GROUP BY o.order_date) SELECT order_date,cents,SUM(cents) OVER (ORDER BY order_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_cents FROM daily ORDER BY order_date;</pre><p>The explicit ROWS frame states a row-by-row cumulative total. Grouping first guarantees one row per date.</p></div></details></article>
+<article class="exercise" id="e16">
+<h3>16. LAG</h3><p><b>Task.</b> For each paid order, show its revenue and the prior paid order&#x27;s revenue by date.</p>
+<details><summary>Hint</summary><div class="ans">Compute one row per order before applying LAG.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">order_id</th><th scope="col">order_date</th><th scope="col">cents</th><th scope="col">prior_cents</th></tr></thead><tbody><tr><td>100</td><td>2026-01-03</td><td>5500</td><td><span class="null">NULL</span></td></tr><tr><td>101</td><td>2026-01-10</td><td>2800</td><td>5500</td></tr><tr><td>103</td><td>2026-02-01</td><td>3600</td><td>2800</td></tr><tr><td>104</td><td>2026-02-03</td><td>3900</td><td>3600</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">WITH totals AS (SELECT o.order_id,o.order_date,SUM(i.qty*i.unit_price_cents) AS cents FROM orders o JOIN order_items i ON i.order_id=o.order_id WHERE o.status=&#x27;paid&#x27; GROUP BY o.order_id) SELECT order_id,order_date,cents,LAG(cents) OVER (ORDER BY order_date,order_id) AS prior_cents FROM totals ORDER BY order_date,order_id;</pre><p>LAG reads a value from a preceding row in the window order. The first row has no predecessor, so its result is NULL.</p></div></details></article>
+<article class="exercise" id="e17">
+<h3>17. Transactions · rollback</h3><p><b>Task.</b> Insert a temporary customer inside a transaction. Read it before rollback, then read the count after rollback.</p>
+<div class='box'><p>Checked transaction trace (before, inside, after rollback):</p><pre>SELECT COUNT(*) AS customers_before FROM customers;
+BEGIN;
+INSERT INTO customers VALUES (99,&#x27;Temporary&#x27;,NULL);
+SELECT customer_id,name FROM customers WHERE customer_id=99;
+ROLLBACK;
+SELECT COUNT(*) AS customers_after_rollback FROM customers;</pre><p>Before:</p><div class="tbl"><table><thead><tr><th scope="col">customers_before</th></tr></thead><tbody><tr><td>4</td></tr></tbody></table></div><p>Inside:</p><div class="tbl"><table><thead><tr><th scope="col">customer_id</th><th scope="col">name</th></tr></thead><tbody><tr><td>99</td><td>Temporary</td></tr></tbody></table></div><p>After rollback:</p><div class="tbl"><table><thead><tr><th scope="col">customers_after_rollback</th></tr></thead><tbody><tr><td>4</td></tr></tbody></table></div></div><details><summary>Hint</summary><div class="ans">The checker runs the transaction on an isolated in-memory copy.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">customers_after_rollback</th></tr></thead><tbody><tr><td>4</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT COUNT(*) AS customers_after_rollback FROM customers;</pre><p>The in-memory transaction first sees the inserted row, then ROLLBACK removes it. The displayed final count confirms the fixture is back to four customers.</p></div></details></article>
+<article class="exercise" id="e18">
+<h3>18. Foreign key enforcement</h3><p><b>Task.</b> With foreign keys enabled, inspect the order_items key columns and referenced table.</p>
+<details><summary>Hint</summary><div class="ans">PRAGMA foreign_key_list reports constraints declared on a table.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">id</th><th scope="col">seq</th><th scope="col">table</th><th scope="col">from</th><th scope="col">to</th><th scope="col">on_update</th><th scope="col">on_delete</th><th scope="col">match</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>books</td><td>book_id</td><td>book_id</td><td>NO ACTION</td><td>NO ACTION</td><td>NONE</td></tr><tr><td>1</td><td>0</td><td>orders</td><td>order_id</td><td>order_id</td><td>NO ACTION</td><td>NO ACTION</td><td>NONE</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">PRAGMA foreign_key_list(order_items);</pre><p>The composite primary key prevents duplicate book lines per order. These two foreign keys ensure each line references an existing order and book.</p></div></details></article>
+<article class="exercise" id="e19">
+<h3>19. Normalization · schema check</h3><p><b>Task.</b> Inspect the normalized order line key and columns. Why is the key composite?</p>
+<details><summary>Hint</summary><div class="ans">One order contains several books; each book appears at most once per order in this schema.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">cid</th><th scope="col">name</th><th scope="col">type</th><th scope="col">notnull</th><th scope="col">dflt_value</th><th scope="col">pk</th></tr></thead><tbody><tr><td>0</td><td>order_id</td><td>INTEGER</td><td>1</td><td><span class="null">NULL</span></td><td>1</td></tr><tr><td>1</td><td>book_id</td><td>INTEGER</td><td>1</td><td><span class="null">NULL</span></td><td>2</td></tr><tr><td>2</td><td>qty</td><td>INTEGER</td><td>1</td><td><span class="null">NULL</span></td><td>0</td></tr><tr><td>3</td><td>unit_price_cents</td><td>INTEGER</td><td>1</td><td><span class="null">NULL</span></td><td>0</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">PRAGMA table_info(order_items);</pre><p>(order_id, book_id) identifies a line. qty depends on both; the book title belongs to books, and customer name belongs to customers. Historical unit_price_cents records the price charged at that order.</p></div></details></article>
+<article class="exercise" id="e20">
+<h3>20. Mixed · debug a LEFT JOIN</h3><p><b>Task.</b> Count every customer and their paid orders, including customers with none. Order by customer id.</p>
+<details><summary>Hint</summary><div class="ans">Keep the status predicate attached to the join, not in WHERE.</div></details>
+<details><summary>Expected rows</summary><div class="ans"><div class="tbl"><table><thead><tr><th scope="col">name</th><th scope="col">paid_orders</th></tr></thead><tbody><tr><td>Ari</td><td>2</td></tr><tr><td>Bo</td><td>1</td></tr><tr><td>Cleo</td><td>1</td></tr><tr><td>Dara</td><td>0</td></tr></tbody></table></div><p class="muted">These rows are generated from the fixture by <code>tools/check_sql_practice.py</code>.</p></div></details>
+<details><summary>Solution and reasoning</summary><div class="ans"><pre class="sql">SELECT c.name,COUNT(o.order_id) AS paid_orders FROM customers c LEFT JOIN orders o ON o.customer_id=c.customer_id AND o.status=&#x27;paid&#x27; GROUP BY c.customer_id,c.name ORDER BY c.customer_id;</pre><p>Putting the status filter in WHERE would discard customers whose joined order is NULL. COUNT(order_id) correctly returns zero for those customers.</p></div></details></article></section>
+<section id="cheatsheet"><h2>Cheat sheet</h2><pre>SELECT ... FROM ... JOIN ... ON ...
+WHERE row_condition
+GROUP BY grouping_columns
+HAVING group_condition
+ORDER BY sort_key, unique_tie_breaker
+LIMIT n;
+
+-- Missing values: IS NULL / COALESCE
+-- Keep unmatched left rows: LEFT JOIN; beware WHERE on right table
+-- Existence: EXISTS / NOT EXISTS
+-- Rank per group: ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...)
+-- Running total: SUM(x) OVER (ORDER BY ... ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</pre><p>Logical query reasoning order: FROM/JOIN, WHERE, GROUP BY/aggregates, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. Physical execution may differ.</p><p>Read the <a href="sql.html">SQL recap</a> for short syntax reference.</p></section>
+</main></div><script>
+(function(){var links=[...document.querySelectorAll('.toc a')],current=null;function active(){var best=null;for(var a of links){var el=document.querySelector(a.getAttribute('href'));if(el&&el.getBoundingClientRect().top<150)best=a;}if(!best||best===current)return;if(current)current.removeAttribute('aria-current');current=best;current.setAttribute('aria-current','true');var rail=current.closest('.toc').querySelector('ol');var left=current.offsetLeft-rail.offsetLeft-rail.clientWidth/2+current.offsetWidth/2;rail.scrollTo({left:left,behavior:'auto'});}window.addEventListener('scroll',active,{passive:true});active();})();
+</script></body></html>

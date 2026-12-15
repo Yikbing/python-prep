@@ -335,6 +335,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   <a href="architecture.html">Architecture</a>
   <a href="apis.html">APIs</a>
   <a href="sql.html">SQL</a>
+  <a href="sql-practice.html">SQL Practice</a>
   <a href="oop.html">OOP</a>
   <a href="plan.html">Plan</a>
   <a href="interview.html">Interview</a>
@@ -1339,6 +1340,20 @@ b 2</span></pre>
 <span class="out">{1}</span>
 &gt;&gt;&gt; a ^ b                      # in exactly one
 <span class="out">{1, 4}</span></pre>
+        <h4>Check whether two sets share nothing: isdisjoint()</h4>
+        <p><code>a.isdisjoint(b)</code> returns <code>True</code> when there are <b>no shared items</b>, and <code>False</code> as soon as a shared item is found. Having some different items is not enough. It returns a boolean and does not change either set.</p>
+<pre>&gt;&gt;&gt; letters = set("hello")
+&gt;&gt;&gt; letters.isdisjoint(set("cat"))
+<span class="out">True</span>
+&gt;&gt;&gt; letters.isdisjoint(set("home"))  # h, e and o are shared
+<span class="out">False</span>
+&gt;&gt;&gt; set().isdisjoint(letters)       # an empty set shares nothing
+<span class="out">True</span>
+&gt;&gt;&gt; letters.isdisjoint("cat")       # accepts other iterables too
+<span class="out">True</span>
+&gt;&gt;&gt; not (letters &amp; set("cat"))     # same boolean, builds an intersection
+<span class="out">True</span></pre>
+        <p><b>Cost for two sets:</b> with sizes <code>a</code> and <code>b</code>, a full check takes O(min(a, b)) expected time with average hash lookups; it can stop earlier on a match. Extra space is O(1): it does not build an intersection set. Constructing <code>set(text)</code> separately takes O(len(text)) expected time and O(k) space for k distinct characters. These time bounds assume ordinary hash behaviour; collisions can make lookups slower.</p>
       </div>
 
       <div class="sub">

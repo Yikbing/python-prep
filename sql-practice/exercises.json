@@ -1,0 +1,723 @@
+[
+  {
+    "id": "e01",
+    "topic": "SELECT · ORDER BY · LIMIT",
+    "task": "Show the three least expensive books, cheapest first; break a tie by id.",
+    "hint": "Sort with two keys, then limit.",
+    "sql": "SELECT title, list_price_cents FROM books ORDER BY list_price_cents, book_id LIMIT 3;",
+    "why": "ORDER BY controls displayed order; LIMIT cuts the sorted rows. Cents keep money exact.",
+    "expected": {
+      "columns": [
+        "title",
+        "list_price_cents"
+      ],
+      "rows": [
+        [
+          "Unused Book",
+          1200
+        ],
+        [
+          "Quiet Stories",
+          1500
+        ],
+        [
+          "Moss Garden",
+          1800
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e02",
+    "topic": "DISTINCT · IN · LIKE",
+    "task": "Among Technology and Nature books, find the distinct genres whose title contains the substring 'SQL' or 'Ocean'.",
+    "hint": "LIKE patterns use % for any run of characters.",
+    "sql": "SELECT DISTINCT genre FROM books WHERE genre IN ('Technology', 'Nature') AND (title LIKE '%SQL%' OR title LIKE '%Ocean%') ORDER BY genre;",
+    "why": "IN limits the search to the named genres; LIKE with %substring% finds titles containing that substring. DISTINCT removes repeated matching genres. SQLite LIKE is case-insensitive for ASCII by default.",
+    "expected": {
+      "columns": [
+        "genre"
+      ],
+      "rows": [
+        [
+          "Nature"
+        ],
+        [
+          "Technology"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e03",
+    "topic": "NULL · COALESCE",
+    "task": "List every customer's city, displaying 'Unknown' where city is missing.",
+    "hint": "Use COALESCE to choose the first non-NULL value.",
+    "sql": "SELECT name, COALESCE(city, 'Unknown') AS city FROM customers ORDER BY customer_id;",
+    "why": "NULL is not an ordinary value; COALESCE returns the first non-NULL argument.",
+    "expected": {
+      "columns": [
+        "name",
+        "city"
+      ],
+      "rows": [
+        [
+          "Ari",
+          "Singapore"
+        ],
+        [
+          "Bo",
+          "Singapore"
+        ],
+        [
+          "Cleo",
+          "Penang"
+        ],
+        [
+          "Dara",
+          "Unknown"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e04",
+    "topic": "CASE",
+    "task": "Label books as 'budget' below 2000 cents, otherwise 'standard'.",
+    "hint": "CASE checks conditions from top to bottom.",
+    "sql": "SELECT title, CASE WHEN list_price_cents < 2000 THEN 'budget' ELSE 'standard' END AS price_band FROM books ORDER BY book_id;",
+    "why": "CASE creates a value per row. Keep the ELSE so every row has a defined label.",
+    "expected": {
+      "columns": [
+        "title",
+        "price_band"
+      ],
+      "rows": [
+        [
+          "Algorithms",
+          "standard"
+        ],
+        [
+          "SQL Basics",
+          "standard"
+        ],
+        [
+          "Moss Garden",
+          "budget"
+        ],
+        [
+          "Ocean Atlas",
+          "standard"
+        ],
+        [
+          "Quiet Stories",
+          "budget"
+        ],
+        [
+          "Unused Book",
+          "budget"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e05",
+    "topic": "Aggregate · COUNT NULL",
+    "task": "For each customer, count orders and return 1 if their city is known (0 if NULL).",
+    "hint": "LEFT JOIN and count a non-nullable order key.",
+    "sql": "SELECT c.name, COUNT(o.order_id) AS order_count, (SELECT COUNT(*) FROM customers c2 WHERE c2.customer_id=c.customer_id AND c2.city IS NOT NULL) AS known_city FROM customers c LEFT JOIN orders o ON o.customer_id=c.customer_id GROUP BY c.customer_id,c.name ORDER BY c.customer_id;",
+    "why": "COUNT(o.order_id) counts matching orders; COUNT(*) would also count the preserved customer row for Dara. The correlated count reads the customer row once, so Ari's two orders do not double-count her city.",
+    "expected": {
+      "columns": [
+        "name",
+        "order_count",
+        "known_city"
+      ],
+      "rows": [
+        [
+          "Ari",
+          2,
+          1
+        ],
+        [
+          "Bo",
+          2,
+          1
+        ],
+        [
+          "Cleo",
+          1,
+          1
+        ],
+        [
+          "Dara",
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e06",
+    "topic": "GROUP BY · HAVING",
+    "task": "For each genre, find the number of books and average list price; keep genres with at least two books.",
+    "hint": "Filter groups after aggregation.",
+    "sql": "SELECT genre, COUNT(*) AS books, ROUND(AVG(list_price_cents), 1) AS avg_cents FROM books GROUP BY genre HAVING COUNT(*) >= 2 ORDER BY genre;",
+    "why": "GROUP BY forms one result per genre; HAVING filters those groups. AVG returns a numeric mean.",
+    "expected": {
+      "columns": [
+        "genre",
+        "books",
+        "avg_cents"
+      ],
+      "rows": [
+        [
+          "Fiction",
+          2,
+          1350.0
+        ],
+        [
+          "Nature",
+          2,
+          2000.0
+        ],
+        [
+          "Technology",
+          2,
+          3000.0
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e07",
+    "topic": "INNER JOIN · duplicates",
+    "task": "Show paid order lines with customer, book and quantity, oldest order then book id.",
+    "hint": "Connect each table through its key and filter paid orders.",
+    "sql": "SELECT o.order_id, c.name, b.title, i.qty FROM orders o JOIN customers c ON c.customer_id=o.customer_id JOIN order_items i ON i.order_id=o.order_id JOIN books b ON b.book_id=i.book_id WHERE o.status='paid' ORDER BY o.order_id, b.book_id;",
+    "why": "Each order can have many lines, so the join returns one row per matching line. Joining the customer name alone would repeat it.",
+    "expected": {
+      "columns": [
+        "order_id",
+        "name",
+        "title",
+        "qty"
+      ],
+      "rows": [
+        [
+          100,
+          "Ari",
+          "Algorithms",
+          1
+        ],
+        [
+          100,
+          "Ari",
+          "SQL Basics",
+          1
+        ],
+        [
+          101,
+          "Ari",
+          "Algorithms",
+          1
+        ],
+        [
+          103,
+          "Bo",
+          "Moss Garden",
+          2
+        ],
+        [
+          104,
+          "Cleo",
+          "SQL Basics",
+          1
+        ],
+        [
+          104,
+          "Cleo",
+          "Quiet Stories",
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e08",
+    "topic": "LEFT JOIN · unmatched",
+    "task": "List all books and how many paid order lines reference each, including books never bought.",
+    "hint": "Put the paid condition in ON to preserve books with no matching paid line.",
+    "sql": "SELECT b.title, COUNT(o.order_id) AS paid_lines FROM books b LEFT JOIN order_items i ON i.book_id=b.book_id LEFT JOIN orders o ON o.order_id=i.order_id AND o.status='paid' GROUP BY b.book_id,b.title ORDER BY b.book_id;",
+    "why": "The second LEFT JOIN matches orders only when they are paid. COUNT(o.order_id) therefore counts paid order lines; a cancelled line has NULL for o.order_id. COUNT(i.book_id) would wrongly include Ocean Atlas's cancelled line. Filtering paid in WHERE would remove unmatched books.",
+    "expected": {
+      "columns": [
+        "title",
+        "paid_lines"
+      ],
+      "rows": [
+        [
+          "Algorithms",
+          2
+        ],
+        [
+          "SQL Basics",
+          2
+        ],
+        [
+          "Moss Garden",
+          1
+        ],
+        [
+          "Ocean Atlas",
+          0
+        ],
+        [
+          "Quiet Stories",
+          1
+        ],
+        [
+          "Unused Book",
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e09",
+    "topic": "Self join",
+    "task": "For each customer, show the customer with the smallest greater customer_id, if one exists. The ids need not be consecutive.",
+    "hint": "Join the same table with different aliases.",
+    "sql": "SELECT c.customer_id,c.name,n.customer_id AS next_customer_id,n.name AS next_customer FROM customers c LEFT JOIN customers n ON n.customer_id=(SELECT MIN(c2.customer_id) FROM customers c2 WHERE c2.customer_id>c.customer_id) ORDER BY c.customer_id;",
+    "why": "The scalar subquery finds the next greater existing id instead of assuming id+1. The LEFT JOIN keeps the final customer with NULL next values. The verifier also inserts id 6 while leaving id 5 absent and checks Dara's next id is 6.",
+    "expected": {
+      "columns": [
+        "customer_id",
+        "name",
+        "next_customer_id",
+        "next_customer"
+      ],
+      "rows": [
+        [
+          1,
+          "Ari",
+          2,
+          "Bo"
+        ],
+        [
+          2,
+          "Bo",
+          3,
+          "Cleo"
+        ],
+        [
+          3,
+          "Cleo",
+          4,
+          "Dara"
+        ],
+        [
+          4,
+          "Dara",
+          null,
+          null
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e10",
+    "topic": "EXISTS",
+    "task": "Find customers who have at least one paid order.",
+    "hint": "EXISTS tests whether a correlated subquery returns any row.",
+    "sql": "SELECT c.name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id AND o.status='paid') ORDER BY c.customer_id;",
+    "why": "EXISTS tests membership without multiplying customer rows when a customer has several orders.",
+    "expected": {
+      "columns": [
+        "name"
+      ],
+      "rows": [
+        [
+          "Ari"
+        ],
+        [
+          "Bo"
+        ],
+        [
+          "Cleo"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e11",
+    "topic": "NOT EXISTS",
+    "task": "Find books that appear on no paid order.",
+    "hint": "Negate an existence test.",
+    "sql": "SELECT b.title FROM books b WHERE NOT EXISTS (SELECT 1 FROM order_items i JOIN orders o ON o.order_id=i.order_id WHERE i.book_id=b.book_id AND o.status='paid') ORDER BY b.book_id;",
+    "why": "NOT EXISTS handles missing matches directly and avoids NULL pitfalls associated with NOT IN.",
+    "expected": {
+      "columns": [
+        "title"
+      ],
+      "rows": [
+        [
+          "Ocean Atlas"
+        ],
+        [
+          "Unused Book"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e12",
+    "topic": "CTE",
+    "task": "Find paid revenue per customer, then keep totals above 3000 cents.",
+    "hint": "First aggregate in a WITH query; then filter the result.",
+    "sql": "WITH totals AS (SELECT o.customer_id, SUM(i.qty*i.unit_price_cents) AS cents FROM orders o JOIN order_items i ON i.order_id=o.order_id WHERE o.status='paid' GROUP BY o.customer_id) SELECT c.name, t.cents FROM totals t JOIN customers c ON c.customer_id=t.customer_id WHERE t.cents>3000 ORDER BY t.cents DESC,c.customer_id;",
+    "why": "The CTE gives the intermediate relation a name. Revenue explicitly excludes cancelled orders and multiplies quantity by the historical line price.",
+    "expected": {
+      "columns": [
+        "name",
+        "cents"
+      ],
+      "rows": [
+        [
+          "Ari",
+          8300
+        ],
+        [
+          "Cleo",
+          3900
+        ],
+        [
+          "Bo",
+          3600
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e13",
+    "topic": "ROW_NUMBER · top per group",
+    "task": "Pick one most expensive book per genre. Break equal prices by lower book id.",
+    "hint": "Rank inside each genre; use a unique tie-breaker for exactly one winner.",
+    "sql": "WITH ranked AS (SELECT genre,title,list_price_cents,ROW_NUMBER() OVER (PARTITION BY genre ORDER BY list_price_cents DESC,book_id) AS rn FROM books) SELECT genre,title,list_price_cents FROM ranked WHERE rn=1 ORDER BY genre;",
+    "why": "ROW_NUMBER assigns one position per row. The id tie-break makes the choice deterministic.",
+    "expected": {
+      "columns": [
+        "genre",
+        "title",
+        "list_price_cents"
+      ],
+      "rows": [
+        [
+          "Fiction",
+          "Quiet Stories",
+          1500
+        ],
+        [
+          "Nature",
+          "Ocean Atlas",
+          2200
+        ],
+        [
+          "Technology",
+          "Algorithms",
+          3000
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e14",
+    "topic": "RANK · DENSE_RANK ties",
+    "task": "Across all genres, show books in the top two distinct price levels, preserving ties and both RANK values.",
+    "hint": "RANK leaves gaps after ties; DENSE_RANK does not.",
+    "sql": "WITH ranked AS (SELECT genre,title,list_price_cents,RANK() OVER (ORDER BY list_price_cents DESC) AS rnk,DENSE_RANK() OVER (ORDER BY list_price_cents DESC) AS dense FROM books) SELECT genre,title,list_price_cents,rnk,dense FROM ranked WHERE dense<=2 ORDER BY list_price_cents DESC,genre,title;",
+    "why": "The two 3000-cent books tie at rank 1. The next distinct price (2200) has RANK 3 because two rows occupied rank 1, while DENSE_RANK is 2. Do not add book_id inside the window order: that would break the price tie.",
+    "expected": {
+      "columns": [
+        "genre",
+        "title",
+        "list_price_cents",
+        "rnk",
+        "dense"
+      ],
+      "rows": [
+        [
+          "Technology",
+          "Algorithms",
+          3000,
+          1,
+          1
+        ],
+        [
+          "Technology",
+          "SQL Basics",
+          3000,
+          1,
+          1
+        ],
+        [
+          "Nature",
+          "Ocean Atlas",
+          2200,
+          3,
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e15",
+    "topic": "Running total · explicit frame",
+    "task": "Show paid revenue by date and a running total; use an explicit row-by-row frame.",
+    "hint": "Aggregate daily revenue first, then window over the daily rows.",
+    "sql": "WITH daily AS (SELECT o.order_date,SUM(i.qty*i.unit_price_cents) AS cents FROM orders o JOIN order_items i ON i.order_id=o.order_id WHERE o.status='paid' GROUP BY o.order_date) SELECT order_date,cents,SUM(cents) OVER (ORDER BY order_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_cents FROM daily ORDER BY order_date;",
+    "why": "The explicit ROWS frame states a row-by-row cumulative total. Grouping first guarantees one row per date.",
+    "expected": {
+      "columns": [
+        "order_date",
+        "cents",
+        "running_cents"
+      ],
+      "rows": [
+        [
+          "2026-01-03",
+          5500,
+          5500
+        ],
+        [
+          "2026-01-10",
+          2800,
+          8300
+        ],
+        [
+          "2026-02-01",
+          3600,
+          11900
+        ],
+        [
+          "2026-02-03",
+          3900,
+          15800
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e16",
+    "topic": "LAG",
+    "task": "For each paid order, show its revenue and the prior paid order's revenue by date.",
+    "hint": "Compute one row per order before applying LAG.",
+    "sql": "WITH totals AS (SELECT o.order_id,o.order_date,SUM(i.qty*i.unit_price_cents) AS cents FROM orders o JOIN order_items i ON i.order_id=o.order_id WHERE o.status='paid' GROUP BY o.order_id) SELECT order_id,order_date,cents,LAG(cents) OVER (ORDER BY order_date,order_id) AS prior_cents FROM totals ORDER BY order_date,order_id;",
+    "why": "LAG reads a value from a preceding row in the window order. The first row has no predecessor, so its result is NULL.",
+    "expected": {
+      "columns": [
+        "order_id",
+        "order_date",
+        "cents",
+        "prior_cents"
+      ],
+      "rows": [
+        [
+          100,
+          "2026-01-03",
+          5500,
+          null
+        ],
+        [
+          101,
+          "2026-01-10",
+          2800,
+          5500
+        ],
+        [
+          103,
+          "2026-02-01",
+          3600,
+          2800
+        ],
+        [
+          104,
+          "2026-02-03",
+          3900,
+          3600
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e17",
+    "topic": "Transactions · rollback",
+    "task": "Insert a temporary customer inside a transaction. Read it before rollback, then read the count after rollback.",
+    "hint": "The checker runs the transaction on an isolated in-memory copy.",
+    "sql": "SELECT COUNT(*) AS customers_after_rollback FROM customers;",
+    "why": "The in-memory transaction first sees the inserted row, then ROLLBACK removes it. The displayed final count confirms the fixture is back to four customers.",
+    "expected": {
+      "columns": [
+        "customers_after_rollback"
+      ],
+      "rows": [
+        [
+          4
+        ]
+      ]
+    },
+    "transaction_demo": {
+      "insert_sql": "INSERT INTO customers VALUES (99,'Temporary',NULL);",
+      "before_sql": "SELECT COUNT(*) AS customers_before FROM customers;",
+      "inside_sql": "SELECT customer_id,name FROM customers WHERE customer_id=99;",
+      "expected_before": {
+        "columns": [
+          "customers_before"
+        ],
+        "rows": [
+          [
+            4
+          ]
+        ]
+      },
+      "expected_inside": {
+        "columns": [
+          "customer_id",
+          "name"
+        ],
+        "rows": [
+          [
+            99,
+            "Temporary"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "e18",
+    "topic": "Foreign key enforcement",
+    "task": "With foreign keys enabled, inspect the order_items key columns and referenced table.",
+    "hint": "PRAGMA foreign_key_list reports constraints declared on a table.",
+    "sql": "PRAGMA foreign_key_list(order_items);",
+    "why": "The composite primary key prevents duplicate book lines per order. These two foreign keys ensure each line references an existing order and book.",
+    "expected": {
+      "columns": [
+        "id",
+        "seq",
+        "table",
+        "from",
+        "to",
+        "on_update",
+        "on_delete",
+        "match"
+      ],
+      "rows": [
+        [
+          0,
+          0,
+          "books",
+          "book_id",
+          "book_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ],
+        [
+          1,
+          0,
+          "orders",
+          "order_id",
+          "order_id",
+          "NO ACTION",
+          "NO ACTION",
+          "NONE"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e19",
+    "topic": "Normalization · schema check",
+    "task": "Inspect the normalized order line key and columns. Why is the key composite?",
+    "hint": "One order contains several books; each book appears at most once per order in this schema.",
+    "sql": "PRAGMA table_info(order_items);",
+    "why": "(order_id, book_id) identifies a line. qty depends on both; the book title belongs to books, and customer name belongs to customers. Historical unit_price_cents records the price charged at that order.",
+    "expected": {
+      "columns": [
+        "cid",
+        "name",
+        "type",
+        "notnull",
+        "dflt_value",
+        "pk"
+      ],
+      "rows": [
+        [
+          0,
+          "order_id",
+          "INTEGER",
+          1,
+          null,
+          1
+        ],
+        [
+          1,
+          "book_id",
+          "INTEGER",
+          1,
+          null,
+          2
+        ],
+        [
+          2,
+          "qty",
+          "INTEGER",
+          1,
+          null,
+          0
+        ],
+        [
+          3,
+          "unit_price_cents",
+          "INTEGER",
+          1,
+          null,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "id": "e20",
+    "topic": "Mixed · debug a LEFT JOIN",
+    "task": "Count every customer and their paid orders, including customers with none. Order by customer id.",
+    "hint": "Keep the status predicate attached to the join, not in WHERE.",
+    "sql": "SELECT c.name,COUNT(o.order_id) AS paid_orders FROM customers c LEFT JOIN orders o ON o.customer_id=c.customer_id AND o.status='paid' GROUP BY c.customer_id,c.name ORDER BY c.customer_id;",
+    "why": "Putting the status filter in WHERE would discard customers whose joined order is NULL. COUNT(order_id) correctly returns zero for those customers.",
+    "expected": {
+      "columns": [
+        "name",
+        "paid_orders"
+      ],
+      "rows": [
+        [
+          "Ari",
+          2
+        ],
+        [
+          "Bo",
+          1
+        ],
+        [
+          "Cleo",
+          1
+        ],
+        [
+          "Dara",
+          0
+        ]
+      ]
+    }
+  }
+]
